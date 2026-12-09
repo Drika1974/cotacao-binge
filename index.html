@@ -298,7 +298,10 @@ document.addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])]
 const dp=$('drop');dp.ondragover=e=>{e.preventDefault();dp.classList.add('on')};dp.ondragleave=()=>dp.classList.remove('on');dp.ondrop=e=>{e.preventDefault();dp.classList.remove('on');[...e.dataTransfer.files].forEach(addImg)};
 let ocrW=null;
 async function motor(){if(ocrW)return ocrW;const u=f=>new URL(f,location.href).href;
- ocrW=await Tesseract.createWorker('por',1,{workerPath:u('ocr/worker.min.js'),corePath:u('ocr/'),langPath:u('ocr/'),workerBlobURL:false,gzip:true,cacheMethod:'none',
+ $('lermsg').textContent='Preparando a leitura (só na primeira vez)…';
+ const src="importScripts("+JSON.stringify(u('ocr/por.js'))+");const of=self.fetch;self.fetch=function(x,o){if(String(x).indexOf('por.traineddata')>=0){const b=atob(self.POR_GZ),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return Promise.resolve(new Response(a))}return of.apply(self,arguments)};importScripts("+JSON.stringify(u('ocr/worker.min.js'))+");";
+ const wurl=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+ ocrW=await Tesseract.createWorker('por',1,{workerPath:wurl,corePath:u('ocr/'),langPath:u('ocr'),workerBlobURL:false,gzip:true,cacheMethod:'none',
   logger:m=>{if(m.status==='recognizing text')$('lermsg').textContent=lendo+' '+Math.round(m.progress*100)+'%';else if(/load/.test(m.status))$('lermsg').textContent='Preparando a leitura (só na primeira vez)…'}});return ocrW}
 let lendo='';
 function preparar(f){return new Promise((ok,er)=>{const im=new Image();im.onload=()=>{const k=Math.min(2,4000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);
