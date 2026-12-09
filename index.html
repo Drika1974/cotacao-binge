@@ -21,8 +21,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Poppins,'Segoe
 .bar img{height:34px;background:#fff;border-radius:8px;padding:4px 8px}
 .bar h1{font-size:20px;margin:0;font-weight:700;flex:1}
 .bar button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35)}
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:20px;padding:20px max(3vw,16px);max-width:1400px;margin:0 auto}
-@media(max-width:980px){.wrap{grid-template-columns:minmax(0,1fr)}.prevcol{order:-1}}
+.wrap{padding:20px max(3vw,16px);max-width:820px;margin:0 auto}
+#tela2{display:none}body.prev #tela1{display:none}body.prev #tela2{display:block}
+.prevhead h2{margin:0;color:var(--teal);font-size:22px}:root[data-theme=dark] .prevhead h2{color:#5cc5c9}
+.acts{margin:12px 0 16px}.acts button{flex:1 1 160px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
 .card h2{font-size:16px;margin:0 0 10px;color:var(--teal);display:flex;align-items:center;gap:8px}
 :root[data-theme=dark] .card h2{color:#5cc5c9}
@@ -44,8 +46,8 @@ button.x{min-height:36px;padding:4px 10px;font-size:13px}
 .msg{font-size:13px;color:var(--mut);margin-top:6px}
 .prevcol{position:relative}
 .sticky{position:sticky;top:12px}
-.frame{max-height:calc(100vh - 140px);overflow:auto;border-radius:14px;border:1px solid var(--line);background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.12)}
-@media(max-width:980px){.frame{max-height:none}.sticky{position:static}}
+.frame{width:fit-content;max-width:100%;margin:0 auto;overflow:auto;border-radius:14px;border:1px solid var(--line);background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.sticky{position:static}
 .hist li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);list-style:none}
 .hist ul{padding:0;margin:0}.hist small{color:var(--mut)}
 .step h2 i{font-style:normal;background:var(--gold);color:#1a2b2c;width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;font-size:14px}
@@ -61,7 +63,7 @@ details.card>summary:before{content:"▸";transition:transform .15s}details[open
 <button id="novo">Nova cotação</button></header>
 
 <main class="wrap">
-<section>
+<section id="tela1">
 <div class="card step"><h2><i>1</i> Cole os prints da operadora</h2>
 <div class="drop" id="drop" tabindex="0"><b>Clique aqui e aperte Ctrl+V</b> para colar o print<br><span class="msg">ou arraste a imagem para cá · pode colar vários (voos, hotel, valor)</span><br><input type="file" id="arq" accept="image/*" multiple style="max-width:320px;margin-top:8px"></div>
 <div id="thumbs" class="row" style="margin-top:8px"></div>
@@ -116,6 +118,7 @@ details.card>summary:before{content:"▸";transition:transform .15s}details[open
 <label class="chk"><input type="checkbox" id="seginc"> Seguro viagem já incluso (esconde o aviso)</label>
 <label class="chk"><input type="checkbox" id="exterior"> Viagem internacional (aviso fala "no exterior")</label>
 </div>
+<button class="gold big" id="ver" style="margin-top:14px">Ver como ficou o orçamento →</button>
 </details>
 
 <details class="card hist" id="histbox"><summary>Histórico de cotações</summary>
@@ -124,8 +127,9 @@ details.card>summary:before{content:"▸";transition:transform .15s}details[open
 </details>
 </section>
 
-<aside class="prevcol"><div class="sticky">
-<div class="row" style="margin-bottom:10px"><button class="pri" id="pdf">Baixar PDF</button><button class="pri" id="png">Baixar imagem (PNG)</button><button class="gold" id="salvar">Salvar no histórico</button></div><div class="msg" id="dlmsg" style="margin:-4px 0 8px"></div>
+<aside class="prevcol" id="tela2"><div class="sticky">
+<div class="prevhead"><h2>Confira o orçamento</h2><span class="msg">Está tudo certo? Baixe o PDF para enviar ao cliente.</span></div>
+<div class="row acts"><button id="voltar">← Voltar e corrigir</button><button class="gold" id="pdf">Baixar PDF</button><button class="pri" id="png">Baixar imagem</button><button class="pri" id="salvar">Salvar no histórico</button></div><div class="msg" id="dlmsg" style="margin:-4px 0 8px"></div>
 <div class="frame"><div id="sheet"></div></div>
 </div></aside>
 </main>
@@ -303,7 +307,7 @@ $('ler').onclick=async()=>{const s=await use('sample');if(!s){$('lermsg').textCo
   const r=await s.json(PROMPT+'\n\nInformações digitadas pela agente (têm prioridade sobre o print): '+(qx||'(nenhuma)'),{images:imgs,modelTier:'default'});
   const cur=state();const merged={...cur,...r,cotado:hoje(),extra:cur.extra,q_valor:cur.q_valor,q_parc:cur.q_parc};if(!r.cliente)merged.cliente=cur.cliente;if(!r.pax)merged.pax=cur.pax;
   if(!merged.opts||!merged.opts.length)merged.opts=cur.opts;load(merged);
-  $('lermsg').textContent='Pronto! Confira a folha e clique em Baixar PDF. Se algo estiver errado, ajuste em "Corrigir ou preencher à mão".';if(innerWidth<980)$('sheet').scrollIntoView({behavior:'smooth'})}
+  $('lermsg').textContent='';tela(2)}
  catch(e){$('lermsg').textContent=e&&e.code==='rate_limited'?'Muitas leituras seguidas, tente em 1 minuto.':'Não consegui ler: '+(e&&e.message||'erro')}
  finally{$('ler').disabled=false}};
 
@@ -316,7 +320,7 @@ function renderHist(){const q=$('busca').value.toLowerCase();const it=lista.filt
  $('histmsg').textContent=(db||modoLocal)?(it.length?'':'Nenhuma cotação salva ainda.')+(modoLocal?' (histórico guardado só neste navegador)':''):'Carregando…'}
 $('busca').oninput=renderHist;
 $('hist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.ab||b.dataset.dup||b.dataset.ex;const x=lista.find(y=>y.id===id);if(!x)return;
- if(b.dataset.ab){load(x.dados);curId=id;window.scrollTo({top:0,behavior:'smooth'})}
+ if(b.dataset.ab){load(x.dados);curId=id;tela(2)}
  else if(b.dataset.dup){load(x.dados);curId=null;$('cotado').value=hoje();render()}
  else if(b.dataset.ex){if(b.textContent!=='Confirmar?'){b.textContent='Confirmar?';return}if(modoLocal){lista=lista.filter(y=>y.id!==id);local.put(lista);renderHist()}else await db.doc('cotacoes/'+id).delete()}};
 $('salvar').onclick=async()=>{if(!db&&!modoLocal){$('histmsg').textContent='Aguarde o histórico carregar.';return}
@@ -325,14 +329,16 @@ $('salvar').onclick=async()=>{if(!db&&!modoLocal){$('histmsg').textContent='Agua
  const reg={cliente:d.cliente,rota:d.rota,quando:new Date().toLocaleString('pt-BR'),ts:Date.now(),autor,dados:JSON.parse(JSON.stringify(d))};
  if(modoLocal){lista=[{id,...reg},...lista.filter(y=>y.id!==id)];local.put(lista);renderHist()}else await db.doc('cotacoes/'+id).set(reg);
  curId=id;$('salvar').textContent='Salvo ✓';setTimeout(()=>$('salvar').textContent='Salvar no histórico',1800)};
-$('novo').onclick=blank;
+function tela(n){document.body.classList.toggle('prev',n===2);window.scrollTo({top:0})}
+$('voltar').onclick=()=>tela(1);$('ver').onclick=()=>{render();tela(2)};
+$('novo').onclick=()=>{blank();tela(1)};
 const LK='binge-cotacoes';const local={get:()=>{try{return JSON.parse(localStorage.getItem(LK)||'[]')}catch(e){return[]}},put:a=>{try{localStorage.setItem(LK,JSON.stringify(a))}catch(e){}}};
 let modoLocal=false;
 (async()=>{db=await use('db');user=await use('user');if(!db){modoLocal=true;lista=local.get().sort((a,b)=>b.ts-a.ts);renderHist();return}
  const t=setTimeout(()=>{if(!lista.length)$('histmsg').textContent='Não consegui carregar o histórico agora.'},10000);
  db.collection('cotacoes').orderBy('ts','desc').limit(200).onSnapshot(s=>{clearTimeout(t);lista=s.docs.map(d=>({id:d.id,...d.data()}));renderHist();resolveNomes()},()=>{clearTimeout(t);$('histmsg').textContent='Não consegui carregar o histórico.'})})();
 
-blank();(async()=>{if(!(await use('sample')))$('detalhes').open=true})();
+blank();(async()=>{if(!(await use('sample'))){$('detalhes').open=true;$('ler').textContent='Ver como ficou o orçamento →';$('ler').onclick=()=>{render();tela(2)}}})();
 }
 </script>
 </body></html>
