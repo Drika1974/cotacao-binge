@@ -250,15 +250,18 @@ const num=v=>{const n=parseFloat(String(v).replace(/[^\d,.-]/g,'').replace(/\./g
 const brl=n=>'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 function vooCard(v){return `<div class="vc"><div class="lab">${esc(v.dia)}</div><div class="ttl">${esc([v.cia,v.num].filter(Boolean).join(' '))}</div>
  <div class="leg"><div><div class="t">${esc(v.hs)}</div><div class="a">${esc(v.orig)}</div></div><div class="mid"><span>${esc(v.par||'direto')}</span></div><div class="r"><div class="t">${esc(v.hc)}</div><div class="a">${esc(v.dest)}</div></div></div></div>${v.conx?`<div class="cx">${esc(v.conx)}</div>`:''}`}
-function invBox(o,i,multi){const n=num(o.valor),na=+$('nadt').value||0;
+function paxTxt(v){v=String(v||'').trim();const m=v.match(/^(\d+)$/);if(m)return m[1]+(m[1]==='1'?' adulto':' adultos');
+ const a=v.match(/^(\d+)\s*(?:a|ad|adt|adultos?)?\s*(?:e|\+|,)\s*(\d+)\s*(?:c|chd|cri|crian[çc]as?)?$/i);if(a)return a[1]+(a[1]==='1'?' adulto':' adultos')+' e '+a[2]+(a[2]==='1'?' criança':' crianças');return v}
+function adultos(){const v=paxTxt($('pax').value);if(/crian|beb[eê]|infant/i.test(v))return 0;const m=v.match(/(\d+)\s*adult/);return m?+m[1]:0}
+function invBox(o,i,multi){const n=num(o.valor),na=+$('nadt').value||adultos();
  return `<div class="inv"><div class="l">${multi?`Opção ${i+1}${o.titulo?' · '+esc(o.titulo.split(',')[0]):''}`:($('tipo').value==='pacote'?'Valor total · aéreo + hotel':'Valor total')}</div>
  <div class="v">${n!=null?brl(n):esc(o.valor||'R$ —')}</div>${o.badge?`<div class="badge">${esc(o.badge)}</div>`:''}
  ${o.parcelas?`<div class="s">em até ${esc(o.parcelas)}x sem juros no cartão de crédito</div>`:''}
- <div class="x">${n!=null&&na>1?brl(n/na)+' por pessoa · ':''}${esc($('pax').value)}</div></div>`}
+ <div class="x">${n!=null&&na>1?brl(n/na)+' por pessoa · ':''}${esc(paxTxt($('pax').value))}</div></div>`}
 function render(){
  const tipo=$('tipo').value,multi=opts.length>1,kick={aereo:'Cotação de passagem aérea',pacote:'Orçamento de viagem · aéreo + hotel',hotel:'Orçamento de hospedagem'}[tipo];
  let h=`<div class="top"><img src="${LOGO}" alt=""><div class="kick">${kick}</div><h3>${esc($('cliente').value||'Nome do cliente')}</h3><div class="rota">${esc($('rota').value)}</div>
- <div class="meta"><div><div class="k">Data</div><div class="v">${esc($('data').value)}</div></div><div><div class="k">Passageiros</div><div class="v">${esc($('pax').value)}</div></div>
+ <div class="meta"><div><div class="k">Data</div><div class="v">${esc($('data').value)}</div></div><div><div class="k">Passageiros</div><div class="v">${esc(paxTxt($('pax').value))}</div></div>
  ${$('v3').value?`<div><div class="k">${esc($('k3').value)}</div><div class="v">${esc($('v3').value)}</div></div>`:''}<div><div class="k">Cotado em</div><div class="v">${esc($('cotado').value)}</div></div></div></div><div class="in">`;
  const temVoo=opts.some(o=>o.voos.length);
  if(temVoo){h+='<h4>Voos</h4>';opts.forEach((o,i)=>{
@@ -280,7 +283,7 @@ function render(){
 }
 F.concat(C).forEach(k=>{$(k).addEventListener('input',render);$(k).addEventListener('change',render)});
 function syncQuick(){if(opts.length===1){opts[0].valor=$('q_valor').value;opts[0].parcelas=$('q_parc').value;renderOpts();render()}}
-$('q_valor').addEventListener('input',syncQuick);$('q_parc').addEventListener('input',syncQuick);
+$('q_valor').addEventListener('input',syncQuick);$('pax').addEventListener('blur',()=>{const t=paxTxt($('pax').value);if(t!==$('pax').value){$('pax').value=t;render()}});$('q_parc').addEventListener('input',syncQuick);
 function quickFromOpts(){if(opts.length===1){$('q_valor').value=opts[0].valor||'';$('q_parc').value=opts[0].parcelas||''}}
 
 /* ---- exportar ---- */
@@ -311,7 +314,7 @@ $('ler').onclick=async()=>{
  $('ler').disabled=true;$('avisos').innerHTML='';
  try{const w=await motor();const tx=[];
   for(let i=0;i<imgs.length;i++){lendo='Lendo o print '+(i+1)+' de '+imgs.length+'…';$('lermsg').textContent=lendo;const c=await preparar(imgs[i]);tx.push((await w.recognize(c)).data.text)}
-  const r=LeitorBinge.montar(tx,{valor:$('q_valor').value,parcelas:$('q_parc').value,pax:$('pax').value});
+  const r=LeitorBinge.montar(tx,{valor:$('q_valor').value,parcelas:$('q_parc').value,pax:paxTxt($('pax').value)});
   const cur=state();const keep=['cliente','cotado','obs','b_desp','b_mao','b_bolsa','b_nota','seginc','q_valor','q_parc'];
   const novo={...cur,h_nome:'',h_end:'',h_quarto:'',h_ocup:'',h_in:'',h_out:'',h_noites:'',h_reg:'',h_reemb:'',h_nota:'',temhotel:false,...r};keep.forEach(k=>novo[k]=cur[k]);if(!cur.pax)novo.pax=r.pax;else novo.pax=cur.pax;
   load(novo);
