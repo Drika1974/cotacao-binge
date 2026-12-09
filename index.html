@@ -294,7 +294,7 @@ $('arq').onchange=e=>[...e.target.files].forEach(addImg);
 document.addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith('image/'));if(it.length){e.preventDefault();it.forEach(i=>addImg(i.getAsFile()))}});
 const dp=$('drop');dp.addEventListener('click',e=>{if(e.target.id!=='arq')$('arq').click()});dp.ondragover=e=>{e.preventDefault();dp.classList.add('on')};dp.ondragleave=()=>dp.classList.remove('on');dp.ondrop=e=>{e.preventDefault();dp.classList.remove('on');[...e.dataTransfer.files].forEach(addImg)};
 const PROMPT=`Você é a assistente da agência Binge Travel. Leia os prints de cotação (voos, hotel, valores) e o texto extra, e devolva SOMENTE um JSON com este formato:
-{"tipo":"aereo|pacote|hotel","cliente":"","rota":"Cidade origem → Cidade destino · ida e volta","data":"DD/MM/AAAA a DD/MM/AAAA (datas de EMBARQUE da ida e da volta, nunca a chegada)","pax":"ex.: 2 adultos e 2 crianças","nadt":0,"k3":"Companhia ou Regime","v3":"",
+{"tipo":"aereo|pacote|hotel","cliente":"","rota":"Cidade origem → Cidade destino · ida e volta","data":"DD/MM/AAAA a DD/MM/AAAA (datas de EMBARQUE da ida e da volta, nunca a chegada)","pax":"ex.: 2 adultos e 2 crianças","nadt":0,"k3":"Companhia (rótulo fixo: use a palavra Companhia em voos, ou Regime em hotel)","v3":"nome da companhia aérea, ex.: LATAM (nunca valor em reais)",
 "opts":[{"titulo":"Companhia, via cidade da conexão (vazio se só uma opção)","valor":"23.159,55","parcelas":"6","badge":"","voos":[{"sentido":"Ida|Volta","dia":"Sáb, 12/12","cia":"ITA Airways","num":"AZ 675","hs":"15h45","orig":"São Paulo (GRU)","hc":"06h40","dest":"Roma (FCO) · 13/12","conx":"Conexão em Roma de 2h30 (só se o próximo voo do mesmo trecho for conexão; senão vazio)"}]}],
 "temhotel":false,"h_nome":"","h_est":"","h_end":"","h_quarto":"","h_ocup":"","h_in":"14/03 · 15h","h_out":"18/03 · 12h","h_noites":"","h_reg":"","h_reemb":"sim|nao|","h_nota":"",
 "b_desp":false,"b_mao":true,"b_bolsa":true,"exterior":false}
@@ -305,11 +305,27 @@ $('ler').onclick=async()=>{const s=await use('sample');if(!s){$('lermsg').textCo
  $('lermsg').textContent='Lendo os prints…';$('ler').disabled=true;
  try{const qx=[$('cliente').value&&'Cliente: '+$('cliente').value,$('q_valor').value&&'Valor total: R$ '+$('q_valor').value,$('q_parc').value&&'Parcelamento: '+$('q_parc').value+'x sem juros',$('pax').value&&'Passageiros: '+$('pax').value,$('extra').value].filter(Boolean).join(' · ');
   const r=await s.json(PROMPT+'\n\nInformações digitadas pela agente (têm prioridade sobre o print): '+(qx||'(nenhuma)'),{images:imgs,modelTier:'default'});
-  const cur=state();const merged={...cur,...r,cotado:hoje(),extra:cur.extra,q_valor:cur.q_valor,q_parc:cur.q_parc};if(!r.cliente)merged.cliente=cur.cliente;if(!r.pax)merged.pax=cur.pax;
+  corrigir(r);const cur=state();const merged={...cur,...r,cotado:hoje(),extra:cur.extra,q_valor:cur.q_valor,q_parc:cur.q_parc};if(!r.cliente)merged.cliente=cur.cliente;if(!r.pax)merged.pax=cur.pax;
   if(!merged.opts||!merged.opts.length)merged.opts=cur.opts;load(merged);
   $('lermsg').textContent='';tela(2,true)}
  catch(e){$('lermsg').textContent=e&&e.code==='rate_limited'?'Muitas leituras seguidas, tente em 1 minuto.':'Não consegui ler: '+(e&&e.message||'erro')}
  finally{$('ler').disabled=false}};
+
+/* ---- conferência do que a leitura devolveu ---- */
+const DS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+function diaDe(dm,ano){const m=String(dm||'').match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);if(!m)return '';let a=+(m[3]||ano||new Date().getFullYear());if(a<100)a+=2000;const d=new Date(a,+m[2]-1,+m[1]);return DS[d.getDay()]+', '+String(m[1]).padStart(2,'0')+'/'+String(m[2]).padStart(2,'0')}
+function corrigir(r){if(!r||typeof r!=='object')return;
+ const ds=String(r.data||'').match(/\d{1,2}\/\d{1,2}\/\d{2,4}/g)||[];
+ (r.opts||[]).forEach(o=>{let ultimo={Ida:'',Volta:''};(o.voos||[]).forEach(v=>{
+   const s=v.sentido==='Volta'?'Volta':'Ida';v.sentido=s;
+   const ok=/^(Dom|Seg|Ter|Qua|Qui|Sex|Sáb|Sab)\b.*\d{1,2}\/\d{1,2}/i.test(String(v.dia||'').trim());
+   if(ok){ultimo[s]=v.dia;const n=diaDe(v.dia,(ds[s==='Volta'?1:0]||'').slice(-4));if(n)v.dia=n}
+   else{const achou=String(v.dia||'').match(/\d{1,2}\/\d{1,2}/);v.dia=achou?diaDe(achou[0],(ds[0]||'').slice(-4)):(ultimo[s]&&o.voos.indexOf(v)>0&&false?'':diaDe(ds[s==='Volta'?1:0]||''));ultimo[s]=v.dia}
+ })});
+ const pareceValor=x=>/R\$|^\s*[\d.]+,\d{2}\s*$/.test(String(x||''));
+ const cia=((r.opts||[])[0]?.voos||[])[0]?.cia||'';
+ if(r.tipo!=='hotel'){if(!r.k3||pareceValor(r.v3)||/^(latam|gol|azul|ita|tap|air|iberia|american|united|delta|copa|avianca|emirates|qatar|klm|lufthansa|swiss|turkish|aerol)/i.test(r.k3)){r.k3='Companhia';r.v3=(r.opts||[]).length>1?'':cia}}
+}
 
 /* ---- histórico (db) ---- */
 let db=null,user=null,lista=[];
