@@ -70,12 +70,12 @@ details.card>summary:before{content:"▸";transition:transform .15s}details[open
 </div>
 <div class="card step"><h2><i>2</i> Complete os dados</h2>
 <div class="grid">
-<label>Nome do cliente<input id="cliente" placeholder="Maria Maddalena"></label>
-<label>Valor total (R$)<input id="q_valor" placeholder="23.159,55"></label>
-<label>Parcelas sem juros<input id="q_parc" placeholder="6"></label>
-<label>Passageiros<input id="pax" placeholder="3 adultos"></label>
+<label>Nome do cliente<input id="cliente"></label>
+<label>Valor total (R$)<input id="q_valor"></label>
+<label>Parcelas sem juros<input id="q_parc"></label>
+<label>Passageiros<input id="pax"></label>
 </div>
-<label style="margin-top:8px">Outras informações (opcional)<textarea id="extra" placeholder="Ex.: aplicar 20% de desconto · Air France 4x e ITA 6x · 1 mala despachada"></textarea></label>
+<label style="margin-top:8px">Outras informações (opcional)<textarea id="extra"></textarea></label>
 </div>
 <div class="card step gerar"><h2><i>3</i> Gere a cotação</h2>
 <button class="gold big" id="ler">Gerar cotação</button><div class="msg" id="lermsg"></div>
@@ -85,11 +85,11 @@ details.card>summary:before{content:"▸";transition:transform .15s}details[open
 <div class="sec"><h2>Dados do topo</h2>
 <div class="grid">
 <label>Tipo<select id="tipo"><option value="aereo">Cotação de passagem aérea</option><option value="pacote">Orçamento de viagem · aéreo + hotel</option><option value="hotel">Orçamento de hospedagem</option></select></label>
-<label>Rota (linha dourada)<input id="rota" placeholder="São Paulo → Nice · ida e volta"></label>
-<label>Data (embarques)<input id="data" placeholder="12/12/2026 a 08/01/2027"></label>
+<label>Rota (linha dourada)<input id="rota"></label>
+<label>Data (embarques)<input id="data"></label>
 <label>Nº de adultos p/ valor por pessoa<input id="nadt" type="number" min="0" placeholder="0 = não mostrar"></label>
-<label>3º campo do topo<input id="k3" placeholder="Companhia"></label>
-<label>Valor do 3º campo<input id="v3" placeholder="ITA Airways"></label>
+<label>3º campo do topo<input id="k3"></label>
+<label>Valor do 3º campo<input id="v3"></label>
 <label>Cotado em<input id="cotado"></label>
 </div></div>
 <div class="sec"><h2>Voos e valores</h2>
@@ -103,17 +103,17 @@ details.card>summary:before{content:"▸";transition:transform .15s}details[open
 <label>Hotel<input id="h_nome"></label><label>Estrelas<select id="h_est"><option value="">—</option><option>3</option><option>4</option><option>5</option></select></label>
 <label>Endereço<input id="h_end"></label><label>Quarto<input id="h_quarto"></label>
 <label>Ocupação / detalhe do quarto<input id="h_ocup"></label>
-<label>Check-in<input id="h_in" placeholder="14/03 · 15h"></label><label>Check-out<input id="h_out" placeholder="18/03 · 12h"></label>
-<label>Noites<input id="h_noites"></label><label>Regime<input id="h_reg" placeholder="All Inclusive"></label>
+<label>Check-in<input id="h_in"></label><label>Check-out<input id="h_out"></label>
+<label>Noites<input id="h_noites"></label><label>Regime<input id="h_reg"></label>
 <label>Tarifa<select id="h_reemb"><option value="">Não informar</option><option value="sim">Tarifa reembolsável</option><option value="nao">Tarifa não reembolsável</option></select></label>
-<label>Nota do hotel<input id="h_nota" placeholder="Podem haver cobranças locais…"></label>
+<label>Nota do hotel<input id="h_nota"></label>
 </div></div>
 
 <div class="sec"><h2>Bagagem, observações e seguro</h2>
 <label class="chk"><input type="checkbox" id="b_desp"> 1 mala despachada até 23 kg</label>
 <label class="chk"><input type="checkbox" id="b_mao" checked> 1 bagagem de mão até 10 kg</label>
 <label class="chk"><input type="checkbox" id="b_bolsa" checked> 1 bolsa ou mochila (item pessoal)</label>
-<label>Nota da bagagem<input id="b_nota" placeholder="Por passageiro, em cada voo."></label>
+<label>Nota da bagagem<input id="b_nota"></label>
 <label style="margin-top:8px">Observações<textarea id="obs"></textarea></label>
 <label class="chk"><input type="checkbox" id="seginc"> Seguro viagem já incluso (esconde o aviso)</label>
 <label class="chk"><input type="checkbox" id="exterior"> Viagem internacional (aviso fala "no exterior")</label>
@@ -128,8 +128,8 @@ details.card>summary:before{content:"▸";transition:transform .15s}details[open
 </section>
 
 <aside class="prevcol" id="tela2"><div class="sticky">
-<div class="prevhead"><h2>Confira o orçamento</h2><span class="msg">Está tudo certo? Baixe o PDF para enviar ao cliente.</span></div>
-<div class="row acts"><button id="voltar">← Voltar e corrigir</button><button class="gold" id="pdf">Baixar PDF</button><button class="pri" id="png">Baixar imagem</button><button class="pri" id="salvar">Salvar no histórico</button></div><div class="msg" id="dlmsg" style="margin:-4px 0 8px"></div>
+<div class="prevhead"><h2>Confira o orçamento</h2><span class="msg">Esta cotação já foi salva no histórico. Está tudo certo? Baixe o PDF para enviar ao cliente.</span></div>
+<div class="row acts"><button id="voltar">← Voltar e corrigir</button><button class="gold" id="pdf">Baixar PDF</button><button class="pri" id="png">Baixar imagem</button></div><div class="msg" id="dlmsg" style="margin:-4px 0 8px"></div>
 <div class="frame"><div id="sheet"></div></div>
 </div></aside>
 </main>
@@ -207,20 +207,20 @@ function load(s){F.forEach(k=>$(k).value=s[k]??'');if(!$('tipo').value)$('tipo')
 /* ---- editor das opções ---- */
 function renderOpts(){
   $('opts').innerHTML=opts.map((o,i)=>`<div class="opt" data-o="${i}">
-   <div class="grid"><label>Opção ${i+1} · título<input data-f="titulo" value="${esc(o.titulo)}" placeholder="Air France, via Paris"></label>
-   <label>Valor total (R$)<input data-f="valor" value="${esc(o.valor)}" placeholder="9.255,72"></label>
-   <label>Parcelas sem juros<input data-f="parcelas" value="${esc(o.parcelas)}" placeholder="10"></label>
-   <label>Selo de desconto<input data-f="badge" value="${esc(o.badge)}" placeholder="20% de desconto aplicado"></label></div>
+   <div class="grid"><label>Opção ${i+1} · título<input data-f="titulo" value="${esc(o.titulo)}"></label>
+   <label>Valor total (R$)<input data-f="valor" value="${esc(o.valor)}"></label>
+   <label>Parcelas sem juros<input data-f="parcelas" value="${esc(o.parcelas)}"></label>
+   <label>Selo de desconto<input data-f="badge" value="${esc(o.badge)}"></label></div>
    ${o.voos.map((v,j)=>`<div class="voo" data-v="${j}">
      <label>Trecho<select data-g="sentido"><option${v.sentido==='Ida'?' selected':''}>Ida</option><option${v.sentido==='Volta'?' selected':''}>Volta</option></select></label>
-     <label>Dia<input data-g="dia" value="${esc(v.dia)}" placeholder="Sáb, 12/12"></label>
-     <label>Cia<input data-g="cia" value="${esc(v.cia)}" placeholder="LATAM"></label>
-     <label>Voo<input data-g="num" value="${esc(v.num)}" placeholder="LA 3170"></label>
-     <label>Saída<input data-g="hs" value="${esc(v.hs)}" placeholder="07h10"></label>
-     <label>Origem<input data-g="orig" value="${esc(v.orig)}" placeholder="Congonhas (CGH)"></label>
-     <label>Chegada<input data-g="hc" value="${esc(v.hc)}" placeholder="10h15"></label>
-     <label>Destino<input data-g="dest" value="${esc(v.dest)}" placeholder="Recife (REC) · 13/12"></label>
-     <label>Conexão depois<input data-g="conx" value="${esc(v.conx)}" placeholder="Conexão em Roma de 1h40"></label>
+     <label>Dia<input data-g="dia" value="${esc(v.dia)}"></label>
+     <label>Cia<input data-g="cia" value="${esc(v.cia)}"></label>
+     <label>Voo<input data-g="num" value="${esc(v.num)}"></label>
+     <label>Saída<input data-g="hs" value="${esc(v.hs)}"></label>
+     <label>Origem<input data-g="orig" value="${esc(v.orig)}"></label>
+     <label>Chegada<input data-g="hc" value="${esc(v.hc)}"></label>
+     <label>Destino<input data-g="dest" value="${esc(v.dest)}"></label>
+     <label>Conexão depois<input data-g="conx" value="${esc(v.conx)}"></label>
      <div class="row"><button class="x" data-up="${j}">↑</button><button class="x" data-del="${j}">Remover voo</button></div></div>`).join('')}
    <div class="row" style="margin-top:8px"><button class="x" data-addv="Ida">+ Voo de ida</button><button class="x" data-addv="Volta">+ Voo de volta</button>${opts.length>1?'<button class="x" data-delo>Remover opção</button>':''}</div></div>`).join('');
 }
@@ -307,7 +307,7 @@ $('ler').onclick=async()=>{const s=await use('sample');if(!s){$('lermsg').textCo
   const r=await s.json(PROMPT+'\n\nInformações digitadas pela agente (têm prioridade sobre o print): '+(qx||'(nenhuma)'),{images:imgs,modelTier:'default'});
   const cur=state();const merged={...cur,...r,cotado:hoje(),extra:cur.extra,q_valor:cur.q_valor,q_parc:cur.q_parc};if(!r.cliente)merged.cliente=cur.cliente;if(!r.pax)merged.pax=cur.pax;
   if(!merged.opts||!merged.opts.length)merged.opts=cur.opts;load(merged);
-  $('lermsg').textContent='';tela(2)}
+  $('lermsg').textContent='';tela(2,true)}
  catch(e){$('lermsg').textContent=e&&e.code==='rate_limited'?'Muitas leituras seguidas, tente em 1 minuto.':'Não consegui ler: '+(e&&e.message||'erro')}
  finally{$('ler').disabled=false}};
 
@@ -323,14 +323,14 @@ $('hist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;cons
  if(b.dataset.ab){load(x.dados);curId=id;tela(2)}
  else if(b.dataset.dup){load(x.dados);curId=null;$('cotado').value=hoje();render()}
  else if(b.dataset.ex){if(b.textContent!=='Confirmar?'){b.textContent='Confirmar?';return}if(modoLocal){lista=lista.filter(y=>y.id!==id);local.put(lista);renderHist()}else await db.doc('cotacoes/'+id).delete()}};
-$('salvar').onclick=async()=>{if(!db&&!modoLocal){$('histmsg').textContent='Aguarde o histórico carregar.';return}
+async function salvarCot(){if(!db&&!modoLocal){$('dlmsg').textContent='Não consegui salvar no histórico agora.';return}
  const id=curId||('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));const d=state();delete d.extra;
  let autor='';try{autor=(await user?.id?.())||''}catch(e){}
  const reg={cliente:d.cliente,rota:d.rota,quando:new Date().toLocaleString('pt-BR'),ts:Date.now(),autor,dados:JSON.parse(JSON.stringify(d))};
  if(modoLocal){lista=[{id,...reg},...lista.filter(y=>y.id!==id)];local.put(lista);renderHist()}else await db.doc('cotacoes/'+id).set(reg);
- curId=id;$('salvar').textContent='Salvo ✓';setTimeout(()=>$('salvar').textContent='Salvar no histórico',1800)};
-function tela(n){document.body.classList.toggle('prev',n===2);window.scrollTo({top:0})}
-$('voltar').onclick=()=>tela(1);$('ver').onclick=()=>{render();tela(2)};
+ curId=id;$('dlmsg').textContent='Cotação salva no histórico ✓'}
+function tela(n,grava){document.body.classList.toggle('prev',n===2);window.scrollTo({top:0});$('dlmsg').textContent='';if(grava)salvarCot().catch(()=>{$('dlmsg').textContent='Não consegui salvar no histórico.'})}
+$('voltar').onclick=()=>tela(1);$('ver').onclick=()=>{render();tela(2,true)};
 $('novo').onclick=()=>{blank();tela(1)};
 const LK='binge-cotacoes';const local={get:()=>{try{return JSON.parse(localStorage.getItem(LK)||'[]')}catch(e){return[]}},put:a=>{try{localStorage.setItem(LK,JSON.stringify(a))}catch(e){}}};
 let modoLocal=false;
@@ -338,7 +338,7 @@ let modoLocal=false;
  const t=setTimeout(()=>{if(!lista.length)$('histmsg').textContent='Não consegui carregar o histórico agora.'},10000);
  db.collection('cotacoes').orderBy('ts','desc').limit(200).onSnapshot(s=>{clearTimeout(t);lista=s.docs.map(d=>({id:d.id,...d.data()}));renderHist();resolveNomes()},()=>{clearTimeout(t);$('histmsg').textContent='Não consegui carregar o histórico.'})})();
 
-blank();(async()=>{if(!(await use('sample'))){$('detalhes').open=true;$('ler').textContent='Ver como ficou o orçamento →';$('ler').onclick=()=>{render();tela(2)}}})();
+blank();(async()=>{if(!(await use('sample'))){$('detalhes').open=true;$('ler').textContent='Ver como ficou o orçamento →';$('ler').onclick=()=>{render();tela(2,true)}}})();
 }
 </script>
 </body></html>
