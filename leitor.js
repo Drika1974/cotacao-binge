@@ -1,0 +1,137 @@
+/* Leitor de prints da Binge Travel — transforma o texto lido (OCR) em dados da cotação, sem IA. */
+(function(g){
+const AP=[ // IATA, cidade, palavras que aparecem no print
+['GRU','São Paulo','guarulhos'],['CGH','São Paulo','congonhas'],['VCP','Campinas','viracopos'],
+['GIG','Rio de Janeiro','galeao|tom jobim'],['SDU','Rio de Janeiro','santos dumont'],['CNF','Belo Horizonte','confins|tancredo neves'],['PLU','Belo Horizonte','pampulha'],
+['BSB','Brasília','brasilia|juscelino'],['SSA','Salvador','salvador|luis eduardo|deputado luis'],['REC','Recife','recife|guararapes|gilberto freyre'],
+['FOR','Fortaleza','fortaleza|pinto martins'],['NAT','Natal','natal|sao goncalo do amarante'],['MCZ','Maceió','maceio|zumbi dos palmares'],
+['JPA','João Pessoa','joao pessoa|castro pinto'],['AJU','Aracaju','aracaju|santa maria'],['BPS','Porto Seguro','porto seguro'],['IOS','Ilhéus','ilheus|jorge amado'],
+['FLN','Florianópolis','florianopolis|hercilio luz'],['NVT','Navegantes','navegantes'],['POA','Porto Alegre','porto alegre|salgado filho'],
+['CWB','Curitiba','curitiba|afonso pena'],['IGU','Foz do Iguaçu','foz do iguacu|cataratas'],['MAO','Manaus','manaus|eduardo gomes'],['BEL','Belém','belem|val de cans'],
+['CGB','Cuiabá','cuiaba|marechal rondon'],['CGR','Campo Grande','campo grande'],['GYN','Goiânia','goiania|santa genoveva'],['VIX','Vitória','vitoria|eurico de aguiar'],
+['SLZ','São Luís','sao luis|cunha machado'],['THE','Teresina','teresina'],['PMW','Palmas','palmas'],['PVH','Porto Velho','porto velho'],['JJD','Jericoacoara','jericoacoara'],
+['FEN','Fernando de Noronha','noronha'],['LDB','Londrina','londrina'],['RAO','Ribeirão Preto','ribeirao preto'],['UDI','Uberlândia','uberlandia'],['XAP','Chapecó','chapeco'],
+['CXJ','Caxias do Sul','caxias do sul'],['JOI','Joinville','joinville'],['PNZ','Petrolina','petrolina'],['BVB','Boa Vista','boa vista'],['RBR','Rio Branco','rio branco'],
+['MCP','Macapá','macapa'],['STM','Santarém','santarem'],['IMP','Imperatriz','imperatriz'],['MOC','Montes Claros','montes claros'],['BAU','Bauru','bauru'],['SJP','São José do Rio Preto','rio preto'],
+['FCO','Roma','leonardo da vinci|fiumicino'],['CIA','Roma','ciampino'],['NCE','Nice','nice'],['CDG','Paris','charles de gaulle'],['ORY','Paris','orly'],
+['LIS','Lisboa','lisboa|humberto delgado'],['OPO','Porto','francisco sa carneiro'],['MAD','Madri','madrid|madri|barajas'],['BCN','Barcelona','barcelona|el prat'],
+['MXP','Milão','malpensa'],['LIN','Milão','linate'],['VCE','Veneza','marco polo|veneza|venice'],['FLR','Florença','florenca|peretola'],['NAP','Nápoles','napoles|naples'],
+['LHR','Londres','heathrow'],['LGW','Londres','gatwick'],['FRA','Frankfurt','frankfurt'],['MUC','Munique','munique|munich'],['AMS','Amsterdã','amsterdam|schiphol'],
+['ZRH','Zurique','zurique|zurich'],['GVA','Genebra','genebra|geneva'],['ATH','Atenas','atenas|athens'],['IST','Istambul','istambul|istanbul'],['DXB','Dubai','dubai'],['DOH','Doha','doha|hamad'],
+['MIA','Miami','miami'],['MCO','Orlando','orlando'],['FLL','Fort Lauderdale','fort lauderdale'],['JFK','Nova York','john f kennedy|jfk'],['EWR','Nova York','newark'],
+['ATL','Atlanta','atlanta'],['DFW','Dallas','dallas'],['IAH','Houston','houston'],['ORD','Chicago',"o'hare|ohare|chicago"],['LAX','Los Angeles','los angeles'],['LAS','Las Vegas','las vegas'],
+['YYZ','Toronto','toronto|pearson'],['YUL','Montreal','montreal|trudeau'],['CUN','Cancún','cancun'],['MEX','Cidade do México','benito juarez|cidade do mexico'],
+['EZE','Buenos Aires','ezeiza|pistarini'],['AEP','Buenos Aires','aeroparque|jorge newbery'],['SCL','Santiago','santiago|arturo merino'],['LIM','Lima','lima|jorge chavez'],
+['BOG','Bogotá','bogota|el dorado'],['PTY','Cidade do Panamá','tocumen|panama'],['PUJ','Punta Cana','punta cana'],['MVD','Montevidéu','montevideo|montevideu|carrasco'],
+['BRC','Bariloche','bariloche'],['MDZ','Mendoza','mendoza'],['AUA','Aruba','aruba'],['CUR','Curaçao','curacao'],['SJO','San José','juan santamaria'],['HAV','Havana','havana']];
+const BR=new Set('GRU CGH VCP GIG SDU CNF PLU BSB SSA REC FOR NAT MCZ JPA AJU BPS IOS FLN NVT POA CWB IGU MAO BEL CGB CGR GYN VIX SLZ THE PMW PVH JJD FEN LDB RAO UDI XAP CXJ JOI PNZ BVB RBR MCP STM IMP MOC BAU SJP'.split(' '));
+const CIA={LA:'LATAM',JJ:'LATAM',G3:'GOL',AD:'Azul',AZ:'ITA Airways',AF:'Air France',KL:'KLM',TP:'TAP',IB:'Iberia',UX:'Air Europa',AA:'American Airlines',UA:'United',DL:'Delta',
+ CM:'Copa Airlines',AV:'Avianca',AR:'Aerolíneas Argentinas',EK:'Emirates',QR:'Qatar Airways',LH:'Lufthansa',LX:'Swiss',TK:'Turkish Airlines',BA:'British Airways',H2:'Sky Airline',
+ JA:'JetSMART',AM:'Aeroméxico',ET:'Ethiopian',AT:'Royal Air Maroc',DT:'TAAG',AC:'Air Canada','2Z':'Voepass',AS:'Alaska',B6:'JetBlue',UA2:'United'};
+const CIANOME=[['LATAM','latam'],['GOL','\\bgol\\b|voegol'],['Azul','\\bazul\\b'],['ITA Airways','\\bita\\b|ita airways'],['Air France','air ?france'],['KLM','\\bklm\\b'],['TAP','\\btap\\b'],
+ ['Iberia','iberia'],['Air Europa','air europa'],['American Airlines','american'],['United','\\bunited\\b'],['Delta','\\bdelta\\b'],['Copa Airlines','\\bcopa\\b'],['Avianca','avianca'],
+ ['Aerolíneas Argentinas','aerolineas'],['Emirates','emirates'],['Qatar Airways','qatar'],['Lufthansa','lufthansa'],['Swiss','\\bswiss\\b'],['Turkish Airlines','turkish'],['British Airways','british']];
+const DS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const MES={jan:1,fev:2,mar:3,abr:4,mai:5,jun:6,jul:7,ago:8,set:9,out:10,nov:11,dez:12,feb:2,apr:4,may:5,aug:8,sep:9,oct:10,dec:12};
+const tira=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const p2=n=>String(n).padStart(2,'0');
+const hh=t=>{const m=String(t).match(/(\d{1,2})[:h](\d{2})/);return m?p2(m[1])+'h'+m[2]:''};
+const ddmm=d=>p2(d.getDate())+'/'+p2(d.getMonth()+1);
+const dataBR=d=>ddmm(d)+'/'+d.getFullYear();
+const diaSem=d=>DS[d.getDay()]+', '+ddmm(d);
+const dt=(dmy,t)=>{const m=String(dmy).match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);if(!m)return null;let a=+m[3];if(a<100)a+=2000;const h=String(t||'0:0').match(/(\d{1,2})[:h](\d{2})/)||[0,0,0];return new Date(a,+m[2]-1,+m[1],+h[1],+h[2])};
+const porCod={};AP.forEach(a=>porCod[a[0]]=a);
+function acharAeroportos(txt){const n=tira(txt),r=[];
+ AP.forEach(a=>a[2].split('|').forEach(k=>{const re=new RegExp('(^|[^a-z])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z]|$)','g');let m;while((m=re.exec(n)))r.push({i:m.index,a})}));
+ r.sort((x,y)=>x.i-y.i);const out=[];r.forEach(x=>{if(!out.length||out[out.length-1].a[0]!==x.a[0]&&x.i>out[out.length-1].i+2)out.push(x)});return out.map(x=>x.a)}
+const rot=a=>a?a[1]+' ('+a[0]+')':'';
+function codigo(t){t=String(t||'').toUpperCase();if(porCod[t])return t;const f=t.replace(/0/g,'O').replace(/1/g,'I').replace(/5/g,'S').replace(/8/g,'B');return porCod[f]?f:''}
+function ciaDoTexto(txt){const n=tira(txt);for(const [nome,re] of CIANOME)if(new RegExp(re).test(n))return nome;return ''}
+
+/* Formato 1: tabela de segmentos (cia · voo · saída · chegada · origem · destino) */
+function lerTabela(txt){const legs=[];
+ const re=/\b([A-Z][A-Z0-9]|[0-9][A-Z])\s?(\d{2,4})\b[^\d\n]{0,6}(\d{1,2}\/\d{1,2}\/\d{2,4})\s*[-–—]?\s*(\d{1,2}[:h]\d{2})\s*(\d{1,2}\/\d{1,2}\/\d{2,4})\s*[-–—]?\s*(\d{1,2}[:h]\d{2})([^\n]*)/g;let m;
+ while((m=re.exec(txt))){const resto=m[7].replace(/\s?\d{2,3}\s+[A-Za-z]\b.*$/,'');const ap=acharAeroportos(resto);
+  let orig=rot(ap[0]),dest=rot(ap[1]);
+  if(!dest){const pc=resto.replace(/[—|]/g,' ').split(/\s+[-–]\s+/).map(s=>s.trim()).filter(Boolean);orig=orig||pc[0]||'';dest=pc[pc.length-1]||''}
+  legs.push({cod:m[1],num:m[1]+' '+m[2],cia:CIA[m[1]]||'',sai:dt(m[3],m[4]),che:dt(m[5],m[6]),orig,dest,a1:ap[0],a2:ap[1]})}
+ return legs}
+/* Formato 2: cartão Ida/Volta com horários e códigos de aeroporto */
+function lerCartao(txt){const L=txt.split('\n').map(s=>s.trim()).filter(Boolean),legs=[];let cur=null;const cia=ciaDoTexto(txt);
+ const reH=/\b(ida|volta)\b[^\d\n]{0,14}(\d{1,2})\s+(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*\.?\s+(\d{4})/i;
+ L.forEach((l,i)=>{const h=tira(l).match(reH);
+  if(h){cur={sentido:h[1].toLowerCase()==='volta'?'Volta':'Ida',dia:new Date(+h[4],MES[h[3].toLowerCase()]-1,+h[2]),cia,par:''};legs.push(cur);return}
+  if(!cur)return;
+  if(!cur.hs){const t=l.match(/(\d{1,2}:\d{2})\D+(\d{1,2}:\d{2})(\s*\+\s*\d)?/);if(t){cur.hs=hh(t[1]);cur.hc=hh(t[2]);if(t[3])cur.mais=+t[3].replace(/\D/g,'');return}}
+  if(cur.hs&&!cur.o){const c=(l.match(/\b[A-Z0-9]{3}\b/g)||[]).map(codigo).filter(Boolean);if(c.length>=2){cur.o=c[0];cur.d=c[c.length-1];return}}
+  const p=tira(l).match(/(\d)\s*(parada|escala|conex)/);if(p)cur.par=p[1]+(p[1]==='1'?' parada':' paradas');
+  if(/voo direto/i.test(tira(l)))cur.par='';
+  const n=l.match(/\b([A-Z][A-Z0-9]|[0-9][A-Z])\s?(\d{3,4})\b/);if(n&&CIA[n[1]]&&!cur.num)cur.num=n[1]+' '+n[2];
+ });
+ return legs.filter(c=>c.hs&&c.o)}
+/* Hotel */
+function lerHotel(txt){const n=tira(txt);if(!/(check-?in|checkout|check-?out|estadia|hospedagem)/.test(n)||!/(noite|quarto|apartamento)/.test(n))return null;
+ const L=txt.split('\n').map(s=>s.trim()).filter(Boolean);const h={};
+ const iNome=L.findIndex(l=>/(resort|hotel|pousada|\binn\b|suites|flat|lodge|palace|village|beach|club|eco|hostel|apart)/i.test(l)&&!/(ver |quarto|selecionad)/i.test(l));
+ if(iNome>=0){let nm=L[iNome].replace(/^[^A-Za-zÀ-ú]+/,'');const rg=nm.match(/^(.*?(all inclusive|caf[eé] da manh[aã]|meia pens[aã]o|pens[aã]o completa))/i);
+  nm=rg?rg[1]:nm.split(/\s{2,}/)[0].replace(/(\s+(\S{1,3}|[A-Z]{4,}))+\s*$/,'');h.h_nome=nm.trim();
+  const ad=L[iNome+1]||'';if(ad&&!/check|ver no mapa/i.test(ad))h.h_end=ad.replace(/^(\S{1,2}\s+)+/,'').replace(/^[^A-Za-zÀ-ú]+/,'').trim()}
+ const reD=/(\d{1,2})\s+(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*\.?\s+(\d{4})\s*[-–]?\s*(\d{1,2}:\d{2})?/g;const ds=[...n.matchAll(reD)];
+ const fmt=x=>p2(x[1])+'/'+p2(MES[x[2]])+(x[4]?' · '+(x[4].endsWith(':00')?String(+x[4].split(':')[0])+'h':hh(x[4])):'');
+ if(ds[0]){h.h_in=fmt(ds[0]);h._in=new Date(+ds[0][3],MES[ds[0][2]]-1,+ds[0][1])}
+ if(ds[1]){h.h_out=fmt(ds[1]);h._out=new Date(+ds[1][3],MES[ds[1][2]]-1,+ds[1][1])}
+ const nt=n.match(/(\d+)\s*noites?/);if(nt)h.h_noites=nt[1];
+ const q=L.find(l=>/(apartamento|su[ií]te|chal[eé]|bangal[oô]|standard|luxo|superior|deluxe|master|studio|quarto (duplo|triplo|casal|standard|luxo|superior))/i.test(l)&&!/(selecionad|ocultar|ver detalhes|noites)/i.test(l));
+ if(q)h.h_quarto=q.replace(/^[^A-Za-zÀ-ú]+/,'').replace(/^(\S{1,2}\s+)+/,'').split(/\s{2,}/)[0].trim();
+ const ad=n.match(/(\d+)\s*adulto/),cr=n.match(/(\d+)\s*crian/);
+ if(ad)h.h_ocup=ad[1]+(ad[1]==='1'?' adulto':' adultos')+(cr?' e '+cr[1]+(cr[1]==='1'?' criança':' crianças'):'');
+ const rg=n.match(/all ?inclusive|cafe da manha|meia pensao|pensao completa|sem refei/);
+ if(rg)h.h_reg={'cafe da manha':'Café da manhã','meia pensao':'Meia pensão','pensao completa':'Pensão completa'}[rg[0]]||(/sem/.test(rg[0])?'Sem refeição':'All Inclusive');
+ if(/nao[ -]?reembols/.test(n))h.h_reemb='nao';else if(/reembols/.test(n))h.h_reemb='sim';
+ if(/cobrancas? no local/.test(n))h.h_nota='Podem haver cobranças no local.';
+ h._ad=ad?+ad[1]:0;h._cr=cr?+cr[1]:0;return h}
+function valores(txt){const m=[...String(txt).matchAll(/R\$\s*([\d.]+,\d{2})/g)].map(x=>x[1]);const t=String(txt).match(/total[^\n\d]{0,30}?([\d.]{1,9},\d{2})/i);return t?t[1]:(m.sort((a,b)=>parseFloat(b.replace(/\./g,'').replace(',','.'))-parseFloat(a.replace(/\./g,'').replace(',','.')))[0]||'')}
+
+/* Junta tudo */
+function montar(textos,dig){dig=dig||{};const grupos=[];let hotel=null,valorLido='';
+ textos.forEach(txt=>{const hl=lerHotel(txt);if(hl&&!hotel)hotel=hl;if(!valorLido)valorLido=valores(txt);
+  const tb=lerTabela(txt);
+  if(tb.length){tb.sort((a,b)=>a.sai-b.sai);let s='Ida';const g=[];tb.forEach((l,i)=>{if(i&&l.sai-tb[i-1].che>24*3600e3)s='Volta';l.sentido=s;g.push(l)});grupos.push(g);return}
+  const ct=lerCartao(txt);
+  if(ct.length){grupos.push(ct.map(c=>{const sai=new Date(c.dia);const [h1,m1]=c.hs.split('h');sai.setHours(+h1,+m1);const che=new Date(c.dia);const [h2,m2]=c.hc.split('h');che.setHours(+h2,+m2);
+   if(c.mais)che.setDate(che.getDate()+c.mais);else if(che<sai)che.setDate(che.getDate()+1);
+   return {sentido:c.sentido,cia:c.cia,num:c.num||'',sai,che,orig:rot(porCod[c.o]),dest:rot(porCod[c.d]),a1:porCod[c.o],a2:porCod[c.d],par:c.par}}))}
+ });
+ // um print só com a volta completa o print anterior só com a ida
+ const opc=[];grupos.forEach(g=>{const prev=opc[opc.length-1];
+  const soVolta=g.every(l=>l.sentido==='Volta')||(prev&&prev.every(l=>l.sentido==='Ida')&&prev.length&&g[0].a1&&prev[prev.length-1].a2&&g[0].a1[1]===prev[prev.length-1].a2[1]&&g[0].sai>prev[prev.length-1].che);
+  if(prev&&prev.every(l=>l.sentido==='Ida')&&soVolta){g.forEach(l=>l.sentido='Volta');prev.push(...g)}else opc.push(g)});
+ const lista=s=>String(s||'').split(/\s*[\/;|]\s*|\s+e\s+/).map(x=>x.trim()).filter(Boolean);
+ const vs=lista(dig.valor),ps=lista(dig.parcelas);
+ const opts=opc.map((g,i)=>{const voos=g.map((l,j)=>{const nx=g[j+1];let conx='';
+   if(nx&&nx.sentido===l.sentido){const min=Math.round((nx.sai-l.che)/60000);if(min>0&&min<24*60)conx='Conexão em '+((l.a2&&l.a2[1])||'')+' de '+Math.floor(min/60)+'h'+p2(min%60)}
+   const outro=l.che&&l.sai&&ddmm(l.che)!==ddmm(l.sai);
+   return {sentido:l.sentido,dia:l.sai?diaSem(l.sai):'',cia:l.cia,num:l.num,hs:l.sai?p2(l.sai.getHours())+'h'+p2(l.sai.getMinutes()):'',orig:l.orig,hc:l.che?p2(l.che.getHours())+'h'+p2(l.che.getMinutes()):'',dest:l.dest+(outro?' · '+ddmm(l.che):''),conx,par:l.par||''}});
+  const cias=[...new Set(g.map(l=>l.cia).filter(Boolean))];const cx=g.filter((l,j)=>g[j+1]&&g[j+1].sentido===l.sentido).map(l=>l.a2&&l.a2[1]).filter(Boolean);
+  return {titulo:opc.length>1?cias.join(' + ')+([...new Set(cx)].length?', via '+[...new Set(cx)].join(' e '):''):'',valor:vs[i]||(i===0?(dig.valor||valorLido):''),parcelas:ps[i]||ps[0]||'',badge:'',voos}});
+ if(!opts.length)opts.push({titulo:'',valor:vs[0]||dig.valor||valorLido,parcelas:ps[0]||'',badge:'',voos:[]});
+ const todos=opc.flat(),ida=todos.filter(l=>l.sentido==='Ida'),volta=todos.filter(l=>l.sentido==='Volta');
+ const s={};const temVoo=todos.length>0;
+ s.tipo=temVoo&&hotel?'pacote':hotel?'hotel':'aereo';
+ const g0=opc[0]||[],i0=g0.filter(l=>l.sentido==='Ida'),v0=g0.filter(l=>l.sentido==='Volta');
+ if(temVoo){const o=i0[0]?.a1,d=i0[i0.length-1]?.a2;s.rota=(o?o[1]:'')+' → '+(d?d[1]:'')+(v0.length?' · ida e volta':' · somente ida');
+  s.data=i0[0]?.sai?dataBR(i0[0].sai)+(v0[0]?.sai?' a '+dataBR(v0[0].sai):''):''}
+ else if(hotel){s.rota=(hotel.h_nome||'Hospedagem')+(hotel.h_noites?' · '+hotel.h_noites+' noites':'');s.data=hotel._in?dataBR(hotel._in)+(hotel._out?' a '+dataBR(hotel._out):''):''}
+ const cias=[...new Set(todos.map(l=>l.cia).filter(Boolean))];
+ if(s.tipo==='aereo'){s.k3='Companhia';s.v3=opts.length===1&&cias.length===1?cias[0]:''}else{s.k3='Regime';s.v3=hotel&&hotel.h_reg||''}
+ s.pax=dig.pax||(hotel&&hotel.h_ocup)||'';
+ const ad=String(s.pax).match(/(\d+)\s*adult/),cr=/crian|beb[eê]|infant/i.test(String(s.pax));s.nadt=ad&&!cr?+ad[1]:0;
+ s.exterior=todos.some(l=>(l.a1&&!BR.has(l.a1[0]))||(l.a2&&!BR.has(l.a2[0])));
+ if(hotel){s.temhotel=true;['h_nome','h_end','h_quarto','h_ocup','h_in','h_out','h_noites','h_reg','h_reemb','h_nota'].forEach(k=>s[k]=hotel[k]||'')}
+ s.opts=opts;
+ const aviso=[];if(!temVoo&&!hotel)aviso.push('Não encontrei voos nem hotel nos prints.');
+ todos.forEach(l=>{if(!l.a1||!l.a2)aviso.push('Confira os aeroportos do voo '+(l.num||'')+'.')});
+ if(temVoo&&ida[0]&&volta.length&&ida[0].a1&&volta[volta.length-1].a2&&ida[0].a1[0]!==volta[volta.length-1].a2[0])aviso.push('A ida sai de '+ida[0].a1[0]+' e a volta chega em '+volta[volta.length-1].a2[0]+'.');
+ s._avisos=[...new Set(aviso)];return s}
+g.LeitorBinge={montar,lerTabela,lerCartao,lerHotel};
+})(typeof window!=='undefined'?window:globalThis);
