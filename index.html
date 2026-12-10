@@ -113,6 +113,7 @@ details.card>summary:before{content:"▸";transition:transform .15s}details[open
 <label>Crianças até 1 ano<input autocomplete="off" id="pax_b" type="number" min="0" inputmode="numeric"></label>
 </div><input autocomplete="off" type="hidden" id="pax">
 <div class="sub3">Bagagem incluída no voo (por passageiro)</div>
+<div class="msg">Marque apenas os itens confirmados na tarifa.</div>
 <div class="bagsel">
 <label class="bagc"><input autocomplete="off" type="checkbox" id="b_bolsa"><span class="ic" data-ico="bolsa"></span><span><b>Bolsa ou mochila</b><small>Item pessoal, embaixo do assento</small></span></label>
 <label class="bagc"><input autocomplete="off" type="checkbox" id="b_mao"><span class="ic" data-ico="mao"></span><span><b>Bagagem de mão</b><small>Até 10 kg, levada a bordo</small></span></label>
@@ -253,7 +254,7 @@ const CAMPOS={
  seguro:[['plano','Seguradora / plano'],['cob','Cobertura (ex.: USD 60 mil médicas)'],['per','Período'],['det','Detalhes','area']],
  passeio:[['nome','Passeio'],['data','Data'],['det','O que inclui','area']],
  traslado:[['trecho','Trecho (ex.: Aeroporto → Hotel)'],['tipo','Tipo',['','Privativo','Compartilhado','Regular']],['data','Data'],['det','Detalhes','area']]};
-const LEG=[['sentido','Trecho'],['dia','Dia'],['cia','Cia'],['num','Voo'],['hs','Saída'],['orig','Origem'],['hc','Chegada'],['dest','Destino'],['conx','Conexão depois']];
+const LEG=[['sentido','Trecho'],['dia','Dia'],['cia','Cia'],['num','Voo'],['hs','Saída'],['orig','Origem'],['hc','Chegada'],['dest','Destino'],['par','Duração ou paradas'],['conx','Conexão depois']];
 const vazioP=()=>({voo:[],hotel:[],seguro:[],passeio:[],traslado:[]});
 let P=vazioP(),ativo=null,curId=null,abertos=new Set(),manual=new Set();
 const novoItem=k=>{const o={inc:true,valor:'',parcelas:'',badge:''};if(k==='voo'){o.titulo='';o.voos=[]}(CAMPOS[k]||[]).forEach(([c])=>o[c]='');o._f=[];o._lidos=0;return o};
@@ -334,7 +335,7 @@ document.querySelectorAll('[data-man]').forEach(el=>el.addEventListener('input',
 function limpaP(){const r={};PRODS.forEach(p=>r[p.k]=P[p.k].map(o=>{const c={};Object.keys(o).forEach(k=>{if(k[0]!=='_')c[k]=o[k]});return c}));return r}
 function state(){const s={v:2};F.forEach(k=>s[k]=$(k).value);C.forEach(k=>s[k]=$(k).checked);s.P=limpaP();return s}
 function blank(){F.forEach(k=>$(k).value='');C.forEach(k=>$(k).checked=false);
- $('b_mao').checked=$('b_bolsa').checked=true;$('b_qd').value='1';$('cotado').value=hoje();$('contato').value='agencia';
+ $('b_qd').value='1';$('cotado').value=hoje();$('contato').value='agencia';
  P=vazioP();P.voo.push(novoItem('voo'));ativo={k:'voo',i:0};curId=null;abertos=new Set();manual=new Set();$('avisos').innerHTML='';$('lermsg').textContent='';renderItens()}
 function load(s){F.forEach(k=>{if(k in s)$(k).value=s[k]??''});C.forEach(k=>$(k).checked=!!s[k]);if(!$('b_qd').value)$('b_qd').value='1';if(!$('contato').value)$('contato').value='agencia';
  P=vazioP();
@@ -348,7 +349,7 @@ function load(s){F.forEach(k=>{if(k in s)$(k).value=s[k]??''});C.forEach(k=>$(k)
 
 /* ---- folha ---- */
 function vooCard(v){return `<div class="vc"><div class="lab">${esc(v.dia)}</div><div class="ttl">${esc([v.cia,v.num].filter(Boolean).join(' '))}</div>
- <div class="leg"><div><div class="t">${esc(v.hs)}</div><div class="a">${esc(v.orig)}</div></div><div class="mid"><span>${esc(v.par||'direto')}</span></div><div class="r"><div class="t">${esc(v.hc)}</div><div class="a">${esc(v.dest)}</div></div></div></div>${v.conx?`<div class="cx">${esc(v.conx)}</div>`:''}`}
+ <div class="leg"><div><div class="t">${esc(v.hs)}</div><div class="a">${esc(v.orig)}</div></div><div class="mid"><span>${esc(v.par??'')}</span></div><div class="r"><div class="t">${esc(v.hc)}</div><div class="a">${esc(v.dest)}</div></div></div></div>${v.conx?`<div class="cx">${esc(v.conx)}</div>`:''}`}
 const voosH=o=>['Ida','Volta'].map(s=>{const vs=o.voos.filter(v=>v.sentido===s);if(!vs.length)return '';return (o.voos.some(v=>v.sentido!==s)?`<div class="sub">${s}</div>`:'')+vs.map(vooCard).join('')}).join('');
 const ciaTit=o=>{if(o.titulo)return o.titulo;const c=[...new Set(o.voos.map(v=>v.cia).filter(Boolean))].join(' + '),via=[...new Set(o.voos.map(v=>(String(v.conx).match(/Conex[aã]o em (.+?) de /)||[])[1]).filter(Boolean))];return c+(via.length?', via '+via.join(' e '):'')};
 function invBox(valor,parc,badge,rotulo){const n=num(valor),na=+$('nadt').value||adultos();
@@ -426,6 +427,13 @@ async function motor(){if(ocrW)return ocrW;const u=f=>new URL(f,location.href).h
 function preparar(f){return new Promise((ok,er)=>{const im=new Image();im.onload=()=>{const k=Math.min(2,4000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);
   const d=x.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){const y=.299*a[i]+.587*a[i+1]+.114*a[i+2];a[i]=a[i+1]=a[i+2]=y}x.putImageData(d,0,0);ok(c)};im.onerror=er;im.src=f._u||(f._u=URL.createObjectURL(f))})}
 const hotelDe=r=>({nome:r.h_nome||'',est:'',end:r.h_end||'',quarto:r.h_quarto||'',ocup:r.h_ocup||'',in:r.h_in||'',out:r.h_out||'',noites:r.h_noites||'',reg:r.h_reg||'',reemb:r.h_reemb||'',nota:r.h_nota||''});
+function mostrarAvisos(av){
+ const voos=vis().voo.flatMap(o=>o.voos);
+ if(voos.some(v=>/^\d{2}\/\d{2}$/.test(v.dia))&&!/\b\d{4}\b/.test($('data').value)){
+  av.push('Confirme o ano e complete o campo “Data da viagem” antes de enviar.');
+ }
+ $('avisos').innerHTML=av.length?'<b>Confira:</b> '+[...new Set(av)].map(esc).join(' '):'';
+}
 function autoTopo(){const V=vis();const vo=V.voo[0],ho=V.hotel[0];
  const set=(k,v)=>{if(!manual.has(k)&&v!=null)$(k).value=v};
  if(vo&&vo._r){set('rota',vo._r.rota);set('data',vo._r.data)}else if(ho&&ho._r&&!vo){set('rota','Hospedagem'+(ho.noites?' · '+ho.noites+' noites':''));set('data',ho._r.data)}
@@ -456,7 +464,7 @@ $('ler').onclick=async()=>{const fila=[];PRODS.forEach(p=>P[p.k].forEach(o=>{if(
    if(!$('pax_a').value&&!$('pax_c').value&&!$('pax_b').value){const h=P.hotel.find(x=>x.ocup);if(h){$('pax').value=h.ocup;lerPax();compoePax()}}}
   P.hotel.forEach(h=>{if(h.reemb==='nao')av.push('A tarifa do hotel '+(h.nome||'')+' é NÃO reembolsável.')});
   autoTopo();renderItens();render();
-  $('avisos').innerHTML=av.length?'<b>Confira:</b> '+[...new Set(av)].map(esc).join(' '):'';
+  mostrarAvisos(av);
   $('lermsg').textContent='';tela(2,true)}
  catch(e){$('lermsg').textContent='Não consegui ler os prints ('+(e&&e.message||e)+'). Preencha os dados à mão nos itens.'}
  finally{$('ler').disabled=false}};
@@ -470,7 +478,7 @@ function renderHist(){const q=$('busca').value.toLowerCase();const it=lista.filt
  $('histmsg').textContent=(db||modoLocal)?(it.length?'':'Nenhuma cotação salva ainda.')+(modoLocal?' (histórico guardado só neste navegador)':''):'Carregando…'}
 $('busca').oninput=renderHist;
 $('hist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.ab||b.dataset.dup||b.dataset.ex;const x=lista.find(y=>y.id===id);if(!x)return;
- if(b.dataset.ab){load(x.dados);curId=id;$('avisos').innerHTML='';render();tela(2)}
+ if(b.dataset.ab){load(x.dados);curId=id;mostrarAvisos([]);render();tela(2)}
  else if(b.dataset.dup){load(x.dados);curId=null;$('cotado').value=hoje();window.scrollTo({top:0,behavior:'smooth'})}
  else if(b.dataset.ex){if(b.textContent!=='Confirmar?'){b.textContent='Confirmar?';return}if(modoLocal){lista=lista.filter(y=>y.id!==id);local.put(lista);renderHist()}else await db.doc('cotacoes/'+id).delete()}};
 async function salvarCot(){if(!db&&!modoLocal){$('dlmsg').textContent='Não consegui salvar no histórico agora.';return}

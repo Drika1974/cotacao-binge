@@ -55,7 +55,39 @@ function lerTabela(txt){const legs=[];txt=String(txt).replace(/([A-Z]{2})B(\d{4}
   let orig=rot(ap[0]),dest=rot(ap[1]);
   if(!dest){const pc=resto.replace(/[—|]/g,' ').split(/\s+[-–]\s+/).map(s=>s.trim()).filter(Boolean);orig=orig||pc[0]||'';dest=pc[pc.length-1]||''}
   legs.push({cod:m[1],num:m[1]+' '+m[2],cia:CIA[m[1]]||'',sai:dt(m[3],m[4]),che:dt(m[5],m[6]),orig,dest,a1:ap[0],a2:ap[1]})}
- return legs}
+ return legs.length?legs:lerMesAbreviado(txt)}
+// Tabelas com mês abreviado, sem ano. O calendário de referência serve
+// apenas para comparar trechos. Nunca exibir seu ano ou dia da semana.
+function lerMesAbreviado(txt){
+ const legs=[];
+ const data=String.raw`(\d{1,2})\s*([a-z]{3})\.?\s+(\d{1,2})[:h]([0-5]\d)h?`;
+ const re=new RegExp(String.raw`\b(\d{1,4})\s+${data}\s+${data}\s+(\d{1,2}):([0-5]\d)\b(.*)$`,'i');
+ function hora(m,i,ano){
+  const d=+m[i],mes=MES[m[i+1].toLowerCase()],h=+m[i+2];
+  if(!mes||h>23||d<1)return null;
+  const t=new Date(ano,mes-1,d,h,+m[i+3]);
+  return t.getMonth()===mes-1?t:null;
+ }
+ for(const linha of String(txt).split(/\r?\n/)){
+  const limpa=linha.replace(/[|¦]/g,' ').trim(),m=re.exec(limpa);
+  if(!m)continue;
+  const ap=Array.from(m[12].toUpperCase().matchAll(/\b[A-Z]{3}(?=\s*[-–—])/g),x=>porCod[x[0]]);
+  if(!ap[0]||!ap[1])continue;
+  const ant=legs.at(-1)?.sai;
+  let sai=hora(m,2,ant?.getFullYear()||2000);
+  if(ant&&sai&&ant.getMonth()===11&&sai.getMonth()<11)sai=hora(m,2,ant.getFullYear()+1);
+  if(!sai)continue;
+  let che=hora(m,6,sai.getFullYear());
+  if(che&&che<sai&&sai.getMonth()===11&&che.getMonth()===0)che=hora(m,6,sai.getFullYear()+1);
+  if(!che||Math.abs(che-sai)>2*86400000)continue;
+  const cab=limpa.slice(0,m.index).trim();
+  const cod=cab.match(/\b([A-Z][A-Z0-9]|[0-9][A-Z])$/)?.[1];
+  const cia=ciaDoTexto(cab)||CIA[cod]||'';
+  legs.push({semAno:true,cia,num:(CIA[cod]?cod+' ':'')+m[1],sai,che,
+   a1:ap[0],a2:ap[1],orig:rot(ap[0]),dest:rot(ap[1]),par:p2(m[10])+'h'+m[11]});
+ }
+ return legs;
+}
 /* Formato 2: cartão Ida/Volta com horários e códigos de aeroporto */
 function lerCartao(txt){const L=txt.split('\n').map(s=>s.trim()).filter(Boolean),legs=[];let cur=null;const cia=ciaDoTexto(txt);
  const reH=/\b(ida|volta)\b[^\d\n]{0,14}(\d{1,2})\s+(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*\.?\s+(\d{4})/i;
@@ -65,7 +97,7 @@ function lerCartao(txt){const L=txt.split('\n').map(s=>s.trim()).filter(Boolean)
   if(!cur.hs){const t=l.match(/(\d{1,2}:\d{2})\D+(\d{1,2}:\d{2})(\s*\+\s*\d)?/);if(t){cur.hs=hh(t[1]);cur.hc=hh(t[2]);if(t[3])cur.mais=+t[3].replace(/\D/g,'');return}}
   if(cur.hs&&!cur.o){const c=(l.match(/\b[A-Z0-9]{3}\b/g)||[]).map(codigo).filter(Boolean);if(c.length>=2){cur.o=c[0];cur.d=c[c.length-1];return}}
   const p=tira(l).match(/(\d)\s*(parada|escala|conex)/);if(p)cur.par=p[1]+(p[1]==='1'?' parada':' paradas');
-  if(/voo direto/i.test(tira(l)))cur.par='';
+  if(/voo direto/i.test(tira(l)))cur.par='direto';
   const n=l.match(/\b([A-Z][A-Z0-9]|[0-9][A-Z])\s?(\d{3,4})\b/);if(n&&CIA[n[1]]&&!cur.num)cur.num=n[1]+' '+n[2];
  });
  return legs.filter(c=>c.hs&&c.o)}
@@ -114,7 +146,7 @@ function valores(txt){const m=[...String(txt).matchAll(/(?:R\$|BRL)\s*(\d{1,3}(?
 function montar(textos,dig){dig=dig||{};const grupos=[];let hotel=null,valorLido='';
  textos.forEach(txt=>{const hl=lerHotel(txt);if(hl&&!hotel)hotel=hl;if(!valorLido)valorLido=valores(txt);
   const tb=lerTabela(txt);
-  if(tb.length){tb.sort((a,b)=>a.sai-b.sai);let s='Ida';const g=[];tb.forEach((l,i)=>{if(i&&l.sai-tb[i-1].che>24*3600e3)s='Volta';l.sentido=s;g.push(l)});grupos.push(g);return}
+  if(tb.length){tb.sort((a,b)=>a.sai-b.sai);let s='Ida';const g=[];tb.forEach((l,i)=>{if(i&&(l.sai-tb[i-1].che>24*3600e3||(l.semAno&&l.a2===tb[0].a1)))s='Volta';l.sentido=s;g.push(l)});grupos.push(g);return}
   const ct=lerCartao(txt);
   if(ct.length){grupos.push(ct.map(c=>{const sai=new Date(c.dia);const [h1,m1]=c.hs.split('h');sai.setHours(+h1,+m1);const che=new Date(c.dia);const [h2,m2]=c.hc.split('h');che.setHours(+h2,+m2);
    if(c.mais)che.setDate(che.getDate()+c.mais);else if(che<sai)che.setDate(che.getDate()+1);
@@ -122,14 +154,16 @@ function montar(textos,dig){dig=dig||{};const grupos=[];let hotel=null,valorLido
  });
  // um print só com a volta completa o print anterior só com a ida
  const opc=[];grupos.forEach(g=>{const prev=opc[opc.length-1];
-  const soVolta=g.every(l=>l.sentido==='Volta')||(prev&&prev.every(l=>l.sentido==='Ida')&&prev.length&&g[0].a1&&prev[prev.length-1].a2&&g[0].a1[1]===prev[prev.length-1].a2[1]&&g[0].sai>prev[prev.length-1].che);
+  const fim=prev?.at(-1);
+  const virada=fim?.semAno&&g[0].semAno&&fim.che.getMonth()===11&&g[0].sai.getMonth()===0;
+  const soVolta=g.every(l=>l.sentido==='Volta')||(prev&&prev.every(l=>l.sentido==='Ida')&&prev.length&&g[0].a1&&prev[prev.length-1].a2&&g[0].a1[1]===prev[prev.length-1].a2[1]&&(virada||g[0].sai>fim.che));
   if(prev&&prev.every(l=>l.sentido==='Ida')&&soVolta){g.forEach(l=>l.sentido='Volta');prev.push(...g)}else opc.push(g)});
  const lista=s=>String(s||'').split(/\s*[\/;|]\s*|\s+e\s+/).map(x=>x.trim()).filter(Boolean);
  const vs=lista(dig.valor),ps=lista(dig.parcelas);
  const opts=opc.map((g,i)=>{const voos=g.map((l,j)=>{const nx=g[j+1];let conx='';
    if(nx&&nx.sentido===l.sentido){const min=Math.round((nx.sai-l.che)/60000);if(min>0&&min<24*60)conx='Conexão em '+((l.a2&&l.a2[1])||'')+' de '+Math.floor(min/60)+'h'+p2(min%60)}
    const outro=l.che&&l.sai&&ddmm(l.che)!==ddmm(l.sai);
-   return {sentido:l.sentido,dia:l.sai?diaSem(l.sai):'',cia:l.cia,num:l.num,hs:l.sai?p2(l.sai.getHours())+'h'+p2(l.sai.getMinutes()):'',orig:l.orig,hc:l.che?p2(l.che.getHours())+'h'+p2(l.che.getMinutes()):'',dest:l.dest+(outro?' · '+ddmm(l.che):''),conx,par:l.par||''}});
+   return {sentido:l.sentido,dia:l.sai?(l.semAno?ddmm(l.sai):diaSem(l.sai)):'',cia:l.cia,num:l.num,hs:l.sai?p2(l.sai.getHours())+'h'+p2(l.sai.getMinutes()):'',orig:l.orig,hc:l.che?p2(l.che.getHours())+'h'+p2(l.che.getMinutes()):'',dest:l.dest+(outro?' · '+ddmm(l.che):''),conx,par:l.par||''}});
   const cias=[...new Set(g.map(l=>l.cia).filter(Boolean))];const cx=g.filter((l,j)=>g[j+1]&&g[j+1].sentido===l.sentido).map(l=>l.a2&&l.a2[1]).filter(Boolean);
   return {titulo:opc.length>1?cias.join(' + ')+([...new Set(cx)].length?', via '+[...new Set(cx)].join(' e '):''):'',valor:vs[i]||(i===0?(dig.valor||valorLido):''),parcelas:ps[i]||ps[0]||'',badge:'',voos}});
  if(!opts.length)opts.push({titulo:'',valor:vs[0]||dig.valor||valorLido,parcelas:ps[0]||'',badge:'',voos:[]});
@@ -138,7 +172,8 @@ function montar(textos,dig){dig=dig||{};const grupos=[];let hotel=null,valorLido
  s.tipo=temVoo&&hotel?'pacote':hotel?'hotel':'aereo';
  const g0=opc[0]||[],i0=g0.filter(l=>l.sentido==='Ida'),v0=g0.filter(l=>l.sentido==='Volta');
  if(temVoo){const o=i0[0]?.a1,d=i0[i0.length-1]?.a2;s.rota=(o?o[1]:'')+' → '+(d?d[1]:'')+(v0.length?' · ida e volta':' · somente ida');
-  s.data=i0[0]?.sai?dataBR(i0[0].sai)+(v0[0]?.sai?' a '+dataBR(v0[0].sai):''):''}
+  const exibida=l=>l.semAno?ddmm(l.sai):dataBR(l.sai);
+  s.data=i0[0]?.sai?exibida(i0[0])+(v0[0]?.sai?' a '+exibida(v0[0]):''):''}
  else if(hotel){s.rota=(hotel.h_nome||'Hospedagem')+(hotel.h_noites?' · '+hotel.h_noites+' noites':'');s.data=hotel._in?dataBR(hotel._in)+(hotel._out?' a '+dataBR(hotel._out):''):''}
  const cias=[...new Set(todos.map(l=>l.cia).filter(Boolean))];
  if(s.tipo==='aereo'){s.k3='Companhia';s.v3=opts.length===1&&cias.length===1?cias[0]:''}else{s.k3='Regime';s.v3=hotel&&hotel.h_reg||''}
@@ -147,7 +182,8 @@ function montar(textos,dig){dig=dig||{};const grupos=[];let hotel=null,valorLido
  s.exterior=todos.some(l=>(l.a1&&!BR.has(l.a1[0]))||(l.a2&&!BR.has(l.a2[0])));
  if(hotel){s.temhotel=true;['h_nome','h_end','h_quarto','h_ocup','h_in','h_out','h_noites','h_reg','h_reemb','h_nota'].forEach(k=>s[k]=hotel[k]||'')}
  s.opts=opts;
- const aviso=[];if(!temVoo&&!hotel)aviso.push('Não encontrei voos nem hotel nos prints.');
+ const aviso=[];
+if(!temVoo&&!hotel)aviso.push('Não encontrei voos nem hotel nos prints.');
  todos.forEach(l=>{if(!l.a1||!l.a2)aviso.push('Confira os aeroportos do voo '+(l.num||'')+'.')});
  if(temVoo&&ida[0]&&volta.length&&ida[0].a1&&volta[volta.length-1].a2&&ida[0].a1[0]!==volta[volta.length-1].a2[0])aviso.push('A ida sai de '+ida[0].a1[0]+' e a volta chega em '+volta[volta.length-1].a2[0]+'.');
  s._avisos=[...new Set(aviso)];return s}
