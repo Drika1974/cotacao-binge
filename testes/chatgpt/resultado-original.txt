@@ -1,0 +1,13 @@
+REVER Total com taxas {"esperado":148000,"obtido":120000}
+OK Total simples
+REVER Retorno no mesmo dia {"esperado":"Volta","obtido":"Ida"}
+REVER Origem e destino no título {"esperado":true,"obtido":false}
+REVER Preço do seguro {"esperado":32000,"obtido":10000000}
+REVER Limite de cobertura preservado {"esperado":true,"obtido":false}
+REVER Sem café não oferece café {"esperado":false,"obtido":true}
+REVER Prazo do reembolso preservado {"esperado":true,"obtido":false}
+OK Noites
+OK Não reembolsável
+OK Passeio
+OK Traslado
+Divergências: 7

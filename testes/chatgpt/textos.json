@@ -1,0 +1,10 @@
+{
+  "voo1": "LA 3500 10/03/2027 08:00 10/03/2027 09:00 GRU - GIG\nSomente item pessoal\nSubtotal R$ 1.200,00\nTaxas R$ 280,00\nTotal R$ 1.480,00",
+  "voo2": "LA 3500 10/03/2027 08:00 10/03/2027 09:00 GRU - GIG\nLA 3501 10/03/2027 19:00 10/03/2027 20:00 GIG - GRU\nTotal R$ 2.400,00",
+  "hotel1": "Hotel Costa Serena\nEntrada: 10/03/2027\nSaída: 14/03/2027\nAdultos: 2\nQuarto Duplo Café da manhã\nTarifa não reembolsável\nTotal R$ 3.200,00",
+  "hotel2": "Hotel Costa Serena\nCheck-in 10 mar 2027\nCheck-out 14 mar 2027\n4 noites - 2 adultos\nQuarto Duplo\nSem café da manhã\nTarifa reembolsável até 01/03/2027\nTotal EUR 850,00",
+  "seguro": "Seguro viagem Europa\nCobertura médica R$ 100.000,00\nPreço do seguro R$ 320,00",
+  "passeio": "Passeio de barco\nData 12/03/2027\nDuração 4 horas\nTotal R$ 240,00",
+  "traslado": "Traslado privativo\nAeroporto para hotel\nData 10/03/2027\nTotal R$ 180,00",
+  "voo3": "LA 3500 10/03/2027 08:00 10/03/2027 09:00 GRU - GIG\nTotal R$ 1.480,00"
+}

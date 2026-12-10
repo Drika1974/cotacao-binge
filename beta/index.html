@@ -104,7 +104,7 @@ details.card>summary:before{content:"▸";transition:transform .15s}details[open
 <div class="card step"><h2><i>1</i> Monte a cotação por produto</h2>
 <div class="pac" id="pacbox">
 <label class="chk" style="margin:0"><input autocomplete="off" type="checkbox" id="pac"> <b>Montar pacote:</b>&nbsp;somar os itens marcados e mostrar só o valor total</label>
-<div id="pacmais" hidden><div class="grid" style="margin-top:8px"><label>Parcelas sem juros do pacote<input autocomplete="off" id="pac_parc" inputmode="numeric"></label><label>Selo (opcional)<input autocomplete="off" id="pac_badge"></label></div>
+<div id="pacmais" hidden><div class="grid" style="margin-top:8px"><label>Parcelas do pacote<input autocomplete="off" id="pac_parc" inputmode="numeric"></label><label>Selo (opcional)<input autocomplete="off" id="pac_badge"></label></div><label class="chk"><input type="checkbox" id="pac_juros"> Parcelado com juros</label>
 <div class="msg">Total dos itens marcados: <span class="tot" id="pactot">R$ 0,00</span></div></div>
 </div>
 <p class="msg" style="margin:8px 0 0">Para colar um print de voo ou hotel: clique na caixa do item e aperte <b>Ctrl+V</b>. A caixa marcada em dourado é a que recebe o print. Em seguro, passeio e traslado, cada print vira um item.</p>
@@ -124,6 +124,7 @@ details.card>summary:before{content:"▸";transition:transform .15s}details[open
 
 <div class="card step"><h2><i>3</i> Contato e gerar</h2>
 <label>Contato no fim da cotação<select autocomplete="off" id="contato"><option value="agencia">Só a agência · contato@bingetravel.com.br · (19) 99788-6479</option><option value="thalyta">Thalyta Cavarsan · thalyta.cavarsan@bingetravel.com.br · (19) 99788-6479</option></select></label>
+<div id="dupbox" hidden class="alerta" style="margin-top:10px"><span id="duptxt"></span><label class="chk"><input type="checkbox" id="dupok"> Conferi com a operadora que preços, prazos e condições desta cópia continuam valendo</label></div>
 <label style="margin-top:10px">Validade da cotação (opcional)<input autocomplete="off" id="validade" placeholder="Ex.: valores válidos até 12/12/2026"></label>
 <button class="gold big" id="ler" style="margin-top:12px">Gerar cotação</button><div class="msg" id="lermsg"></div>
 </div>
@@ -156,6 +157,12 @@ details.card>summary:before{content:"▸";transition:transform .15s}details[open
 #sheet{position:relative}
 .frame{width:fit-content;max-width:100%;margin:0 auto;overflow:auto;border-radius:14px;border:1px solid var(--line);background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.12)}
 .sw{position:relative;width:416px}
+.conf2{display:grid;grid-template-columns:auto;gap:18px;justify-content:center}
+#origem:empty{display:none}
+#origem{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;max-height:85vh;overflow:auto}
+#origem h3{margin:0 0 8px;font-size:15px;color:var(--teal)}#origem .og{margin-bottom:12px}#origem .og b{font-size:13px;display:block;margin-bottom:4px}
+#origem img{width:100%;border:1px solid var(--line);border-radius:8px;cursor:zoom-in;background:#fff}
+@media(min-width:1000px){body.prev .wrap{max-width:1180px}.conf2{grid-template-columns:max-content minmax(280px,1fr);align-items:start}.conf2 .frame{max-width:none}#origem{position:sticky;top:12px}}
 #marks{position:absolute;inset:0;pointer-events:none}
 #marks div{position:absolute;left:0;right:0;border-top:2px dashed #e08a00}
 #marks span{position:absolute;right:8px;top:-11px;background:#e08a00;color:#fff;font:600 11px/20px Poppins,Arial;padding:0 8px;border-radius:10px}
@@ -164,7 +171,7 @@ details.card>summary:before{content:"▸";transition:transform .15s}details[open
 <div class="prevhead"><h2>Confira o orçamento</h2><span class="msg" id="salvamsg">Confira tudo antes de enviar ao cliente.</span></div>
 <div id="pend"></div><div id="avisos" class="avisos"></div>
 <div class="row acts"><button id="voltar">← Voltar e corrigir</button><button class="gold" id="pdf">Baixar PDF</button><button class="pri" id="png">Baixar imagem</button><button id="rasc" hidden>Baixar rascunho (com marca)</button></div><div class="msg" id="dlmsg" style="margin:-4px 0 8px"></div>
-<div class="frame"><div class="sw"><div id="sheet"></div><div id="marks"></div></div></div>
+<div class="conf2"><div class="frame"><div class="sw"><div id="sheet"></div><div id="marks"></div></div></div><aside id="origem"></aside></div>
 </section>
 </main>
 
@@ -265,11 +272,11 @@ const CAMPOS={
  traslado:[['trecho','Trecho (ex.: Aeroporto → Hotel)'],['tipo','Tipo',['','Privativo','Compartilhado','Regular']],['data','Data'],['det','Detalhes','area']]};
 const LEG=[['sentido','Trecho'],['dia','Dia'],['cia','Cia'],['num','Voo'],['hs','Saída'],['orig','Origem'],['hc','Chegada'],['dest','Destino'],['conx','Conexão depois']];
 const vazioP=()=>({voo:[],hotel:[],seguro:[],passeio:[],traslado:[]});
-let P=vazioP(),ativo=null,curId=null,abertos=new Set(),manual=new Set(),cumul={voo:false,hotel:false,seguro:false},leitura=[];
-const novoItem=k=>{const o={inc:true,valor:'',parcelas:'',badge:'',semCusto:false,moeda:'',vorig:'',cambio:'',conf:[],alertas:[]};if(k==='voo'){o.b_bolsa=false;o.b_mao=false;o.b_desp=false;o.b_qd='1'}if(k==='voo'){o.titulo='';o.voos=[]}(CAMPOS[k]||[]).forEach(([c])=>o[c]='');o._f=[];o._lidos=0;return o};
+let P=vazioP(),ativo=null,curId=null,abertos=new Set(),manual=new Set(),cumul={voo:false,hotel:false,seguro:false},leitura=[],dupDe='';
+const novoItem=k=>{const o={inc:true,valor:'',parcelas:'',juros:false,badge:'',semCusto:false,moeda:'',vorig:'',cambio:'',conf:[],alertas:[]};if(k==='voo'){o.b_bolsa=false;o.b_mao=false;o.b_desp=false;o.b_qd='1'}if(k==='voo'){o.titulo='';o.voos=[]}(CAMPOS[k]||[]).forEach(([c])=>o[c]='');o._f=[];o._lidos=0;return o};
 const novoVoo=s=>({par:'',sentido:s||'Ida',dia:'',cia:'',num:'',hs:'',orig:'',hc:'',dest:'',conx:''});
 const F=['validade','pax_a','pax_c','pax_b','cliente','rota','data','pax','nadt','k3','v3','cotado','b_nota','obs','pac_parc','pac_badge','contato'];
-const C=['seginc','exterior','pac'];
+const C=['seginc','exterior','pac','dupok','pac_juros'];
 
 /* ---- formulário dos itens ---- */
 function campo(k,c,o,idx,largo){const [n,l,op]=c;const st=largo?' style="grid-column:span 2"':'';
@@ -289,7 +296,7 @@ function renderItens(){const pac=$('pac').checked;
     <div class="thumbs">${o._f.map((f,j)=>`<span><img src="${f._u||(f._u=URL.createObjectURL(f))}" alt="Print colado" title="Clique para ver inteiro" data-zoom><button data-rmf="${j}" aria-label="Tirar print">×</button></span>`).join('')}</div>`:''}
    ${p.ler?`<div class="grid">${CAMPOS[p.k].map((c,ci)=>campo(p.k,c,o,i,ci===0)).join('')}</div>`:''}
    ${o.moeda&&o.moeda!=='BRL'&&o.vorig?`<div class="moe"><b>Preço no print: ${esc(o.moeda)} ${esc(o.vorig)}</b><label>Câmbio (R$ por 1 ${esc(o.moeda)})<input autocomplete="off" data-cambio value="${esc(o.cambio)}" inputmode="decimal"></label><span class="msg">ou digite direto o valor de venda em reais abaixo.</span></div>`:''}
-   <div class="grid"><label>Valor (R$)<input autocomplete="off" data-v="valor" value="${esc(o.valor)}" inputmode="decimal"${o.semCusto?' disabled':''}${!valido(o.valor)?' class="ruim"':''}></label>${pac?'':`<label>Parcelas sem juros<input autocomplete="off" data-v="parcelas" value="${esc(o.parcelas)}" inputmode="numeric"></label><label>Selo (opcional)<input autocomplete="off" data-v="badge" value="${esc(o.badge)}"></label>`}</div>
+   <div class="grid"><label>Valor (R$)<input autocomplete="off" data-v="valor" value="${esc(o.valor)}" inputmode="decimal"${o.semCusto?' disabled':''}${!valido(o.valor)?' class="ruim"':''}></label>${pac?'':`<label>Parcelas<input autocomplete="off" data-v="parcelas" value="${esc(o.parcelas)}" inputmode="numeric"></label><label class="chk" style="align-self:end"><input type="checkbox" data-juros${o.juros?' checked':''}> Parcelado com juros</label><label>Selo (opcional)<input autocomplete="off" data-v="badge" value="${esc(o.badge)}"></label>`}</div>
    ${!valido(o.valor)?'<div class="alerta">Valor inválido. Use o formato 1.234,56.</div>':''}
    <label class="chk"><input type="checkbox" data-sc${o.semCusto?' checked':''}> Sem custo adicional (cortesia ou já incluído em outro item)</label>
    ${(o.conf||[]).length?`<div class="alerta">${o.conf.map(esc).join('<br>')}<br><button class="x" data-okconf>O valor está certo</button></div>`:''}
@@ -310,7 +317,7 @@ $('itens').addEventListener('click',e=>{const add=e.target.closest('[data-add]')
  if(add){const k=add.dataset.add;P[k].push(novoItem(k));ativo={k,i:P[k].length-1};renderItens();document.querySelector('.item.alvo')?.scrollIntoView({behavior:'smooth',block:'center'});return}
  const it=itemDe(e.target);if(!it)return;const b=e.target.closest('button');
  if(b&&b.hasAttribute('data-rm')){if(b.textContent!=='Confirmar?'){b.textContent='Confirmar?';return}P[it.k].splice(it.i,1);ativo=null;renderItens();return}
- if(b&&b.dataset.rmf!==undefined){it.o._f.splice(+b.dataset.rmf,1);it.o._lidos=-1;renderItens();return}
+ if(b&&b.dataset.rmf!==undefined){const f=it.o._f.splice(+b.dataset.rmf,1)[0];if(f&&f._u&&f._u.startsWith('blob:'))URL.revokeObjectURL(f._u);it.o._lidos=-1;renderItens();return}
  if(b&&b.hasAttribute('data-okconf')){it.o.conf=[];renderItens();return}
  if(b&&b.dataset.addv){it.o.voos.push(novoVoo(b.dataset.addv));abertos.add(it.k+it.i);renderItens();return}
  if(b&&b.dataset.delv!==undefined){it.o.voos.splice(+b.dataset.delv,1);renderItens();return}
@@ -328,6 +335,7 @@ $('itens').addEventListener('input',e=>{const it=itemDe(e.target);if(!it)return;
 $('itens').addEventListener('change',e=>{if(e.target.dataset.cumul){cumul[e.target.dataset.cumul]=e.target.checked;renderItens();return}const it=itemDe(e.target);if(!it)return;const t=e.target;
  if(t.hasAttribute('data-inc')){it.o.inc=t.checked;renderItens()}
  else if(t.hasAttribute('data-sc')){it.o.semCusto=t.checked;renderItens()}
+ else if(t.hasAttribute('data-juros')){it.o.juros=t.checked}
  else if(t.dataset.bag){it.o[t.dataset.bag]=t.checked;t.closest('.chip').classList.toggle('on',t.checked)}
  else if(t.hasAttribute('data-bagq')){it.o.b_qd=t.value;if(!it.o.b_desp){it.o.b_desp=true;renderItens()}}
  else if(t.dataset.v==='valor'){const n=num(t.value);if(n!=null){it.o.valor=brTxt(n);t.value=it.o.valor}somaPacote()}
@@ -344,6 +352,7 @@ async function textoPDF(f){const lib=await pdfjs();const doc=await lib.getDocume
   tc.items.forEach(it=>{if(!it.str||!it.str.trim())return;const y=it.transform[5],x=it.transform[4];let l=ls.find(a=>Math.abs(a.y-y)<3);if(!l){l={y,it:[]};ls.push(l)}l.it.push({x,s:it.str,w:it.width||0})});
   ls.sort((a,b)=>b.y-a.y).forEach(l=>{l.it.sort((a,b)=>a.x-b.x);let t='',fx=null;l.it.forEach(i=>{if(fx!=null)t+=(i.x-fx>2?' ':'');t+=i.s;fx=i.x+i.w});out.push(t.replace(/\s+/g,' ').trim())})}
  return out.join('\n')}
+async function paginasImg(f){const lib=await pdfjs();const doc=await lib.getDocument({data:await f.arrayBuffer()}).promise;const out=[];for(let n=1;n<=Math.min(doc.numPages,4);n++){const pg=await doc.getPage(n);const vp=pg.getViewport({scale:2.2});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;out.push(c)}return out}
 async function capaPDF(f){try{const lib=await pdfjs();const doc=await lib.getDocument({data:await f.arrayBuffer()}).promise;const pg=await doc.getPage(1);const vp=pg.getViewport({scale:1.4});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;return c.toDataURL('image/png')}catch(e){return ''}}
 function addImg(f,k,i){if(!f||!(f.type.startsWith('image/')||ehPDF(f)))return;
  if(ehPDF(f)&&!f._u){f._u='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="60"><rect width="300" height="60" fill="#eef3f3"/><text x="16" y="38" font-family="Arial" font-size="18" fill="#0E6F73">PDF: '+String(f.name||'arquivo').replace(/[<&>]/g,'')+'</text></svg>');capaPDF(f).then(u=>{if(u){f._u=u;renderItens()}})}
@@ -373,11 +382,13 @@ document.querySelectorAll('[data-man]').forEach(el=>el.addEventListener('input',
 
 /* ---- estado ---- */
 function limpaP(){const r={};PRODS.forEach(p=>r[p.k]=P[p.k].map(o=>{const c={};Object.keys(o).forEach(k=>{if(k[0]!=='_')c[k]=o[k]});return c}));return r}
-function state(){const s={v:3};F.forEach(k=>s[k]=$(k).value);C.forEach(k=>s[k]=$(k).checked);s.P=limpaP();s.cumul={...cumul};s.leitura=leitura.slice();return s}
-function blank(){F.forEach(k=>$(k).value='');C.forEach(k=>$(k).checked=false);
- $('cotado').value=hoje();$('contato').value='agencia';cumul={voo:false,hotel:false,seguro:false};leitura=[];
+function state(){const s={v:3};F.forEach(k=>s[k]=$(k).value);C.forEach(k=>s[k]=$(k).checked);s.P=limpaP();s.cumul={...cumul};s.leitura=leitura.slice();s.dupDe=dupDe;return s}
+function liberaPrints(){PRODS.forEach(p=>P[p.k].forEach(o=>(o._f||[]).forEach(f=>{if(f._u&&f._u.startsWith('blob:'))URL.revokeObjectURL(f._u)})))}
+function mostraDup(){$('dupbox').hidden=!dupDe;$('duptxt').textContent=dupDe?'Cópia de uma cotação de '+dupDe+'. Os preços e as condições podem ter mudado.':''}
+function blank(){liberaPrints();F.forEach(k=>$(k).value='');C.forEach(k=>$(k).checked=false);
+ $('cotado').value=hoje();$('contato').value='agencia';cumul={voo:false,hotel:false,seguro:false};leitura=[];dupDe='';mostraDup();
  P=vazioP();P.voo.push(novoItem('voo'));ativo={k:'voo',i:0};curId=null;abertos=new Set();manual=new Set();$('avisos').innerHTML='';$('lermsg').textContent='';renderItens()}
-function load(s){F.forEach(k=>{if(k in s)$(k).value=s[k]??''});C.forEach(k=>$(k).checked=!!s[k]);if(!$('contato').value)$('contato').value='agencia';cumul={voo:false,hotel:false,seguro:false,...(s.cumul||{})};leitura=s.leitura||[];
+function load(s){F.forEach(k=>{if(k in s)$(k).value=s[k]??''});C.forEach(k=>$(k).checked=!!s[k]);if(!$('contato').value)$('contato').value='agencia';cumul={voo:false,hotel:false,seguro:false,...(s.cumul||{})};leitura=s.leitura||[];dupDe=s.dupDe||'';mostraDup();
  P=vazioP();
  if(s.P){PRODS.forEach(p=>P[p.k]=(s.P[p.k]||[]).map(o=>({...novoItem(p.k),...o,_f:[],_lidos:0,...(p.k==='voo'?{voos:(o.voos||[]).map(v=>({...novoVoo(),...v}))}:{})})));
   if((s.v||2)<3&&('b_mao' in s))P.voo.forEach(o=>{o.b_bolsa=!!s.b_bolsa;o.b_mao=!!s.b_mao;o.b_desp=!!s.b_desp;o.b_qd=s.b_qd||'1'})}
@@ -393,10 +404,10 @@ function vooCard(v){return `<div class="vc"><div class="lab">${esc(v.dia)}</div>
  <div class="leg"><div><div class="t">${esc(v.hs)}</div><div class="a">${esc(v.orig)}</div></div><div class="mid">${v.par?`<span>${esc(v.par)}</span>`:''}</div><div class="r"><div class="t">${esc(v.hc)}</div><div class="a">${esc(v.dest)}</div></div></div></div>${v.conx?`<div class="cx">${esc(v.conx)}</div>`:''}`}
 const voosH=o=>['Ida','Volta'].map(s=>{const vs=o.voos.filter(v=>v.sentido===s);if(!vs.length)return '';return (o.voos.some(v=>v.sentido!==s)?`<div class="sub">${s}</div>`:'')+vs.map(vooCard).join('')}).join('');
 const ciaTit=o=>{if(o.titulo)return o.titulo;const c=[...new Set(o.voos.map(v=>v.cia).filter(Boolean))].join(' + '),via=[...new Set(o.voos.map(v=>(String(v.conx).match(/Conex[aã]o em (.+?) de /)||[])[1]).filter(Boolean))];return c+(via.length?', via '+via.join(' e '):'')};
-function invBox(valor,parc,badge,rotulo){const n=num(valor),na=+$('nadt').value||adultos();
+function invBox(valor,parc,badge,rotulo,juros){const n=num(valor),na=+$('nadt').value||adultos();
  return `<div class="inv${/^pacote/.test(rotulo)?' pacote':''}"><div class="l">${rotulo==='pacote'?'Valor total do pacote':esc(String(rotulo).replace(/^pacote:/,''))}</div><div class="v">${n!=null?brl(n):'R$ —'}</div>${badge?`<div class="badge">${esc(badge)}</div>`:''}
- ${parc?`<div class="s">em até ${esc(parc)}x sem juros no cartão de crédito</div>`:''}<div class="x">${n!=null&&na>1?brl(n/na)+' por pessoa · ':''}${esc($('pax').value)}</div></div>`}
-const prLine=o=>{if(o.semCusto)return `<div class="pr"><b class="inc">Incluído</b><span>sem custo adicional</span></div>`;const n=num(o.valor);if(n==null&&!o.valor)return '';return `<div class="pr"><b>${n!=null?brl(n):esc(o.valor)}</b><span>${o.parcelas?'em até '+esc(o.parcelas)+'x sem juros':''}${o.badge?'<br>'+esc(o.badge):''}</span></div>`};
+ ${parc?`<div class="s">em até ${esc(parc)}x ${juros?'no cartão de crédito (com juros)':'sem juros no cartão de crédito'}</div>`:''}<div class="x">${n!=null&&na>1?brl(n/na)+' por pessoa · ':''}${esc($('pax').value)}</div></div>`}
+const prLine=o=>{if(o.semCusto)return `<div class="pr"><b class="inc">Incluído</b><span>sem custo adicional</span></div>`;const n=num(o.valor);if(n==null&&!o.valor)return '';return `<div class="pr"><b>${n!=null?brl(n):esc(o.valor)}</b><span>${o.parcelas?'em até '+esc(o.parcelas)+'x '+(o.juros?'com juros':'sem juros'):''}${o.badge?'<br>'+esc(o.badge):''}</span></div>`};
 function hotelCard(x,preco){const st=+x.est||0;return `<div class="vc"><div class="ttl" style="margin:0">${esc(x.nome||'Hospedagem')}</div>${st||x.end?`<div class="sub2">${st?'★'.repeat(st)+' · ':''}${esc(x.end)}</div>`:''}
  ${x.quarto||x.in||x.out?`<div class="hrow"><div><span class="k">Quarto</span><br><b>${esc(x.quarto)}</b><br><span style="font-size:8.5pt;color:#6B7676">${esc(x.ocup)}</span></div><div><span class="k">Check-in · Check-out</span><br><b>${esc(x.in)}</b><br><b>${esc(x.out)}</b></div></div>`:''}
  ${[x.noites&&x.noites+' noites',x.reg,x.reemb==='sim'&&x.ate?'Reembolsável até '+x.ate:{sim:'Tarifa reembolsável',nao:'Tarifa não reembolsável'}[x.reemb]].filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}
@@ -413,17 +424,17 @@ function render(){const pac=$('pac').checked,V=vis(),kick=kicker(V);
  <div class="meta"><div><div class="k">Data</div><div class="v">${esc($('data').value)}</div></div><div><div class="k">Passageiros</div><div class="v">${esc($('pax').value)}</div></div>
  ${$('v3').value?`<div><div class="k">${esc($('k3').value)}</div><div class="v">${esc($('v3').value)}</div></div>`:''}<div><div class="k">Cotado em</div><div class="v">${esc($('cotado').value)}</div></div></div></div><div class="in">`;
  const multi=k=>V[k].length>1,so1=k=>PRODS.every(p=>p.k===k||!V[p.k].length);
- if(V.voo.length){h+='<h4>Voos</h4>';V.voo.forEach((o,i)=>{if(multi('voo'))h+=`<div class="optt"><span>Opção ${i+1}</span>${ciaTit(o)?' · '+esc(ciaTit(o)):''}</div>`;h+=(o.voos.length?voosH(o):'<div class="vc"><div class="ttl" style="margin:0">Passagem aérea</div></div>');if(!pac&&o.semCusto)h+='<div class="vc">'+prLine(o)+'</div>';if(!pac&&!o.semCusto)h+=invBox(o.valor,o.parcelas,o.badge,multi('voo')?'Opção '+(i+1)+(ciaTit(o)?' · '+ciaTit(o).split(',')[0]:''):(so1('voo')?'Valor total':'Valor do aéreo'))})}
+ if(V.voo.length){h+='<h4>Voos</h4>';V.voo.forEach((o,i)=>{if(multi('voo'))h+=`<div class="optt"><span>Opção ${i+1}</span>${ciaTit(o)?' · '+esc(ciaTit(o)):''}</div>`;h+=(o.voos.length?voosH(o):'<div class="vc"><div class="ttl" style="margin:0">Passagem aérea</div></div>');if(!pac&&o.semCusto)h+='<div class="vc">'+prLine(o)+'</div>';if(!pac&&!o.semCusto)h+=invBox(o.valor,o.parcelas,o.badge,multi('voo')?'Opção '+(i+1)+(ciaTit(o)?' · '+ciaTit(o).split(',')[0]:''):(so1('voo')?'Valor total':'Valor do aéreo'),o.juros)})}
  const bagsDe=o=>{const qd=+o.b_qd||1;return [['b_desp','desp',qd+(qd>1?' malas despachadas':' mala despachada')+' até 23 kg','Por passageiro, despachada no check-in'],['b_mao','mao','1 bagagem de mão até 10 kg','Malinha de rodinhas, levada a bordo'],['b_bolsa','bolsa','1 bolsa ou mochila','Item pessoal, embaixo do assento']].filter(b=>o[b[0]])};
  const bagHTML=bs=>`<div class="bags">${bs.map(b=>`<div class="bc">${ICO[b[1]]}<div><div class="t">${b[2]}</div><div class="d">${b[3]}</div></div></div>`).join('')}</div>`;
  const assin=V.voo.map(o=>bagsDe(o).map(b=>b[2]).join('|')),igual=assin.every(a=>a===assin[0]);
  if(V.voo.length&&igual&&bagsDe(V.voo[0]).length)h+=`<h4>Bagagem</h4>${bagHTML(bagsDe(V.voo[0]))}${$('b_nota').value?`<div class="note">${esc($('b_nota').value)}</div>`:''}`;
  else if(V.voo.length&&!igual){h+=`<h4>Bagagem</h4>`;V.voo.forEach((o,i)=>{h+=`<div class="sub">Opção ${i+1}${ciaTit(o)?' · '+esc(ciaTit(o).split(',')[0]):''}</div>`+(bagsDe(o).length?bagHTML(bagsDe(o)):'<div class="note">Bagagem não informada.</div>')});if($('b_nota').value)h+=`<div class="note">${esc($('b_nota').value)}</div>`}
- if(V.hotel.length){h+=`<h4>${multi('hotel')?'Opções de hospedagem':'Hospedagem'}</h4>`;V.hotel.forEach((o,i)=>{if(multi('hotel'))h+=`<div class="optt"><span>Opção ${i+1}</span></div>`;h+=hotelCard(o,o.semCusto&&!pac?prLine(o):'');if(!pac&&!o.semCusto)h+=invBox(o.valor,o.parcelas,o.badge,multi('hotel')?'Opção '+(i+1)+' · '+String(o.nome).split(/\s[-–]\s/)[0]:(so1('hotel')?'Valor total':'Valor da hospedagem'))})}
+ if(V.hotel.length){h+=`<h4>${multi('hotel')?'Opções de hospedagem':'Hospedagem'}</h4>`;V.hotel.forEach((o,i)=>{if(multi('hotel'))h+=`<div class="optt"><span>Opção ${i+1}</span></div>`;h+=hotelCard(o,o.semCusto&&!pac?prLine(o):'');if(!pac&&!o.semCusto)h+=invBox(o.valor,o.parcelas,o.badge,multi('hotel')?'Opção '+(i+1)+' · '+String(o.nome).split(/\s[-–]\s/)[0]:(so1('hotel')?'Valor total':'Valor da hospedagem'),o.juros)})}
  const sec=(k,tit,card)=>{if(!V[k].length)return;h+=`<h4>${tit}</h4>`;V[k].forEach((o,i)=>{if(k==='seguro'&&multi(k))h+=`<div class="optt"><span>Opção ${i+1}</span></div>`;h+=card(o,pac?'':prLine(o))})};
  sec('seguro','Seguro viagem',segCard);sec('passeio','Passeios',pasCard);sec('traslado',V.traslado.length>1?'Traslados':'Traslado',traCard);
- if(pac){const cs=combos(V);if(cs.length===1)h+=invBox(cs[0].faltam?'':brTxt(cs[0].total),$('pac_parc').value,$('pac_badge').value,'pacote');
-  else{h+='<h4>Valor do pacote</h4>';cs.forEach((c,i)=>{h+=invBox(c.faltam?'':brTxt(c.total),$('pac_parc').value,i===0?$('pac_badge').value:'','pacote:Pacote opção '+(i+1)+' · '+c.rot.join(' + '))})}}
+ if(pac){const cs=combos(V);if(cs.length===1)h+=invBox(cs[0].faltam?'':brTxt(cs[0].total),$('pac_parc').value,$('pac_badge').value,'pacote',$('pac_juros').checked);
+  else{h+='<h4>Valor do pacote</h4>';cs.forEach((c,i)=>{h+=invBox(c.faltam?'':brTxt(c.total),$('pac_parc').value,i===0?$('pac_badge').value:'','pacote:Pacote opção '+(i+1)+' · '+c.rot.join(' + '),$('pac_juros').checked)})}}
  else{const tot=PRODS.flatMap(p=>V[p.k]);if(!tot.length)h+=invBox('','','','Valor total')}
  if($('validade').value)h+=`<div class="valid">${esc($('validade').value)}</div>`;
  if($('obs').value)h+=`<div class="obs"><b>Observações:</b> ${esc($('obs').value)}</div>`;
@@ -444,12 +455,16 @@ function pendencias(){const pac=$('pac').checked,V=vis(),cr=[],av=[];
   if(p.k==='voo'&&o.voos.some(v=>!v.hs||!v.orig||!v.dest))av.push(nome+': há trecho sem horário, origem ou destino.');
   if(p.k==='hotel'&&o.reemb==='nao')av.push(nome+': tarifa NÃO reembolsável.');}));
  if(pac&&combos(V).length>8)cr.push('Combinações demais no pacote. Desmarque algumas alternativas.');
+ if(dupDe&&!$('dupok').checked)cr.push('Esta cotação é cópia de uma cotação de '+dupDe+'. Confira preços, prazos e condições com a operadora e marque a confirmação no passo 3.');
  if(!$('cliente').value.trim())av.push('Nome do cliente em branco.');
  if(V.voo.length&&!$('data').value.trim())av.push('Data da viagem em branco.');
  if(!$('pax').value.trim())av.push('Passageiros não informados.');
  leitura.forEach(m=>av.push(m));
  return {cr:[...new Set(cr)],av:[...new Set(av)]}}
-function mostraPend(){const {cr,av}=pendencias();
+function mostraOrigem(){const g=[];PRODS.forEach(p=>P[p.k].forEach((o,i)=>{if((o._f||[]).length)g.push({n:p.nome+(P[p.k].length>1?' '+(i+1):''),f:o._f})}));
+ $('origem').innerHTML=g.length?'<h3>Prints de origem</h3>'+g.map(x=>`<div class="og"><b>${esc(x.n)}</b>${x.f.map(f=>`<img src="${f._u}" alt="Print de origem" data-zoom>`).join('')}</div>`).join(''):''}
+$('origem').addEventListener('click',e=>{if(e.target.hasAttribute('data-zoom')){$('zimg').src=e.target.src;$('zoom').classList.add('on')}});
+function mostraPend(){mostraOrigem();const {cr,av}=pendencias();
  $('pend').innerHTML=cr.length?`<div class="pend crit"><b>Antes de enviar ao cliente, resolva:</b><ul>${cr.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`:'<div class="pend ok"><b>Sem pendências que impeçam o envio.</b> Mesmo assim, confira com a oferta original.</div>';
  $('avisos').innerHTML=av.length?'<b>Confira:</b><ul style="margin:6px 0 0;padding-left:20px">'+av.map(m=>`<li>${esc(m)}</li>`).join('')+'</ul>':'';
  $('pdf').disabled=$('png').disabled=!!cr.length;$('rasc').hidden=!cr.length;return cr.length===0}
@@ -504,7 +519,7 @@ function autoTopo(){const V=vis();const vo=V.voo[0],ho=V.hotel[0];
  if(V.voo.length&&!V.hotel.length){set('k3','Companhia');set('v3',cias.length===1?cias[0]:'')}else if(V.hotel.length){set('k3','Regime');set('v3',regs.length===1?regs[0]:'')}else{set('k3','');set('v3','')}
  if(!manual.has('exterior')&&PRODS.some(p=>P[p.k].some(o=>o._r&&o._r.exterior)))$('exterior').checked=true}
 function aplicaPreco(o,pz,nome,av){o._auto=o._auto||new Set();const antes=o.valor;
- if(o.valor&&!o._auto.has('valor')){if(pz&&pz.valor&&num(pz.valor)!==num(o.valor))o.alertas=[...(o.alertas||[]),'o print mostra R$ '+pz.valor+', mas o valor digitado é R$ '+o.valor+'.'];return}
+ if(o.valor&&!o._auto.has('valor')){if(pz&&pz.valor&&num(pz.valor)!==num(o.valor))o.conf=[...(o.conf||[]).filter(m=>!/^o novo print/.test(m)),'o novo print mostra R$ '+pz.valor+', mas o valor digitado é R$ '+o.valor+'. Confirme qual vale.'];return}
  o.valor=pz?pz.valor:'';o.moeda=pz?pz.moeda:'';o.vorig=pz?pz.original:'';if(o.valor)o._auto.add('valor');
  o.conf=pz&&pz.conflito?pz.avisos.slice():[];if(pz&&pz.porPessoa&&o.valor)o.conf.push('o preço R$ '+o.valor+' do print é por pessoa. Digite o valor total.');
  o.alertas=pz?pz.avisos.filter(m=>!o.conf.includes(m)&&!/por pessoa|Informe o câmbio/.test(m)):[];
@@ -513,8 +528,7 @@ function aplicaPreco(o,pz,nome,av){o._auto=o._auto||new Set();const antes=o.valo
 $('ler').onclick=async()=>{const fila=[];PRODS.forEach(p=>P[p.k].forEach(o=>{if(o._f.length&&o._lidos!==o._f.length)fila.push({k:p.k,o})}));
  $('ler').disabled=true;const av=[];
  try{if(fila.length){const w=fila.some(x=>x.o._f.some(f=>!ehPDF(f)))?await motor():null;const total=fila.reduce((n,x)=>n+x.o._f.length,0);let n=0;
-   for(const {k,o} of fila){if(!o._f.some(f=>!ehPDF(f))){}const tx=[];for(const f of o._f){n++;lendo='Lendo o print '+n+' de '+total+'…';$('lermsg').textContent=lendo;tx.push(ehPDF(f)?await textoPDF(f):(await w.recognize(await preparar(f))).data.text)}
-    (window.__leituras=window.__leituras||[]).push({k,tx});
+   for(const {k,o} of fila){const pd0=PRODS.find(p=>p.k===k);if(!o._f.some(f=>!ehPDF(f))){}const tx=[];for(const f of o._f){n++;lendo='Lendo o print '+n+' de '+total+'…';$('lermsg').textContent=lendo;let tt=ehPDF(f)?await textoPDF(f):'';if(ehPDF(f)&&tt.replace(/\s/g,'').length<30){const ow=await motor();tt='';for(const c of await paginasImg(f)){tt+=(await ow.recognize(c)).data.text+'\n'}av.push((pd0.nome)+': o PDF não tem texto selecionável e foi lido como imagem. Confira os dados.')}else if(!ehPDF(f))tt=(await w.recognize(await preparar(f))).data.text;tx.push(tt)}
     const pd=PRODS.find(p=>p.k===k);
     if(pd.ler){const idx=P[k].indexOf(o),fs=o._f.slice();
      tx.forEach((t,j)=>{const r=LeitorBinge[pd.ler](t);let alvo=o;if(j>0){alvo=novoItem(k);alvo._f=[fs[j]];alvo._lidos=1;P[k].splice(idx+j,0,alvo)}
@@ -527,7 +541,7 @@ $('ler').onclick=async()=>{const fila=[];PRODS.forEach(p=>P[p.k].forEach(o=>{if(
     aplicaPreco(o,r._preco,(k==='voo'?'Voo ':'Hotel ')+idx,av);
     (r._avisos||[]).filter(a=>!/Não encontrei/.test(a)).forEach(a=>av.push(a));
     const ro=r.opts.filter(x=>x.voos.length);
-    if(k==='voo'){if(ro.length&&o._vooManual&&o.voos.length)av.push('Voo '+idx+': você editou os voos à mão, então o novo print não os substituiu. Confira.');else if(ro.length){o.voos=ro[0].voos;o.titulo='';ro.slice(1).forEach((x,j)=>{const it={...novoItem('voo'),voos:x.voos,valor:x.valor||'',parcelas:x.parcelas||o.parcelas,_r:r,_lidos:0};P.voo.splice(idx+j,0,it)})}else av.push('Voo '+idx+': não encontrei voos no print. Preencha em "Voos (preencha ou corrija)".');
+    if(k==='voo'){if(ro.length&&o._vooManual&&o.voos.length)av.push('Voo '+idx+': você editou os voos à mão, então o novo print não os substituiu. Confira.');else if(ro.length){o.voos=ro[0].voos;o.titulo='';if(r._bag&&!o.b_bolsa&&!o.b_mao&&!o.b_desp){Object.assign(o,r._bag);av.push('Voo '+idx+': bagagem marcada pelo que o print diz ('+[o.b_bolsa&&'bolsa ou mochila',o.b_mao&&'bagagem de mão',o.b_desp&&(o.b_qd||1)+' mala(s) despachada(s)'].filter(Boolean).join(', ')+'). Confira com a tarifa.')}const ni=o.voos.filter(v=>v.sentido==='Ida').length,nv=o.voos.length-ni;av.push('Voo '+idx+': '+o.voos.length+(o.voos.length>1?' trechos lidos':' trecho lido')+' ('+ni+' de ida'+(nv?', '+nv+' de volta':'')+'). Confira com a oferta.');ro.slice(1).forEach((x,j)=>{const it={...novoItem('voo'),voos:x.voos,valor:x.valor||'',parcelas:x.parcelas||o.parcelas,_r:r,_lidos:0};P.voo.splice(idx+j,0,it)})}else av.push('Voo '+idx+': não encontrei voos no print. Preencha em "Voos (preencha ou corrija)".');
      if(r.temhotel&&!P.hotel.some(h=>h.nome===r.h_nome)){P.hotel.push({...novoItem('hotel'),...hotelDe(r),_r:r});av.push('Encontrei o hotel '+r.h_nome+' no print do voo e criei o item de hospedagem: confira o valor dele.')}}
     else{if(r.temhotel){o._auto=o._auto||new Set();Object.entries(hotelDe(r)).forEach(([c,v])=>{if(!o[c]||o._auto.has(c)){o[c]=v;if(v)o._auto.add(c)}})}else av.push('Hotel '+idx+': não encontrei os dados do hotel no print. Preencha em "Dados do hotel".');
      if(ro.length&&!P.voo.some(v=>v.voos.length)){P.voo.unshift({...novoItem('voo'),voos:ro[0].voos,_r:r});av.push('Encontrei voos no print do hotel e criei o item de voo.')}}
@@ -549,15 +563,16 @@ function renderHist(){const q=$('busca').value.toLowerCase();const it=lista.filt
 $('busca').oninput=renderHist;
 $('hist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.ab||b.dataset.dup||b.dataset.ex;const x=lista.find(y=>y.id===id);if(!x)return;
  if(b.dataset.ab){load(x.dados);curId=id;render();tela(2)}
- else if(b.dataset.dup){load(x.dados);curId=null;$('cotado').value=hoje();window.scrollTo({top:0,behavior:'smooth'})}
+ else if(b.dataset.dup){load(x.dados);curId=null;dupDe=x.dados.cotado||x.quando||'outra data';$('dupok').checked=false;$('cotado').value=hoje();mostraDup();tela(1);window.scrollTo({top:0,behavior:'smooth'})}
  else if(b.dataset.ex){if(b.textContent!=='Confirmar?'){b.textContent='Confirmar?';return}if(modoLocal){lista=lista.filter(y=>y.id!==id);local.put(lista);renderHist()}else await db.doc('cotacoes/'+id).delete()}};
 async function salvarCot(){if(!db&&!modoLocal){$('dlmsg').textContent='Não consegui salvar no histórico agora.';return}
  const id=curId||('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));const d=state();
  let autor='';try{autor=(await user?.id?.())||''}catch(e){}
  const reg={cliente:d.cliente,rota:d.rota,quando:new Date().toLocaleString('pt-BR'),ts:Date.now(),autor,dados:JSON.parse(JSON.stringify(d))};
  if(modoLocal){const nl=[{id,...reg},...lista.filter(y=>y.id!==id)];if(!local.put(nl))throw new Error('o navegador não gravou');lista=nl;renderHist()}else{await db.doc('cotacoes/'+id).set(reg);const conf=await db.doc('cotacoes/'+id).get().catch(()=>null);if(conf&&conf.exists===false)throw new Error('o registro não foi encontrado depois de salvar')}
- curId=id;$('salvamsg').textContent='Cotação salva no histórico ✓ · Confira tudo antes de enviar ao cliente.'}
-function tela(n,grava){document.body.classList.toggle('prev',n===2);window.scrollTo({top:0});$('dlmsg').textContent='';if(n===2){$('salvamsg').textContent='Confira tudo antes de enviar ao cliente.';requestAnimationFrame(marcas)}if(grava)salvarCot().catch(e=>{$('salvamsg').innerHTML='<b style="color:#c0392b">A cotação NÃO foi salva no histórico</b> ('+esc(e&&e.message||e)+'). Baixe o PDF antes de sair desta página.'})}
+ curId=id;$('salvamsg').textContent=(modoLocal?'Cotação salva neste navegador ✓ (o histórico fica só neste computador)':'Cotação salva no histórico compartilhado ✓')+' · Confira tudo antes de enviar ao cliente.'}
+function tela(n,grava){document.body.classList.toggle('prev',n===2);window.scrollTo({top:0});$('dlmsg').textContent='';if(n===2){$('salvamsg').textContent='Confira tudo antes de enviar ao cliente.';requestAnimationFrame(marcas)}if(grava)gravar()}
+function gravar(){$('salvamsg').textContent='Salvando…';salvarCot().catch(e=>{$('salvamsg').innerHTML='<b style="color:#c0392b">A cotação NÃO foi salva no histórico</b> ('+esc(e&&e.message||e)+'). <button class="x" id="retry">Tentar de novo</button> Se não der, baixe o rascunho antes de sair desta página.';$('retry').onclick=gravar})}
 $('voltar').onclick=()=>tela(1);
 const fechaZoom=()=>{$('zoom').classList.remove('on');$('zimg').removeAttribute('src')};$('zfechar').onclick=fechaZoom;$('zoom').onclick=e=>{if(e.target.id==='zoom')fechaZoom()};document.addEventListener('keydown',e=>{if(e.key==='Escape')fechaZoom()});
 $('novo').onclick=()=>{blank();tela(1)};

@@ -37,4 +37,6 @@ node testes/leitor.test.js              # 28 casos do interpretador
 cd testes && npm i && cd ..             # bibliotecas de exportação para o teste
 python3 testes/gerar_exemplos.py        # gera os exemplos fictícios
 python3 testes/e2e_auditoria.py         # 29 verificações no navegador (Playwright + Chromium)
+(cd testes/chatgpt && node verificar.cjs ../../leitor.js)   # kit do ChatGPT: 12 casos
+python3 testes/e2e_roteiro_chatgpt.py   # roteiro do ChatGPT, casos 01 a 15 (34 verificações)
 ```

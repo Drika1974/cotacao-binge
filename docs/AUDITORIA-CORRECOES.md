@@ -8,9 +8,84 @@ Relatório do Claude para a nova auditoria do ChatGPT.
 | Ramo das correções | `correcoes-auditoria` |
 | Versão para teste | https://drika1974.github.io/cotacao-binge/beta/ |
 | Versão em uso (sem mudança) | https://drika1974.github.io/cotacao-binge/ |
-| Testes | `node testes/leitor.test.js` (28 casos) e `python3 testes/e2e_auditoria.py` (29 casos). Todos passaram. |
+| Testes | Kit do ChatGPT `testes/chatgpt/verificar.cjs` (0 divergências em 12), roteiro do ChatGPT `testes/e2e_roteiro_chatgpt.py` (34/34), `testes/leitor.test.js` (28/28) e `testes/e2e_auditoria.py` (29/29). |
 
-O pacote técnico em ZIP mencionado na auditoria **não chegou ao Claude**: só o relatório em PDF foi enviado. As correções foram feitas a partir do PDF. Os testes do ChatGPT ainda precisam ser rodados quando o ZIP for enviado (ver [PENDENCIAS.md](../PENDENCIAS.md)).
+O pacote técnico do ChatGPT (`Testes_Binge_Travel.zip`) chegou depois da primeira rodada. Está em `testes/chatgpt/`, só com exemplos fictícios, e foi rodado contra esta versão. Veja a seção 0.
+
+## 0. Resultado do pacote técnico do ChatGPT
+
+**Testes automáticos de interpretação** (`testes/chatgpt/verificar.cjs`):
+
+| Versão | Divergências |
+|---|---|
+| Auditada (`b9c63cb`) | 7 de 12 (igual a `resultado-original.txt`) |
+| Primeira rodada de correções, sem o kit | 3 de 12 |
+| **Esta versão** | **0 de 12** |
+
+As três últimas divergências foram corrigidas assim:
+
+- **Códigos IATA isolados** ("GRU - GIG") passaram a ser reconhecidos. Com isso, a rota ganha as cidades e o retorno no mesmo dia vira volta.
+- **A cobertura do seguro** mantém o limite ("Cobertura médica R$ 100.000,00") em vez de apagá-lo.
+
+**Roteiro no navegador** (`testes/e2e_roteiro_chatgpt.py`, casos 01 a 15 do LEIA-ME, com os 8 prints do kit): **34 de 34 verificações passaram.**
+
+| Caso | Verificação | Resultado |
+|---|---|---|
+| 01 | R$ 1.480 no total e R$ 740 por pessoa | ✅ passou |
+| 01 | Somente item pessoal, sem mala de 10 kg automática | ✅ passou |
+| 02 | Ida e volta no mesmo dia, GRU–GIG–GRU | ✅ passou |
+| 02 | Sem conexão fictícia | ✅ passou |
+| 02 | Total R$ 2.400 | ✅ passou |
+| 03 | R$ 1.480 e aeroportos identificados | ✅ passou |
+| 03 | Não presume bagagem: pendência e envio bloqueado | ✅ passou |
+| 04 | Quatro noites, dois adultos, café, não reembolsável, R$ 3.200 | ✅ passou |
+| 04 | Tarifa não reembolsável aparece em "Confira" | ✅ passou |
+| 05 | Sem café e reembolso até 01/03/2027 | ✅ passou |
+| 05 | EUR 850 exige confirmação para converter (bloqueado, sem R$ 850) | ✅ passou |
+| 06 | Cobertura R$ 100.000 separada do preço de R$ 320 | ✅ passou |
+| 07 | R$ 240, data 12/03 e duração de 4 horas sem repetição no título | ✅ passou |
+| 08 | R$ 180, privativo, aeroporto para hotel em 10/03 | ✅ passou |
+| 09 | Ao trocar voo1 por voo2 o preço passa a R$ 2.400 | ✅ passou |
+| 09 | A mudança aparece em "Confira" | ✅ passou |
+| 09 | Preço manual divergente: exige confirmação e bloqueia | ✅ passou |
+| 09 | Depois de confirmar, mantém o valor manual e libera | ✅ passou |
+| 10 | Pacote R$ 4.680 e R$ 2.340 por adulto | ✅ passou |
+| 10 | Sem o preço do hotel: total incompleto bloqueado | ✅ passou |
+| 11 | Hotel digitado 1234.56: conjunto R$ 2.714,56 (nunca R$ 124.936) | ✅ passou |
+| 12 | Totais alternativos R$ 4.680 e R$ 3.980 | ✅ passou |
+| 12 | Soma os dois só quando confirmados como cumulativos (R$ 7.180) | ✅ passou |
+| 13 | Pacote com nove passeios: R$ 5.760 | ✅ passou |
+| 13 | Paginação com total e contato na mesma página | ✅ passou |
+| 13 | PDF e PNG gerados (uma imagem por página) | ✅ passou |
+| 14 | Reabrir preserva a cotação e os alertas | ✅ passou |
+| 14 | Cópia exige revalidar preços e condições | ✅ passou |
+| 14 | Depois de conferir, a cópia é liberada com o novo preço | ✅ passou |
+| 14 | Original isolado da cópia (R$ 3.200 x R$ 3.500) | ✅ passou |
+| 14 | Excluir a cópia mantém o original | ✅ passou |
+| 15 | Sem confirmação falsa | ✅ passou |
+| 15 | Permite tentar de novo e então confirma | ✅ passou |
+| -- | Nenhum erro de JavaScript | ✅ passou |
+
+Ambiente: Chromium (Playwright), página servida localmente a partir da raiz do repositório, com html2canvas e jsPDF locais. O script grava um JSON e telas de evidência numa pasta temporária.
+
+Os **casos 16 e 17** (criança, bebê, tarifa individual, taxas locais, juros, duas contas, celular real e WhatsApp) continuam pendentes. Eles dependem de decisões comerciais e de aparelhos reais (ver seção 7).
+
+### Itens do LEIA-ME tratados nesta rodada
+
+- **Ajuste manual divergente:** um valor digitado que diverge do novo print vira **pendência crítica** ("Confirme qual vale"). O botão "O valor está certo" preserva a edição confirmada.
+- **Bagagem:** começa desconhecida. Só é pré-marcada quando o print diz claramente ("somente item pessoal", "bagagem de mão 10 kg", "bagagem despachada / 23 kg"), e sempre com aviso para conferir. Sem esse texto, nada é presumido e o envio fica bloqueado.
+- **Linhas descartadas:** linhas que parecem voo mas não foram interpretadas geram o aviso "N linha(s) parecida(s) com voo não foram lidas". A quantidade de trechos lidos (ida e volta) também é avisada.
+- **Número do voo colado à data** (LA350010/03/2027) passou a ser aceito.
+- **PDF sem texto selecionável:** as páginas são lidas como imagem (OCR), com aviso. Os dois caminhos passam pela mesma conferência de moeda e de trechos.
+- **Imagem de origem ao lado da folha** na tela de conferência, com zoom ao clicar.
+- **Histórico:**
+  - botão **"Tentar de novo"** quando a gravação falha;
+  - a mensagem diz se ficou **só neste navegador** ou no histórico compartilhado;
+  - **duplicatas** exigem confirmar preços, prazos e condições antes de liberar o envio;
+  - alertas e pendências são preservados ao reabrir e ao duplicar.
+- **Dados internos:** os textos lidos não ficam mais em `window.__leituras`. Os endereços temporários das imagens (`blob:`) são liberados ao remover o print ou começar uma cotação nova. Nada interno entra na folha do cliente.
+  - Para os testes, `window.__binge` expõe apenas funções de cálculo, sem dados.
+- **Parcelamento com juros:** caixa "Parcelado com juros" no item e no pacote. A folha diz "em até Nx no cartão de crédito (com juros)" em vez de prometer "sem juros".
 
 ## 1. Prioridade máxima: onde o preço pode mudar (página 3)
 
@@ -67,10 +142,20 @@ O pacote técnico em ZIP mencionado na auditoria **não chegou ao Claude**: só 
 3. **Comparar com outras ferramentas de leitura.** Não implementei agora. A comparação precisa dos prints reais mais usados pela Binge, com erros registrados por campo, e o ganho do PDF com texto já resolve o caso da Reserva Fácil. Ficou em [PENDENCIAS.md](../PENDENCIAS.md).
 4. **Versão de segurança.** A auditoria pede uma versão de segurança. O proxy desta sessão recusou o envio de **tags** ao GitHub, então a cópia foi feita como o **ramo** `backup-versao-auditada`, no mesmo commit `b9c63cb`.
 
+## 7. Decisões comerciais que faltam (para a Binge)
+
+1. **Câmbio.** Qual taxa usar (comercial, turismo, a da operadora), se há margem sobre o câmbio e como arredondar. Hoje a agente digita o câmbio ou o valor em reais. Nada é presumido.
+2. **Parcelamento por operadora.** Número máximo de parcelas e quando há juros. Hoje é digitado por item ou por pacote.
+3. **Crianças e bebês.** Como mostrar a composição (valor por adulto, criança e bebê). Hoje o "valor por pessoa" só aparece quando todos são adultos.
+4. **Texto padrão da validade** da cotação e por quanto tempo ela vale.
+5. **Cortesia ou serviço incluído em outro preço.** A folha mostra "Incluído · sem custo adicional". Falta confirmar se a Binge quer textos diferentes para os dois casos.
+6. **Custo, comissão e margem.** Não foram criados. Se forem, ficam fora da folha do cliente, só para a equipe.
+7. **Quando substituir a versão em uso** (raiz do site e gerador dentro do Claude) pela beta.
+
 ## 6. Arquivos alterados
 
 - `index.html`: formulário, folha, pendências, pacote, histórico, PDF com texto e exportação.
 - `leitor.js`: `precos()`, `numero()`, ida e volta, hotel, passeio, código colado.
 - `pdfjs/`: pdf.js 3.11.174, local.
-- `testes/`: testes, exemplos fictícios e instruções.
+- `testes/`: testes, exemplos fictícios, kit do ChatGPT (`testes/chatgpt/`) e roteiro no navegador.
 - `docs/AUDITORIA-CORRECOES.md` (este arquivo), `PENDENCIAS.md` e `README.md`.
