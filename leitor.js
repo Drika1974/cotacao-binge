@@ -50,11 +50,12 @@ function ciaDoTexto(txt){const n=tira(txt);for(const [nome,re] of CIANOME)if(new
 
 /* Formato 1: tabela de segmentos (cia · voo · saída · chegada · origem · destino) */
 function lerTabela(txt){const legs=[];txt=String(txt).replace(/([A-Z]{2})B(\d{4})(?=\D)/g,'$1 $2');
- const re=/(?<![A-Z])([A-Z][A-Z0-9]|[0-9][A-Z])\s?(\d{2,4})\b[^\d\n]{0,6}(\d{1,2}\/\d{1,2}\/\d{2,4})\s*[-–—]?\s*(\d{1,2}[:h]\d{2})\s*(\d{1,2}\/\d{1,2}\/\d{2,4})\s*[-–—]?\s*(\d{1,2}[:h]\d{2})([^\n]*)/g;let m;
- while((m=re.exec(txt))){const resto=m[7].replace(/\s?\d{2,3}\s+[A-Za-z]\b.*$/,'');const ap=acharAeroportos(resto);
+ const re=/(?<![A-Z])([A-Z][A-Z0-9]|[0-9][A-Z])\s?(\d{2,4})(?=[^\d]|\d{1,2}\/\d{1,2}\/\d{2,4})[^\d\n]{0,6}(\d{1,2}\/\d{1,2}\/\d{2,4})\s*[-–—]?\s*(\d{1,2}[:h]\d{2})\s*(\d{1,2}\/\d{1,2}\/\d{2,4})\s*[-–—]?\s*(\d{1,2}[:h]\d{2})([^\n]*)/g;let m;
+ while((m=re.exec(txt))){const resto=m[7].replace(/\s?\d{2,3}\s+[A-Za-z]\b.*$/,'');let ap=acharAeroportos(resto);if(ap.length<2){const cs=(resto.match(/\b[A-Z0-9]{3}\b/g)||[]).map(codigo).filter(Boolean);if(cs.length>=2)ap=[porCod[cs[0]],porCod[cs[cs.length-1]]]}
   let orig=rot(ap[0]),dest=rot(ap[1]);
   if(!dest){const pc=resto.replace(/[—|]/g,' ').split(/\s+[-–]\s+/).map(s=>s.trim()).filter(Boolean);orig=orig||pc[0]||'';dest=pc[pc.length-1]||''}
   legs.push({par:'direto',cod:m[1],num:m[1]+' '+m[2],cia:CIA[m[1]]||'',sai:dt(m[3],m[4]),che:dt(m[5],m[6]),orig,dest,a1:ap[0],a2:ap[1]})}
+ const usadas=new Set(legs.map(l=>l._li));const cand=String(txt).split('\n').filter(l=>/\b([A-Z][A-Z0-9]|[0-9][A-Z])\s?\d{3,4}/.test(l)&&/\d{1,2}\/\d{1,2}\/\d{2,4}/.test(l));legs._descartadas=Math.max(0,cand.length-legs.length);
  return legs}
 /* Formato 2: cartão Ida/Volta com horários e códigos de aeroporto */
 function lerCartao(txt){const L=txt.split('\n').map(s=>s.trim()).filter(Boolean),legs=[];let cur=null;const cia=ciaDoTexto(txt);
@@ -151,9 +152,9 @@ function valores(txt){return precos(txt).valor}
 
 
 /* Junta tudo */
-function montar(textos,dig){dig=dig||{};const grupos=[];let hotel=null,valorLido='',precoLido=null;
+function montar(textos,dig){dig=dig||{};const grupos=[];let hotel=null,valorLido='',precoLido=null,descart=0;
  textos.forEach(txt=>{const hl=lerHotel(txt);if(hl&&!hotel)hotel=hl;if(!precoLido){const pz=precos(txt);if(pz.valor||pz.original||pz.candidatos.length){precoLido=pz;valorLido=pz.valor}}
-  const tb=lerTabela(txt);
+  const tb=lerTabela(txt);descart+=tb._descartadas||0;
   if(tb.length){tb.sort((a,b)=>a.sai-b.sai);let corte=-1;
    const o0=tb[0].a1,fim=tb[tb.length-1].a2,volta=o0&&fim&&o0[1]===fim[1]&&tb.length>1;
    if(volta){let bg=-1;for(let i=1;i<tb.length;i++){const gp=tb[i].sai-tb[i-1].che;if(gp>bg){bg=gp;corte=i}}}
@@ -189,12 +190,15 @@ function montar(textos,dig){dig=dig||{};const grupos=[];let hotel=null,valorLido
  s.pax=dig.pax||(hotel&&hotel.h_ocup)||'';
  const ad=String(s.pax).match(/(\d+)\s*adult/),cr=/crian|beb[eê]|infant/i.test(String(s.pax));s.nadt=ad&&!cr?+ad[1]:0;
  s.exterior=todos.some(l=>(l.a1&&!BR.has(l.a1[0]))||(l.a2&&!BR.has(l.a2[0])));
- if(hotel){s.temhotel=true;['h_nome','h_end','h_quarto','h_ocup','h_in','h_out','h_noites','h_reg','h_reemb','h_nota'].forEach(k=>s[k]=hotel[k]||'')}
+ if(hotel){s.temhotel=true;['h_nome','h_end','h_quarto','h_ocup','h_in','h_out','h_noites','h_reg','h_reemb','h_ate','h_nota'].forEach(k=>s[k]=hotel[k]||'')}
  s.opts=opts;
- const aviso=[];if(!temVoo&&!hotel)aviso.push('Não encontrei voos nem hotel nos prints.');
+ const aviso=[];if(descart)aviso.push(descart+(descart>1?' linhas parecidas com voo não foram lidas':' linha parecida com voo não foi lida')+'. Confira os trechos com a oferta.');if(!temVoo&&!hotel)aviso.push('Não encontrei voos nem hotel nos prints.');
  todos.forEach(l=>{if(!l.a1||!l.a2)aviso.push('Confira os aeroportos do voo '+(l.num||'')+'.')});
  if(temVoo&&ida[0]&&volta.length&&ida[0].a1&&volta[volta.length-1].a2&&ida[0].a1[0]!==volta[volta.length-1].a2[0])aviso.push('A ida sai de '+ida[0].a1[0]+' e a volta chega em '+volta[volta.length-1].a2[0]+'.');
- s._preco=precoLido;s._avisos=[...new Set(aviso)];return s}
+ const bt=tira(textos.join('\n'));let bag=null;
+ if(/(somente|apenas|so) (o )?item pessoal|sem bagagem de mao|nao inclui bagagem de mao/.test(bt))bag={b_bolsa:true,b_mao:false,b_desp:false};
+ else if(/bagagem de mao|mala de mao|10 ?kg/.test(bt)||/bagagem despachada|mala despachada|23 ?kg/.test(bt)){const nd=bt.match(/(\d)\s*(?:x\s*)?(?:bagagens?|malas?) despachadas?/);bag={b_bolsa:/item pessoal|bolsa|mochila/.test(bt)||true,b_mao:/bagagem de mao|mala de mao|10 ?kg/.test(bt)&&!/sem bagagem de mao/.test(bt),b_desp:/bagagem despachada|mala despachada|23 ?kg/.test(bt)&&!/sem bagagem despachada|bagagem despachada nao inclu/.test(bt),b_qd:nd?nd[1]:'1'}}
+ s._bag=bag;s._preco=precoLido;s._avisos=[...new Set(aviso)];return s}
 
 /* ---- seguro, passeio e traslado ---- */
 const linhas=t=>String(t||'').split('\n').map(s=>s.replace(/\s+/g,' ').trim()).filter(s=>s.length>1);
@@ -215,7 +219,7 @@ function lerSeguro(txt){const L=linhas(txt),n=tira(txt),o={};
  const lp=L.find(l=>SEG.test(tira(l))&&!UI.test(l)&&!cab(l))||L.find(l=>/(plano|seguro viagem|seguro|assist[eê]ncia|\bAC ?\d{2,3}\b)/i.test(l)&&!UI.test(l)&&!/(n[aã]o viaje|incluir|cobertura)/i.test(l)&&!cab(l));
  if(lp){let pl=semPreco(lp);if(pl===pl.toUpperCase())pl=titulo(pl);const cut=pl.search(/\s*(USD|US\$|U\$|EUR|€)\s?[\d.]/i);if(cut>3)pl=pl.slice(0,cut);o.plano=pl.replace(/\b(Incluso|Inclu[ií]do)\b.*$/i,'').replace(/\s+\d+\s*dias.*$/i,'').trim()}
  const lc=L.find(l=>/(m[eé]dic|dmh|hospitalar|assist[eê]ncia m|cobertura)/i.test(tira(l))&&/(usd|us\$|u\$|eur|€|r\$|\d{2,3}[.,]?\d{3}|mil)/i.test(l));
- if(lc)o.cob=semPreco(lc).replace(/\s*R\$\s*$/,'');
+ if(lc)o.cob=limpa(lc).replace(/\s*[-–:·]?\s*(pre[cç]o|valor)\b.*$/i,'').trim();
  else{const u=String(txt).match(/(USD|US\$|U\$|EUR|€)\s?([\d.]{2,9})/i);if(u){const mo=u[1].toUpperCase().replace('U$','USD').replace('US$','USD').replace('€','EUR');o.cob=(/(dmh|medic|hospital)/.test(n)?mo+' '+u[2]+' em despesas médicas':'Cobertura de '+mo+' '+u[2])}}
  o.per=periodo(txt);
  o.det=juntar(L.filter(l=>l!==lc&&l!==lp&&!cab(l)),/(bagagem|cancelamento|odontol|covid|morte|invalidez|regresso|translado medico|traslado medico|medicamentos|gestante|esporte|atraso)/,4);
@@ -233,7 +237,7 @@ function extrasAtiv(txt){const n=tira(txt),x=[];
 function lerPasseio(txt){const L=linhas(txt),o={};
  const KW=/(passeio|tour|excurs|ingresso|visita|parque|trilha|mergulho|lancha|catamar|buggy|escuna|jardineira|degusta|cruzeiro|show|museu|praia|ilha|cachoeira|safari|aqu[aá]rio|teleferico|bondinho)/;
  const ok=l=>l.length>=6&&l.length<=90&&/[A-Za-zÀ-ú]{3}/.test(l)&&!UI.test(l)&&!/(R\$|total|valor|pre[cç]o|^\d)/i.test(l)&&!/^(inclui|incluso|dura|sa[ií]da|hor[aá]rio|data|ponto)/i.test(tira(l));
- const iA=L.findIndex(l=>/(avalia|fornecedor|R\$|\d[.,]\d\s*(★|\(|\d))/i.test(l));
+ const iA=L.findIndex(l=>/(avalia|fornecedor|R\$|\d[.,]\d\s*(★|\(|\d)|\d{1,2}\/\d{1,2}|^\s*(data|dura[cç][aã]o|hor[aá]rio|sa[ií]da|inclui|local|ponto|idioma|total|valor|pre[cç]o)\b)/i.test(l));
  if(iA>0&&iA<=3){const tt=L.slice(0,iA).map((l,i)=>i?l.replace(/^[*•·|]+\s*/,'').trim():limpa(l)).join(' ').replace(/\s+-\s*-?/g,' - ').replace(/\s{2,}/g,' ').trim();if(tt.length>=8&&tt.length<=150&&!UI.test(tt)){o.nome=tt;o._usados=L.slice(0,iA)}}
  const ln=o.nome?null:(L.find(l=>KW.test(tira(l))&&ok(limpa(l)))||L.map(limpa).find(ok));
  if(ln){let nm=semPreco(ln);const nx=limpa(L[L.indexOf(ln)+1]||'');if(nx&&nx.length<=22&&/^[A-ZÀ-Ú0-9]/.test(nx)&&!/(avalia|fornecedor|\d[.,]\d|R\$)/i.test(nx))nm+=' '+nx;o.nome=nm}

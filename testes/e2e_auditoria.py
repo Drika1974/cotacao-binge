@@ -57,10 +57,10 @@ with sync_playwright() as p:
     t = folha(pg)
     caso('1. Total do PDF é R$ 1.480,00 (não o subtotal)', 'R$ 1.480,00' in t and 'R$ 1.200,00' not in t, t[:300])
     caso('1. Valor por pessoa R$ 740,00', 'R$ 740,00 por pessoa' in t, t[-400:])
-    caso('1. Sem bagagem marcada, o PDF para o cliente fica bloqueado', pg.is_disabled('#pdf') and 'bagagem' in pend(pg).lower(), pend(pg))
-    voltar(pg); pg.check(item('voo', 0) + ' [data-bag="b_bolsa"]'); gerar(pg); t = folha(pg)
-    caso('1. Só o item pessoal aparece (sem mala de mão)', '1 bolsa ou mochila' in t and 'bagagem de mão' not in t, t)
-    caso('1. Com a bagagem marcada, o PDF é liberado', not pg.is_disabled('#pdf'), pend(pg))
+    caso('1. "Somente item pessoal" do print marca só a bolsa e pede conferência', '1 bolsa ou mochila' in t and 'bagagem de mão' not in t and 'bagagem marcada pelo que o print diz' in pg.inner_text('#avisos'), t)
+    caso('1. Com a bagagem definida, o PDF é liberado', not pg.is_disabled('#pdf'), pend(pg))
+    novo(pg); pg.set_input_files(item('voo', 0) + ' [data-arq]', [str(EX / 'voo_1200.png')]); pg.fill('#cliente', 'Teste Sem Bagagem'); pg.fill('#pax_a', '1'); gerar(pg)
+    caso('1. Print sem bagagem: nada é presumido e o PDF fica bloqueado', pg.is_disabled('#pdf') and 'bagagem' in pend(pg).lower() and not re.search(r'(bolsa ou mochila|até 10 kg|até 23 kg)', folha(pg)), folha(pg))
 
     # 2. Moeda estrangeira
     novo(pg)

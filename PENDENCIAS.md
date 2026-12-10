@@ -4,8 +4,9 @@ Atualizado em 10/12/2026, depois das correções da auditoria de 09/12/2026.
 
 ## Esperando a Binge ou o ChatGPT
 
-- [ ] **Pacote técnico da auditoria (ZIP com LEIA-ME.md e testes do ChatGPT).** Não chegou ao Claude. Quando chegar, rodar os testes do ChatGPT contra o ramo `correcoes-auditoria` e registrar o resultado aqui.
-- [ ] **Validação da Binge** (página 5 da auditoria):
+- [x] **Pacote técnico do ChatGPT.** Recebido em 10/12/2026. `verificar.cjs` deu 0 divergências em 12 e o roteiro 01–15 passou 34/34 verificações (ver `docs/AUDITORIA-CORRECOES.md`).
+- [ ] **Casos 16 e 17 do roteiro:** criança, bebê, tarifa individual, taxas locais e juros; duas contas autorizadas; celular real e WhatsApp.
+- [ ] **Validação da Binge** (página 5 da auditoria e seção 7 do relatório de correções):
   - regras de câmbio: quem define a taxa, se há spread e se o valor é arredondado;
   - parcelamento por operadora;
   - preço de crianças e bebês;
