@@ -1,6 +1,6 @@
 # Pendências
 
-Atualizado em 10/12/2026, depois das correções da auditoria de 09/12/2026.
+Atualizado em 10/12/2026, depois das correções da segunda auditoria (ver `docs/REAUDITORIA-CORRECOES.md`).
 
 ## Esperando a Binge ou o ChatGPT
 
@@ -9,10 +9,13 @@ Atualizado em 10/12/2026, depois das correções da auditoria de 09/12/2026.
 - [ ] **Validação da Binge** (página 5 da auditoria e seção 7 do relatório de correções):
   - regras de câmbio: quem define a taxa, se há spread e se o valor é arredondado;
   - parcelamento por operadora;
-  - preço de crianças e bebês;
+  - preço de crianças e bebês (hoje, com criança ou bebê, a agente digita o total quando o print é por pessoa);
   - texto padrão da validade;
   - aparência da proposta recebida no WhatsApp num celular de verdade.
-- [ ] **Nova auditoria** da versão beta (`/beta/`) antes de substituir a versão em uso.
+- [x] **Segunda auditoria do ChatGPT** (10/12/2026): preços sem milhar, por pessoa, diária, câmbio, voo colado à data, bagagem ao trocar print e proposta vazia corrigidos e cobertos por `testes/e2e_reauditoria.py`.
+- [ ] **Nova validação do ChatGPT** da versão beta (`/beta/`) antes de substituir a versão em uso.
+- [ ] **Celular físico e WhatsApp:** gerar, baixar e enviar o PDF num Android e num iPhone, e abrir no aparelho de quem recebe.
+- [ ] **Outras operadoras:** rodar os mesmos casos com prints reais da Oner, Azul Viagens e Trend (fora do repositório público).
 - [ ] **Publicar na versão em uso** (raiz do site e gerador dentro do Claude) só depois da aprovação.
 
 ## Leitura dos prints

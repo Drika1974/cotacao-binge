@@ -41,3 +41,28 @@ with sync_playwright() as pw:
     pg.pdf(path=str(D / 'ita_reserva_facil.pdf'), format='A4', landscape=True)
     b.close()
 print('exemplos gerados em', D)
+
+# ---- reauditoria de 10/12/2026: PDFs de texto fictícios ----
+R = D / 'reauditoria'
+R.mkdir(exist_ok=True)
+HOTEL = '<h2>Hotel Sol Mar</h2><p>Entrada: 10/03/2027</p><p>Saída: 14/03/2027</p><p>Quarto Duplo</p><p>Adultos: 2</p><p>Tarifa reembolsável</p><p>{}</p>'
+ITA_SEM_MILHAR = ita.replace('Total US$ 3,463.20', 'Total US$ 3463,20')
+VOOS_COLADOS = ('<h3>segmentos</h3><p>AZ67526/07/2026 - 15:45 27/07/2026 - 06:40 São Paulo - Guarulhos Roma - Leonardo Da Vinci</p>'
+                "<p>AZ 3482 7/07/2026 - 09:10 27/07/2026 - 10:30 Roma - Leonardo Da Vinci Nice - Nice-Côte D'azur</p><p>Total R$ 9.000,00</p>")
+VOO_DATA_ERRADA = '<h3>segmentos</h3><p>AZ 675 06/07/2026 - 15:45 27/07/2026 - 06:40 São Paulo - Guarulhos Roma - Leonardo Da Vinci</p><p>Total R$ 5.000,00</p>'
+PDFS = {
+    'ita_sem_milhar': ITA_SEM_MILHAR,
+    'hotel_4800': HOTEL.format('Total R$ 4800,00'),
+    'hotel_pp_antes': HOTEL.format('Valor por pessoa R$ 900,00'),
+    'hotel_pp_depois': HOTEL.format('R$ 900,00 por pessoa'),
+    'hotel_usd_pp': HOTEL.format('USD 900,00 por pessoa'),
+    'hotel_diaria': HOTEL.format('Diária R$ 300,00'),
+    'voos_colados': VOOS_COLADOS,
+    'voo_data_errada': VOO_DATA_ERRADA,
+}
+with sync_playwright() as pw:
+    b = pw.chromium.launch(); pg = b.new_page()
+    for nome, html in PDFS.items():
+        pg.set_content(CSS + html); pg.pdf(path=str(R / f'{nome}.pdf'), format='A4', landscape=nome == 'ita_sem_milhar')
+    b.close()
+print('exemplos da reauditoria gerados em', R)

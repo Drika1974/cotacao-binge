@@ -21,6 +21,7 @@ Página única (HTML + JavaScript) que monta orçamentos de viagem no modelo par
 | `pdfjs/` | pdf.js, para ler PDFs com texto selecionável. |
 | `testes/` | Testes automáticos e exemplos fictícios. |
 | `docs/AUDITORIA-CORRECOES.md` | O que mudou depois da auditoria de 09/12/2026. |
+| `docs/REAUDITORIA-CORRECOES.md` | O que mudou depois da segunda auditoria, de 10/12/2026. |
 | `PENDENCIAS.md` | O que ainda falta. |
 
 ## Regras de segurança da proposta
@@ -28,15 +29,24 @@ Página única (HTML + JavaScript) que monta orçamentos de viagem no modelo par
 - O PDF ou a imagem para o cliente só sai **sem pendências críticas**. Com pendências, sai apenas um **rascunho com marca d'água**.
 - Preço em moeda estrangeira nunca é exibido como real: a agente informa o câmbio ou o valor em reais.
 - Quando há vários valores sem rótulo no print, o sistema não escolhe nenhum: a agente digita o preço.
-- A bagagem é marcada por opção de voo, e nada vem marcado por padrão.
+- A bagagem é marcada por opção de voo, e nada vem marcado por padrão. Trocar o print do voo limpa a bagagem.
+- Preço por pessoa ou por diária fica pendente até a agente confirmar o total.
+- Voos lidos de imagem só liberam depois da conferência dos trechos.
+- Proposta sem serviço ou sem preço confirmado não sai.
 
 ## Testes
 
+Os testes usam `beta/` quando a pasta existe (ramo `main`) e a raiz nos outros casos. A primeira linha mostra o arquivo testado. `LEITOR=...` e `BINGE_SITE=...` forçam outro caminho.
+
 ```bash
-node testes/leitor.test.js              # 28 casos do interpretador
+node testes/leitor.test.js              # 40 casos do interpretador
+node --test testes/chatgpt/voos.test.js # 5 testes do ramo ajuste/voos-mes-abreviado
 cd testes && npm i && cd ..             # bibliotecas de exportação para o teste
 python3 testes/gerar_exemplos.py        # gera os exemplos fictícios
-python3 testes/e2e_auditoria.py         # 29 verificações no navegador (Playwright + Chromium)
-(cd testes/chatgpt && node verificar.cjs ../../leitor.js)   # kit do ChatGPT: 12 casos
-python3 testes/e2e_roteiro_chatgpt.py   # roteiro do ChatGPT, casos 01 a 15 (34 verificações)
+python3 testes/e2e_auditoria.py         # 30 verificações no navegador (Playwright + Chromium)
+python3 testes/e2e_roteiro_chatgpt.py   # roteiro do ChatGPT, casos 01 a 15 (35 verificações)
+python3 testes/e2e_reauditoria.py       # segunda auditoria, páginas 2 a 4 (33 verificações, gera PDFs de teste)
+(cd testes/chatgpt && node verificar.cjs ../../beta/leitor.js)   # kit do ChatGPT: 12 casos (no ramo correcoes-auditoria: ../../leitor.js)
 ```
+
+Relatórios: `docs/AUDITORIA-CORRECOES.md` (09/12) e `docs/REAUDITORIA-CORRECOES.md` (10/12).
