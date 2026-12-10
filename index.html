@@ -93,7 +93,7 @@ details.card>summary:before{content:"▸";transition:transform .15s}details[open
 <div id="pacmais" hidden><div class="grid" style="margin-top:8px"><label>Parcelas sem juros do pacote<input id="pac_parc" inputmode="numeric"></label><label>Selo (opcional)<input id="pac_badge"></label></div>
 <div class="msg">Total dos itens marcados: <span class="tot" id="pactot">R$ 0,00</span></div></div>
 </div>
-<p class="msg" style="margin:8px 0 0">Para colar um print de voo ou hotel: clique na caixa do item e aperte <b>Ctrl+V</b>. A caixa marcada em dourado é a que recebe o print.</p>
+<p class="msg" style="margin:8px 0 0">Para colar um print de voo ou hotel: clique na caixa do item e aperte <b>Ctrl+V</b>. A caixa marcada em dourado é a que recebe o print. Em seguro, passeio e traslado, cada print vira um item.</p>
 <div id="itens"></div>
 </div>
 
@@ -240,9 +240,9 @@ document.querySelectorAll('[data-ico]').forEach(e=>e.innerHTML=ICO[e.dataset.ico
 const PRODS=[
  {k:'voo',nome:'Voos',um:'voo',rot:'Opção',prints:true},
  {k:'hotel',nome:'Hospedagem',um:'hotel',rot:'Opção',prints:true},
- {k:'seguro',nome:'Seguro viagem',um:'seguro',rot:'Opção'},
- {k:'passeio',nome:'Passeios',um:'passeio',rot:'Passeio'},
- {k:'traslado',nome:'Traslados',um:'traslado',rot:'Traslado'}];
+ {k:'seguro',nome:'Seguro viagem',um:'seguro',rot:'Opção',prints:true,ler:'lerSeguro'},
+ {k:'passeio',nome:'Passeios',um:'passeio',rot:'Passeio',prints:true,ler:'lerPasseio'},
+ {k:'traslado',nome:'Traslados',um:'traslado',rot:'Traslado',prints:true,ler:'lerTraslado'}];
 const CAMPOS={
  hotel:[['nome','Hotel'],['est','Estrelas',['','3','4','5']],['end','Endereço'],['quarto','Quarto'],['ocup','Ocupação do quarto'],['in','Check-in'],['out','Check-out'],['noites','Noites'],['reg','Regime (ex.: Café da manhã)'],['reemb','Tarifa',[['','Não informar'],['sim','Reembolsável'],['nao','Não reembolsável']]],['nota','Nota do hotel']],
  seguro:[['plano','Seguradora / plano'],['cob','Cobertura (ex.: USD 60 mil médicas)'],['per','Período'],['det','Detalhes','area']],
@@ -270,7 +270,7 @@ function renderItens(){const pac=$('pac').checked;
    <div class="ih"><b>${p.rot} ${i+1}</b>${pac?`<label class="chk"><input type="checkbox" data-inc${o.inc?' checked':''}> Incluir no pacote</label>`:''}<button class="x" data-rm>Remover</button></div>
    ${p.prints?`<div class="drop" data-drop><b>${al?'Aperte Ctrl+V para colar aqui':'Clique aqui e aperte Ctrl+V'}</b><br><span class="msg">ou arraste o print · <input type="file" accept="image/*" multiple data-arq style="max-width:230px;display:inline-block;padding:2px;font-size:13px"></span></div>
     <div class="thumbs">${o._f.map((f,j)=>`<span><img src="${f._u||(f._u=URL.createObjectURL(f))}" alt=""><button data-rmf="${j}" aria-label="Tirar print">×</button></span>`).join('')}</div>`:''}
-   ${p.prints?'':`<div class="grid">${CAMPOS[p.k].map((c,ci)=>campo(p.k,c,o,i,ci===0)).join('')}</div>`}
+   ${p.ler?`<div class="grid">${CAMPOS[p.k].map((c,ci)=>campo(p.k,c,o,i,ci===0)).join('')}</div>`:''}
    <div class="grid"><label>Valor (R$)<input data-v="valor" value="${esc(o.valor)}" inputmode="decimal"></label>${pac?'':`<label>Parcelas sem juros<input data-v="parcelas" value="${esc(o.parcelas)}" inputmode="numeric"></label><label>Selo (opcional)<input data-v="badge" value="${esc(o.badge)}"></label>`}</div>
    ${p.k==='voo'?vooEd(o,key):p.k==='hotel'?`${o.nome?`<div class="lido">Hotel lido: ${esc(o.nome)}</div>`:''}<details class="hed" data-ab="${key}"${abertos.has(key)?' open':''}><summary>Dados do hotel (preencha ou corrija)</summary><div class="grid">${CAMPOS.hotel.map(c=>campo(p.k,c,o,i)).join('')}</div></details>`:''}
    </div>`}).join('')}</div>`}).join('');
@@ -305,7 +305,7 @@ $('itens').addEventListener('dragover',e=>{const d=e.target.closest('[data-drop]
 $('itens').addEventListener('dragleave',e=>{const d=e.target.closest('[data-drop]');if(d)d.classList.remove('on')});
 $('itens').addEventListener('drop',e=>{const d=e.target.closest('[data-drop]');if(!d)return;e.preventDefault();d.classList.remove('on');const it=itemDe(d);[...e.dataTransfer.files].forEach(f=>addImg(f,it.k,it.i))});
 function addImg(f,k,i){if(!f||!f.type.startsWith('image/'))return;
- if(k==null){if(ativo&&(ativo.k==='voo'||ativo.k==='hotel')&&P[ativo.k][ativo.i]){k=ativo.k;i=ativo.i}else{if(!P.voo.length)P.voo.push(novoItem('voo'));k='voo';i=0}}
+ if(k==null){if(ativo&&P[ativo.k]&&P[ativo.k][ativo.i]){k=ativo.k;i=ativo.i}else{if(!P.voo.length)P.voo.push(novoItem('voo'));k='voo';i=0}}
  const o=P[k][i];o._f.push(f);ativo={k,i};renderItens();$('lermsg').textContent=''}
 document.addEventListener('paste',e=>{if(document.body.classList.contains('prev'))return;const it=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith('image/'));if(it.length){e.preventDefault();it.forEach(i=>addImg(i.getAsFile()))}});
 const incluidos=()=>PRODS.flatMap(p=>P[p.k].filter(o=>o.inc));
@@ -426,11 +426,19 @@ function autoTopo(){const V=vis();const vo=V.voo[0],ho=V.hotel[0];
  const cias=[...new Set(V.voo.flatMap(o=>o.voos.map(v=>v.cia)).filter(Boolean))],regs=[...new Set(V.hotel.map(o=>o.reg).filter(Boolean))];
  if(V.voo.length&&!V.hotel.length){set('k3','Companhia');set('v3',cias.length===1?cias[0]:'')}else if(V.hotel.length){set('k3','Regime');set('v3',regs.length===1?regs[0]:'')}else{set('k3','');set('v3','')}
  if(!manual.has('exterior')&&PRODS.some(p=>P[p.k].some(o=>o._r&&o._r.exterior)))$('exterior').checked=true}
-$('ler').onclick=async()=>{const fila=[];['voo','hotel'].forEach(k=>P[k].forEach((o,i)=>{if(o._f.length&&o._lidos!==o._f.length)fila.push({k,o})}));
+$('ler').onclick=async()=>{const fila=[];PRODS.forEach(p=>P[p.k].forEach(o=>{if(o._f.length&&o._lidos!==o._f.length)fila.push({k:p.k,o})}));
  $('ler').disabled=true;const av=[];
  try{if(fila.length){const w=await motor();const total=fila.reduce((n,x)=>n+x.o._f.length,0);let n=0;
    for(const {k,o} of fila){const tx=[];for(const f of o._f){n++;lendo='Lendo o print '+n+' de '+total+'…';$('lermsg').textContent=lendo;tx.push((await w.recognize(await preparar(f))).data.text)}
+    const pd=PRODS.find(p=>p.k===k);
+    if(pd.ler){const idx=P[k].indexOf(o),fs=o._f.slice();
+     tx.forEach((t,j)=>{const r=LeitorBinge[pd.ler](t);let alvo=o;if(j>0){alvo=novoItem(k);alvo._f=[fs[j]];alvo._lidos=1;P[k].splice(idx+j,0,alvo)}
+      alvo._auto=alvo._auto||new Set();
+      Object.entries(r).forEach(([c,v])=>{if(v&&(!alvo[c]||alvo._auto.has(c))){alvo[c]=v;alvo._auto.add(c)}});
+      if(!Object.values(r).some(Boolean))av.push(pd.nome+' '+(idx+j+1)+': não consegui ler o print. Preencha os campos à mão.')});
+     o._f=[fs[0]];o._lidos=1;continue}
     const r=LeitorBinge.montar(tx,{valor:o.valor,parcelas:o.parcelas,pax:$('pax').value});o._r=r;o._lidos=o._f.length;const idx=P[k].indexOf(o)+1;
+    if(!o.valor){const vl=tx.map(t=>LeitorBinge.valores(t)).find(Boolean);if(vl)o.valor=vl}
     (r._avisos||[]).filter(a=>!/Não encontrei/.test(a)).forEach(a=>av.push(a));
     const ro=r.opts.filter(x=>x.voos.length);
     if(k==='voo'){if(ro.length){o.voos=ro[0].voos;o.titulo='';ro.slice(1).forEach((x,j)=>{const it={...novoItem('voo'),voos:x.voos,valor:x.valor||'',parcelas:x.parcelas||o.parcelas,_r:r,_lidos:0};P.voo.splice(idx+j,0,it)})}else av.push('Voo '+idx+': não encontrei voos no print. Preencha em "Voos (preencha ou corrija)".');

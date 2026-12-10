@@ -90,7 +90,7 @@ function lerHotel(txt){const n=tira(txt);if(!/(check-?in|checkout|check-?out|est
  if(/nao[ -]?reembols/.test(n))h.h_reemb='nao';else if(/reembols/.test(n))h.h_reemb='sim';
  if(/cobrancas? no local/.test(n))h.h_nota='Podem haver cobranças no local.';
  h._ad=ad?+ad[1]:0;h._cr=cr?+cr[1]:0;return h}
-function valores(txt){const m=[...String(txt).matchAll(/R\$\s*([\d.]+,\d{2})/g)].map(x=>x[1]);const t=String(txt).match(/total[^\n\d]{0,30}?([\d.]{1,9},\d{2})/i);return t?t[1]:(m.sort((a,b)=>parseFloat(b.replace(/\./g,'').replace(',','.'))-parseFloat(a.replace(/\./g,'').replace(',','.')))[0]||'')}
+function valores(txt){const m=[...String(txt).matchAll(/(?:R\$|BRL)\s*([\d.]+,\d{2})/g)].map(x=>x[1]);const t=String(txt).match(/total[^\n\d]{0,30}?([\d.]{1,9},\d{2})/i);return t?t[1]:(m.sort((a,b)=>parseFloat(b.replace(/\./g,'').replace(',','.'))-parseFloat(a.replace(/\./g,'').replace(',','.')))[0]||'')}
 
 /* Junta tudo */
 function montar(textos,dig){dig=dig||{};const grupos=[];let hotel=null,valorLido='';
@@ -133,5 +133,52 @@ function montar(textos,dig){dig=dig||{};const grupos=[];let hotel=null,valorLido
  todos.forEach(l=>{if(!l.a1||!l.a2)aviso.push('Confira os aeroportos do voo '+(l.num||'')+'.')});
  if(temVoo&&ida[0]&&volta.length&&ida[0].a1&&volta[volta.length-1].a2&&ida[0].a1[0]!==volta[volta.length-1].a2[0])aviso.push('A ida sai de '+ida[0].a1[0]+' e a volta chega em '+volta[volta.length-1].a2[0]+'.');
  s._avisos=[...new Set(aviso)];return s}
-g.LeitorBinge={montar,lerTabela,lerCartao,lerHotel};
+
+/* ---- seguro, passeio e traslado ---- */
+const linhas=t=>String(t||'').split('\n').map(s=>s.replace(/\s+/g,' ').trim()).filter(s=>s.length>1);
+const limpa=l=>String(l||'').replace(/^[^A-Za-zÀ-ú0-9]+/,'').replace(/[|_~*©®°•»«¢§¬]+/g,' ').replace(/\s{2,}/g,' ').trim();
+const semPreco=l=>limpa(String(l).replace(/(R\$|BRL)\s*[\d.]+,\d{2}.*$/i,'')).replace(/[-–:·]\s*$/,'').trim();
+const UI=/\b(ver mais|ver detalhes|detalhes|selecionar|selecionado|adicionar|remover|comprar|reservar|continuar|prosseguir|voltar|fechar|filtrar|ordenar|pre[cç]o final|subtotal)\b/i;
+function datas(t){const out=[],n=tira(t);let m;
+ const r1=/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/g;while((m=r1.exec(t))){const a=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):null;if(+m[2]>=1&&+m[2]<=12&&+m[1]>=1&&+m[1]<=31)out.push({i:m.index,d:+m[1],m:+m[2],a})}
+ const r2=/(\d{1,2})\s+(?:de\s+)?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*\.?(?:\s+(?:de\s+)?(\d{4}))?/g;while((m=r2.exec(n)))out.push({i:m.index,d:+m[1],m:MES[m[2]],a:m[3]?+m[3]:null});
+ out.sort((x,y)=>x.i-y.i);const u=[];out.forEach(x=>{if(!u.some(y=>y.d===x.d&&y.m===x.m))u.push(x)});return u}
+const fD=x=>p2(x.d)+'/'+p2(x.m)+(x.a?'/'+x.a:'');
+const fDia=x=>x.a?diaSem(new Date(x.a,x.m-1,x.d)):p2(x.d)+'/'+p2(x.m);
+function periodo(t){const d=datas(t);if(d.length>=2)return p2(d[0].d)+'/'+p2(d[0].m)+' a '+fD(d[1]);if(d.length)return fD(d[0]);const n=tira(t).match(/(\d+)\s*dias/);return n?n[1]+' dias':''}
+const juntar=(L,re,max)=>L.filter(l=>re.test(tira(l))&&!UI.test(l)).map(semPreco).filter(l=>l.length>3&&l.length<110).slice(0,max).join('\n');
+function lerSeguro(txt){const L=linhas(txt),n=tira(txt),o={};
+ const SEG=/assist ?card|affinity|\bgta|global travel|travel ace|universal assistance|coris|intermac|vital card|\bapril\b|allianz|porto seguro|mondial|europ assistance|tokio marine|sulamerica|mapfre|\baxa\b|next seguro|seguros? promo|world nomads|real seguro|amil|bradesco seguro/;
+ const cab=l=>!/\d/.test(l)&&(tira(l).match(/\b(plano|dmh|covid|dias|preco|cobertura|valor|seguradora|produto)\b/g)||[]).length>=2;
+ const lp=L.find(l=>SEG.test(tira(l))&&!UI.test(l)&&!cab(l))||L.find(l=>/(plano|seguro viagem|seguro|assist[eê]ncia|\bAC ?\d{2,3}\b)/i.test(l)&&!UI.test(l)&&!/(n[aã]o viaje|incluir|cobertura)/i.test(l)&&!cab(l));
+ if(lp){let pl=semPreco(lp);const cut=pl.search(/\s*(USD|US\$|U\$|EUR|€)\s?[\d.]/i);if(cut>3)pl=pl.slice(0,cut);o.plano=pl.replace(/\b(Incluso|Inclu[ií]do)\b.*$/i,'').replace(/\s+\d+\s*dias.*$/i,'').trim()}
+ const lc=L.find(l=>/(m[eé]dic|dmh|hospitalar|assist[eê]ncia m|cobertura)/i.test(tira(l))&&/(usd|us\$|u\$|eur|€|r\$|\d{2,3}[.,]?\d{3}|mil)/i.test(l));
+ if(lc)o.cob=semPreco(lc).replace(/\s*R\$\s*$/,'');
+ else{const u=String(txt).match(/(USD|US\$|U\$|EUR|€)\s?([\d.]{2,9})/i);if(u)o.cob=u[1].toUpperCase().replace('U$','USD').replace('US$','USD')+' '+u[2]+(/(dmh|medic|hospital)/.test(n)?' em despesas médicas':'')}
+ o.per=periodo(txt);
+ o.det=juntar(L.filter(l=>l!==lc&&l!==lp&&!cab(l)),/(bagagem|cancelamento|odontol|covid|morte|invalidez|regresso|translado medico|traslado medico|medicamentos|gestante|esporte|atraso)/,4);
+ if(/covid/.test(n)&&/inclu/.test(n)&&!/covid/.test(tira(o.det)))o.det=(o.det?o.det+'\n':'')+'Cobertura para Covid-19 inclusa';
+ o.valor=valores(txt);return o}
+function lerPasseio(txt){const L=linhas(txt),o={};
+ const KW=/(passeio|tour|excurs|ingresso|visita|parque|trilha|mergulho|lancha|catamar|buggy|escuna|jardineira|degusta|cruzeiro|show|museu|praia|ilha|cachoeira|safari|aqu[aá]rio|teleferico|bondinho)/;
+ const ok=l=>l.length>=6&&l.length<=90&&/[A-Za-zÀ-ú]{3}/.test(l)&&!UI.test(l)&&!/(R\$|total|valor|pre[cç]o|^\d)/i.test(l)&&!/^(inclui|incluso|dura|sa[ií]da|hor[aá]rio|data|ponto)/i.test(tira(l));
+ const ln=L.find(l=>KW.test(tira(l))&&ok(limpa(l)))||L.map(limpa).find(ok);if(ln)o.nome=semPreco(ln);
+ const d=datas(txt);if(d.length)o.data=fDia(d[0]);
+ o.det=juntar(L.filter(l=>l!==ln),/(inclui|incluso|duracao|\d+\s*h(oras)?\b|saida|horario|ponto de encontro|idioma|almoco|guia|transporte|embarque|retorno)/,4);
+ o.valor=valores(txt);return o}
+function lerTraslado(txt){const L=linhas(txt),n=tira(txt),o={};
+ const sep=l=>limpa(String(l).replace(/\s*(?:->|=>|>|→|\/|\||\bx\b|\bpara\b|–|—)\s*/g,' → ')).replace(/\s+-\s+(?=(hotel|aeroporto|porto|rodovi|terminal))/gi,' → ').replace(/^(traslado|transfer|translado)\s*(de\s+)?/i,'').replace(/\s+-\s+servi[cç]o.*$/i,'').replace(/\s+-\s+(privativo|compartilhado|regular).*$/i,'').replace(/(\s*→\s*)+/g,' → ').replace(/^→\s*|\s*→$/g,'').trim();
+ const lt=L.find(l=>/aeroporto|airport/.test(tira(l))&&/hotel|pousada|resort/.test(tira(l))&&!UI.test(l));
+ const ap=acharAeroportos(txt)[0];const apN=ap?'Aeroporto de '+ap[1]+' ('+ap[0]+')':'Aeroporto';
+ const iv=/(ida e volta|in\s*\/\s*out|in e out|chegada e sa[ií]da|round ?trip|ida\/volta)/.test(n);
+ if(lt){o.trecho=semPreco(sep(lt));if(ap&&/^aeroporto(\s*→|$)/i.test(o.trecho))o.trecho=o.trecho.replace(/^aeroporto/i,apN).replace(/→\s*aeroporto$/i,'→ '+apN);if(iv&&!/→.*→/.test(o.trecho))o.trecho+=' (ida e volta)'}
+ else if(iv)o.trecho=apN+' → Hotel → '+apN.replace(/^Aeroporto de /,'Aeroporto de ');
+ else if(/\b(out|saida|partida)\b/.test(n)&&!/\b(in|chegada)\b/.test(n))o.trecho='Hotel → '+apN;
+ else if(/aeroporto|airport|traslado|transfer/.test(n))o.trecho=apN+' → Hotel';
+ o.tipo=/privativ|private/.test(n)?'Privativo':/compartilhad|shared/.test(n)?'Compartilhado':/regular/.test(n)?'Regular':'';
+ const d=datas(txt);if(d.length)o.data=d.slice(0,2).map(fDia).join(' e ');
+ o.det=juntar(L.filter(l=>l!==lt),/(veiculo|passageiros?\b|bagagens?|motorista|recepcao|placa|\bvan\b|carro|sedan|minivan|espera|ate \d+ (pessoas|pax)|capacidade|ar[- ]condicionado)/,3);
+ o.valor=valores(txt);return o}
+g.LeitorBinge={montar,lerTabela,lerCartao,lerHotel,lerSeguro,lerPasseio,lerTraslado,valores};
+
 })(typeof window!=='undefined'?window:globalThis);
