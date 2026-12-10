@@ -1,0 +1,40 @@
+# Gerador de Cotações · Binge Travel
+
+Página única (HTML + JavaScript) que monta orçamentos de viagem no modelo para celular da Binge Travel.
+
+- Cada cotação tem produtos: voo, hotel, seguro, passeio e traslado.
+- A agente cola os prints ou o PDF da operadora, e a leitura é feita no próprio navegador, sem IA.
+- O resultado sai em PDF ou imagem.
+
+| Versão | Endereço |
+|---|---|
+| Em uso | https://drika1974.github.io/cotacao-binge/ |
+| Beta (correções da auditoria) | https://drika1974.github.io/cotacao-binge/beta/ |
+
+## Estrutura
+
+| Arquivo | Para que serve |
+|---|---|
+| `index.html` | Interface, regras (pendências, pacote) e exportação em PDF ou PNG. |
+| `leitor.js` | Interpretador do texto lido: voos, hotel, seguro, passeio, traslado e preços. |
+| `ocr/` | Tesseract.js, com o idioma português embutido, para ler imagens. |
+| `pdfjs/` | pdf.js, para ler PDFs com texto selecionável. |
+| `testes/` | Testes automáticos e exemplos fictícios. |
+| `docs/AUDITORIA-CORRECOES.md` | O que mudou depois da auditoria de 09/12/2026. |
+| `PENDENCIAS.md` | O que ainda falta. |
+
+## Regras de segurança da proposta
+
+- O PDF ou a imagem para o cliente só sai **sem pendências críticas**. Com pendências, sai apenas um **rascunho com marca d'água**.
+- Preço em moeda estrangeira nunca é exibido como real: a agente informa o câmbio ou o valor em reais.
+- Quando há vários valores sem rótulo no print, o sistema não escolhe nenhum: a agente digita o preço.
+- A bagagem é marcada por opção de voo, e nada vem marcado por padrão.
+
+## Testes
+
+```bash
+node testes/leitor.test.js              # 28 casos do interpretador
+cd testes && npm i && cd ..             # bibliotecas de exportação para o teste
+python3 testes/gerar_exemplos.py        # gera os exemplos fictícios
+python3 testes/e2e_auditoria.py         # 29 verificações no navegador (Playwright + Chromium)
+```
