@@ -1,0 +1,200 @@
+[
+ {
+  "caso": "P2-1",
+  "verificacao": "US$ 3463,20 lido inteiro (não 346)",
+  "ok": true,
+  "obs": "Antes de enviar ao cliente, resolva:\nVoo: o preço está em USD 3.463,20. Informe o câmbio ou o valor em reais.\nVoo: marque a bagagem que a tarifa inclui (pelo menos a bolsa ou mochila).\nNenhum serviço tem preço confirmado."
+ },
+ {
+  "caso": "P2-1",
+  "verificacao": "Com câmbio 5,20 a proposta mostra R$ 18.008,64",
+  "ok": true,
+  "obs": "extraviada no exterior pode sair muito caro, e o seguro garante atendimento e tranquilidade durante toda a viagem. Podemos incluir o seguro ideal para o seu roteiro.\nVamos emitir essa passagem?\nWHATSAPP / TELEFONE\n(19) 99788-6479\nE-MAIL\ncontato@bingetravel.com.br\nBinge Travel · Rumo à próxima viagem"
+ },
+ {
+  "caso": "P2-1",
+  "verificacao": "Quatro voos e PDF liberado",
+  "ok": true,
+  "obs": "Sem pendências que impeçam o envio. Mesmo assim, confira com a oferta original."
+ },
+ {
+  "caso": "P2-1",
+  "verificacao": "PDF de teste gerado",
+  "ok": true,
+  "obs": ""
+ },
+ {
+  "caso": "P2-2",
+  "verificacao": "Hotel \"Total R$ 4800,00\" exporta R$ 4.800,00 (não R$ 480)",
+  "ok": true,
+  "obs": "uma bagagem extraviada pode sair muito caro, e o seguro garante atendimento e tranquilidade durante toda a viagem. Podemos incluir o seguro ideal para o seu roteiro.\nVamos reservar essa viagem?\nWHATSAPP / TELEFONE\n(19) 99788-6479\nE-MAIL\ncontato@bingetravel.com.br\nBinge Travel · Rumo à próxima viagem"
+ },
+ {
+  "caso": "P3-1",
+  "verificacao": "Valor por pessoa R$ 900: envio bloqueado",
+  "ok": true,
+  "obs": "Antes de enviar ao cliente, resolva:\nHotel: o preço do print é por pessoa. Calcule ou digite o total.\nNenhum serviço tem preço confirmado."
+ },
+ {
+  "caso": "P3-1",
+  "verificacao": "Prévia não divide o valor por pessoa nem chama de total",
+  "ok": true,
+  "obs": "uma bagagem extraviada pode sair muito caro, e o seguro garante atendimento e tranquilidade durante toda a viagem. Podemos incluir o seguro ideal para o seu roteiro.\nVamos reservar essa viagem?\nWHATSAPP / TELEFONE\n(19) 99788-6479\nE-MAIL\ncontato@bingetravel.com.br\nBinge Travel · Rumo à próxima viagem"
+ },
+ {
+  "caso": "P3-1",
+  "verificacao": "Multiplicado por 2 pessoas: R$ 1.800,00 e liberado",
+  "ok": true,
+  "obs": "Sem pendências que impeçam o envio. Mesmo assim, confira com a oferta original."
+ },
+ {
+  "caso": "P3-1",
+  "verificacao": "PDF de teste gerado",
+  "ok": true,
+  "obs": ""
+ },
+ {
+  "caso": "P3-2",
+  "verificacao": "Valor por pessoa R$ 900: envio bloqueado",
+  "ok": true,
+  "obs": "Antes de enviar ao cliente, resolva:\nHotel: o preço do print é por pessoa. Calcule ou digite o total.\nNenhum serviço tem preço confirmado."
+ },
+ {
+  "caso": "P3-2",
+  "verificacao": "Prévia não divide o valor por pessoa nem chama de total",
+  "ok": true,
+  "obs": "uma bagagem extraviada pode sair muito caro, e o seguro garante atendimento e tranquilidade durante toda a viagem. Podemos incluir o seguro ideal para o seu roteiro.\nVamos reservar essa viagem?\nWHATSAPP / TELEFONE\n(19) 99788-6479\nE-MAIL\ncontato@bingetravel.com.br\nBinge Travel · Rumo à próxima viagem"
+ },
+ {
+  "caso": "P3-2",
+  "verificacao": "Multiplicado por 2 pessoas: R$ 1.800,00 e liberado",
+  "ok": true,
+  "obs": "Sem pendências que impeçam o envio. Mesmo assim, confira com a oferta original."
+ },
+ {
+  "caso": "P3-1",
+  "verificacao": "Com criança, não oferece multiplicar: pede o total",
+  "ok": true,
+  "obs": "s ou bebês a tarifa muda por idade: digite o total no campo Valor.\nO valor já é o total\nOu digite o total no campo Valor.\nValor (R$)\nParcelas\nParcelado com juros\nSelo (opcional)\nSem custo adicional (cortesia ou já incluído em outro item)\nHotel lido: Hotel Sol Mar\nDados do hotel (preencha ou corrija)"
+ },
+ {
+  "caso": "P3-3",
+  "verificacao": "USD 900 por pessoa: a pendência continua depois de converter",
+  "ok": true,
+  "obs": "Antes de enviar ao cliente, resolva:\nHotel: o preço do print é por pessoa. Calcule ou digite o total.\nNenhum serviço tem preço confirmado."
+ },
+ {
+  "caso": "P3-3",
+  "verificacao": "Duas tarifas iguais com câmbio 5,00: R$ 9.000,00",
+  "ok": true,
+  "obs": "uma bagagem extraviada pode sair muito caro, e o seguro garante atendimento e tranquilidade durante toda a viagem. Podemos incluir o seguro ideal para o seu roteiro.\nVamos reservar essa viagem?\nWHATSAPP / TELEFONE\n(19) 99788-6479\nE-MAIL\ncontato@bingetravel.com.br\nBinge Travel · Rumo à próxima viagem"
+ },
+ {
+  "caso": "P3-4",
+  "verificacao": "Diária R$ 300: não vira preço das 4 noites",
+  "ok": true,
+  "obs": "Antes de enviar ao cliente, resolva:\nHotel: o preço do print é por diária. Calcule ou digite o total.\nNenhum serviço tem preço confirmado."
+ },
+ {
+  "caso": "P3-4",
+  "verificacao": "Multiplicado por 4 noites: R$ 1.200,00",
+  "ok": true,
+  "obs": "uma bagagem extraviada pode sair muito caro, e o seguro garante atendimento e tranquilidade durante toda a viagem. Podemos incluir o seguro ideal para o seu roteiro.\nVamos reservar essa viagem?\nWHATSAPP / TELEFONE\n(19) 99788-6479\nE-MAIL\ncontato@bingetravel.com.br\nBinge Travel · Rumo à próxima viagem"
+ },
+ {
+  "caso": "P3-4",
+  "verificacao": "PDF de teste gerado",
+  "ok": true,
+  "obs": ""
+ },
+ {
+  "caso": "P3-5",
+  "verificacao": "EUR 850 com câmbio 6,200 = R$ 5.270,00 (não R$ 5.270.000)",
+  "ok": true,
+  "obs": "uma bagagem extraviada pode sair muito caro, e o seguro garante atendimento e tranquilidade durante toda a viagem. Podemos incluir o seguro ideal para o seu roteiro.\nVamos reservar essa viagem?\nWHATSAPP / TELEFONE\n(19) 99788-6479\nE-MAIL\ncontato@bingetravel.com.br\nBinge Travel · Rumo à próxima viagem"
+ },
+ {
+  "caso": "P3-5",
+  "verificacao": "PDF de teste gerado",
+  "ok": true,
+  "obs": ""
+ },
+ {
+  "caso": "P3-6",
+  "verificacao": "Trocar a taxa para 6,1234 recalcula R$ 5.204,89",
+  "ok": true,
+  "obs": "uma bagagem extraviada pode sair muito caro, e o seguro garante atendimento e tranquilidade durante toda a viagem. Podemos incluir o seguro ideal para o seu roteiro.\nVamos reservar essa viagem?\nWHATSAPP / TELEFONE\n(19) 99788-6479\nE-MAIL\ncontato@bingetravel.com.br\nBinge Travel · Rumo à próxima viagem"
+ },
+ {
+  "caso": "P3-6",
+  "verificacao": "Câmbio inválido apaga o cálculo anterior e bloqueia",
+  "ok": true,
+  "obs": "Antes de enviar ao cliente, resolva:\nHotel: câmbio \"6,12x\" inválido. Digite só a taxa, por exemplo 6,20.\nHotel: o preço está em EUR 850,00. Informe o câmbio ou o valor em reais.\nNenhum serviço tem preço confirmado."
+ },
+ {
+  "caso": "P3-6",
+  "verificacao": "Corrigido o câmbio, as demais pendências continuam valendo",
+  "ok": true,
+  "obs": "Sem pendências que impeçam o envio. Mesmo assim, confira com a oferta original."
+ },
+ {
+  "caso": "P4-1",
+  "verificacao": "AZ67526/07 separado como AZ 675 em 26/07",
+  "ok": true,
+  "obs": "COTAÇÃO DE PASSAGEM AÉREA\nCliente Teste\nSão Paulo → Nice · somente ida\nDATA\n26/07/2026\nPASSAGEIROS\n2 adultos\nCOMPANHIA\nITA Airways\nCOTADO EM\n10/12/2026\nVoos\nDOM, 26/07\nITA Airways AZ 675\n15h45\nSão Paulo (GRU)\ndireto\n06h40\nRoma (FCO) · 27/07\nConexão em Roma de 2h30\nSEG, 27/07\nITA Airways AZ 348\n09h10"
+ },
+ {
+  "caso": "P4-1",
+  "verificacao": "Linha original mostrada e confirmação exigida",
+  "ok": true,
+  "obs": "Antes de enviar ao cliente, resolva:\nVoo: marque a bagagem que a tarifa inclui (pelo menos a bolsa ou mochila).\nVoo, trecho AZ 675: o número do voo e o dia vieram juntos na leitura (\"AZ 67526/07\"); separei como AZ 675 em 26/07. Linha lida: “AZ67526/07/2026 - 15:45 27/07/2026 - 06:40 São Paulo - Guar"
+ },
+ {
+  "caso": "P4-1",
+  "verificacao": "Depois de conferir os trechos, libera",
+  "ok": true,
+  "obs": "Sem pendências que impeçam o envio. Mesmo assim, confira com a oferta original."
+ },
+ {
+  "caso": "P4-1",
+  "verificacao": "PDF de teste gerado",
+  "ok": true,
+  "obs": ""
+ },
+ {
+  "caso": "P4-2",
+  "verificacao": "Dia de partida incoerente com a chegada bloqueia o envio",
+  "ok": true,
+  "obs": "Antes de enviar ao cliente, resolva:\nVoo, trecho AZ 675: duração do voo de 495h, improvável Linha lida: “AZ 675 06/07/2026 - 15:45 27/07/2026 - 06:40 São Paulo - Guarulhos Roma - Leonardo Da Vinci”. Corrija o trecho ou confirme que conferiu."
+ },
+ {
+  "caso": "P4-3",
+  "verificacao": "voo1: bolsa marcada pelo print",
+  "ok": true,
+  "obs": "COTAÇÃO DE PASSAGEM AÉREA\nCliente Teste\nSão Paulo → Rio de Janeiro · somente ida\nDATA\n10/03/2027\nPASSAGEIROS\n2 adultos\nCOMPANHIA\nLATAM\nCOTADO EM\n10/12/2026\nVoos\nQUA, 10/03\nLATAM LA 3500\n08h00\nSão Paulo (GRU)\ndireto\n09h00\nRio de Janeiro (GIG)\nVALOR TOTAL\nR$ 1.480,00\n2 adultos\nBagagem\n1 bolsa ou mochi"
+ },
+ {
+  "caso": "P4-3",
+  "verificacao": "Trocado por voo2 (sem franquia): R$ 2.400 e bagagem pede nova confirmação",
+  "ok": true,
+  "obs": "Antes de enviar ao cliente, resolva:\nVoo: marque a bagagem que a tarifa inclui (pelo menos a bolsa ou mochila).\nVoo: os trechos foram lidos de uma imagem. Confira número, data e horário de cada voo com a oferta e marque \"Conferi\"."
+ },
+ {
+  "caso": "P4-4",
+  "verificacao": "Proposta sem produtos não é liberada",
+  "ok": true,
+  "obs": "Antes de enviar ao cliente, resolva:\nA cotação não tem nenhum serviço. Adicione pelo menos um item com preço."
+ },
+ {
+  "caso": "P5-1",
+  "verificacao": "Reaberta pelo histórico, a pendência por pessoa continua bloqueando",
+  "ok": true,
+  "obs": "Antes de enviar ao cliente, resolva:\nHotel: o preço do print é por pessoa. Calcule ou digite o total.\nNenhum serviço tem preço confirmado."
+ },
+ {
+  "caso": "--",
+  "verificacao": "Nenhum erro de JavaScript",
+  "ok": true,
+  "obs": "[]"
+ }
+]

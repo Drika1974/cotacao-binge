@@ -5,14 +5,17 @@ import http.server, threading, functools, sys, os, re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-RAIZ = Path(__file__).resolve().parent.parent
-EX = RAIZ / 'testes' / 'exemplos'
-NM = RAIZ / 'testes' / 'node_modules'
+REPO = Path(__file__).resolve().parent.parent
+# Testa beta/ quando existe (ramo main); senão a raiz. BINGE_SITE força outra pasta.
+RAIZ = Path(os.environ['BINGE_SITE']) if os.environ.get('BINGE_SITE') else (REPO / 'beta' if (REPO / 'beta' / 'index.html').exists() else REPO)
+EX = REPO / 'testes' / 'exemplos'
+NM = REPO / 'testes' / 'node_modules'
 LIBS = {'html2canvas.min.js': NM / 'html2canvas/dist/html2canvas.min.js', 'jspdf.umd.min.js': NM / 'jspdf/dist/jspdf.umd.min.js'}
 
 class Quieto(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quieto, directory=str(RAIZ)))
+print('Testando', RAIZ)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = f'http://127.0.0.1:{srv.server_address[1]}/index.html'
 
@@ -23,6 +26,15 @@ def caso(nome, cond, info=''):
     else: falhas += 1; print('FALHA ', nome, '→', info)
 
 def item(k, i): return f'.item[data-k="{k}"][data-i="{i}"]'
+def bolsa(pg):
+    # Marca a bolsa e, se os trechos vieram de imagem, a conferência "Conferi os trechos"
+    # (exigida desde a 2ª auditoria: número/data lidos por OCR não podem ser validados sozinhos).
+    pg.check(item('voo', 0) + ' [data-bag="b_bolsa"]')
+    sel = '[data-trok]:not(:checked)'
+    for _ in range(10):
+        loc = pg.locator(sel)
+        if not loc.count() or not loc.first.is_visible(): break
+        loc.first.click(); pg.wait_for_timeout(100)
 
 def novo(pg):
     pg.goto(URL); pg.wait_for_timeout(600)
@@ -56,9 +68,11 @@ with sync_playwright() as p:
     gerar(pg)
     t = folha(pg)
     caso('1. Total do PDF é R$ 1.480,00 (não o subtotal)', 'R$ 1.480,00' in t and 'R$ 1.200,00' not in t, t[:300])
-    caso('1. Valor por pessoa R$ 740,00', 'R$ 740,00 por pessoa' in t, t[-400:])
+    caso('1. Valor por pessoa oculto enquanto há pendência', 'R$ 740,00 por pessoa' not in t, t[-400:])
     caso('1. "Somente item pessoal" do print marca só a bolsa e pede conferência', '1 bolsa ou mochila' in t and 'bagagem de mão' not in t and 'bagagem marcada pelo que o print diz' in pg.inner_text('#avisos'), t)
-    caso('1. Com a bagagem definida, o PDF é liberado', not pg.is_disabled('#pdf'), pend(pg))
+    voltar(pg); bolsa(pg); gerar(pg)
+    caso('1. Com a bagagem definida e os trechos conferidos, o PDF é liberado', not pg.is_disabled('#pdf'), pend(pg))
+    caso('1. Liberado: valor por pessoa R$ 740,00', 'R$ 740,00 por pessoa' in folha(pg), folha(pg)[-400:])
     novo(pg); pg.set_input_files(item('voo', 0) + ' [data-arq]', [str(EX / 'voo_1200.png')]); pg.fill('#cliente', 'Teste Sem Bagagem'); pg.fill('#pax_a', '1'); gerar(pg)
     caso('1. Print sem bagagem: nada é presumido e o PDF fica bloqueado', pg.is_disabled('#pdf') and 'bagagem' in pend(pg).lower() and not re.search(r'(bolsa ou mochila|até 10 kg|até 23 kg)', folha(pg)), folha(pg))
 
@@ -83,7 +97,7 @@ with sync_playwright() as p:
 
     # 4. Troca do print
     novo(pg)
-    pg.set_input_files(item('voo', 0) + ' [data-arq]', [str(EX / 'voo_1200.png')]); pg.check(item('voo', 0) + ' [data-bag="b_bolsa"]')
+    pg.set_input_files(item('voo', 0) + ' [data-arq]', [str(EX / 'voo_1200.png')]); bolsa(pg)
     pg.fill('#cliente', 'Teste Troca'); pg.fill('#pax_a', '1')
     gerar(pg)
     caso('4. Primeiro print: R$ 1.200,00', 'R$ 1.200,00' in folha(pg), folha(pg)[-300:])
@@ -99,7 +113,7 @@ with sync_playwright() as p:
 
     # 5. Hotel sem preço no pacote
     novo(pg)
-    pg.check('#pac'); pg.fill(item('voo', 0) + ' [data-v="valor"]', '1.480,00'); pg.check(item('voo', 0) + ' [data-bag="b_bolsa"]')
+    pg.check('#pac'); pg.fill(item('voo', 0) + ' [data-v="valor"]', '1.480,00'); bolsa(pg)
     pg.click('[data-add="hotel"]'); pg.click(item('hotel', 0) + ' summary'); pg.fill(item('hotel', 0) + ' [data-f="nome"]', 'Hotel Sem Preço')
     pg.fill('#cliente', 'Teste Pacote'); pg.fill('#pax_a', '2')
     gerar(pg); t = folha(pg)
@@ -110,7 +124,7 @@ with sync_playwright() as p:
 
     # 6. Hotéis alternativos
     novo(pg)
-    pg.check('#pac'); pg.fill(item('voo', 0) + ' [data-v="valor"]', '1.480,00'); pg.check(item('voo', 0) + ' [data-bag="b_bolsa"]')
+    pg.check('#pac'); pg.fill(item('voo', 0) + ' [data-v="valor"]', '1.480,00'); bolsa(pg)
     for i, (n, v) in enumerate([('Hotel A', '3.200,00'), ('Hotel B', '2.500,00')]):
         pg.click('[data-add="hotel"]'); pg.click(item('hotel', i) + ' summary'); pg.fill(item('hotel', i) + ' [data-f="nome"]', n); pg.fill(item('hotel', i) + ' [data-v="valor"]', v)
     pg.fill('#cliente', 'Teste Alternativas'); pg.fill('#pax_a', '2')
@@ -121,7 +135,7 @@ with sync_playwright() as p:
 
     # 7. Ponto decimal
     novo(pg)
-    pg.check('#pac'); pg.fill(item('voo', 0) + ' [data-v="valor"]', '1.480,00'); pg.check(item('voo', 0) + ' [data-bag="b_bolsa"]')
+    pg.check('#pac'); pg.fill(item('voo', 0) + ' [data-v="valor"]', '1.480,00'); bolsa(pg)
     pg.click('[data-add="hotel"]'); pg.click(item('hotel', 0) + ' summary'); pg.fill(item('hotel', 0) + ' [data-f="nome"]', 'Hotel Decimal')
     pg.fill(item('hotel', 0) + ' [data-v="valor"]', '1234.56'); pg.press(item('hotel', 0) + ' [data-v="valor"]', 'Tab')
     pg.fill('#cliente', 'Teste Decimal'); pg.fill('#pax_a', '1')
@@ -131,7 +145,7 @@ with sync_playwright() as p:
 
     # 8. PDF com texto (4 trechos ITA, total em dólar)
     novo(pg)
-    pg.set_input_files(item('voo', 0) + ' [data-arq]', [str(EX / 'ita_reserva_facil.pdf')]); pg.check(item('voo', 0) + ' [data-bag="b_bolsa"]')
+    pg.set_input_files(item('voo', 0) + ' [data-arq]', [str(EX / 'ita_reserva_facil.pdf')]); bolsa(pg)
     pg.fill('#cliente', 'Teste PDF'); pg.fill('#pax_a', '1')
     gerar(pg); t = folha(pg)
     caso('8. PDF com texto: 4 trechos lidos', all(x in t for x in ['AZ 675', 'AZ 348', 'AZ 355', 'AZ 674']), t[:600])
@@ -141,13 +155,13 @@ with sync_playwright() as p:
     # 9. Histórico: falha de gravação não pode dizer "salva"
     novo(pg)
     pg.evaluate("()=>{Storage.prototype.setItem=function(){throw new Error('cota cheia')}}")
-    pg.fill(item('voo', 0) + ' [data-v="valor"]', '1.000,00'); pg.check(item('voo', 0) + ' [data-bag="b_bolsa"]'); pg.fill('#cliente', 'Teste Falha'); pg.fill('#pax_a', '1')
+    pg.fill(item('voo', 0) + ' [data-v="valor"]', '1.000,00'); bolsa(pg); pg.fill('#cliente', 'Teste Falha'); pg.fill('#pax_a', '1')
     gerar(pg); pg.wait_for_timeout(300); m = pg.inner_text('#salvamsg')
     caso('9. Falha ao gravar mostra "NÃO foi salva"', 'NÃO foi salva' in m, m)
 
     # 10. PDF longo: preço final e contato na mesma página
     novo(pg)
-    pg.check('#pac'); pg.fill(item('voo', 0) + ' [data-v="valor"]', '4.000,00'); pg.check(item('voo', 0) + ' [data-bag="b_bolsa"]'); pg.check(item('voo', 0) + ' [data-bag="b_mao"]'); pg.check(item('voo', 0) + ' [data-bag="b_desp"]')
+    pg.check('#pac'); pg.fill(item('voo', 0) + ' [data-v="valor"]', '4.000,00'); bolsa(pg); pg.check(item('voo', 0) + ' [data-bag="b_mao"]'); pg.check(item('voo', 0) + ' [data-bag="b_desp"]')
     pg.click(item('voo', 0) + ' summary')
     for s in ['Ida', 'Ida', 'Volta', 'Volta']:
         pg.click(item('voo', 0) + f' [data-addv="{s}"]')

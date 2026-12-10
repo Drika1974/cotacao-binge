@@ -5,15 +5,18 @@ import http.server, threading, functools, sys, os, json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-RAIZ = Path(__file__).resolve().parent.parent
-PR = RAIZ / 'testes' / 'chatgpt' / 'prints'
-NM = RAIZ / 'testes' / 'node_modules'
+REPO = Path(__file__).resolve().parent.parent
+# Testa beta/ quando existe (ramo main); senão a raiz. BINGE_SITE força outra pasta.
+RAIZ = Path(os.environ['BINGE_SITE']) if os.environ.get('BINGE_SITE') else (REPO / 'beta' if (REPO / 'beta' / 'index.html').exists() else REPO)
+PR = REPO / 'testes' / 'chatgpt' / 'prints'
+NM = REPO / 'testes' / 'node_modules'
 EVID = Path(os.environ.get('EVIDENCIAS', '/tmp/evidencias-roteiro')); EVID.mkdir(parents=True, exist_ok=True)
 LIBS = {'html2canvas.min.js': NM / 'html2canvas/dist/html2canvas.min.js', 'jspdf.umd.min.js': NM / 'jspdf/dist/jspdf.umd.min.js'}
 
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(RAIZ)))
+print('Testando', RAIZ)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = f'http://127.0.0.1:{srv.server_address[1]}/index.html'
 
@@ -23,6 +26,15 @@ def caso(cod, nome, cond, obs=''):
     print(('OK    ' if cond else 'FALHA ') + cod + ' ' + nome + ('' if cond else ' → ' + str(obs)[:300]))
 
 def item(k, i): return f'.item[data-k="{k}"][data-i="{i}"]'
+def bolsa(pg):
+    # Marca a bolsa e, se os trechos vieram de imagem, a conferência "Conferi os trechos"
+    # (exigida desde a 2ª auditoria: número/data lidos por OCR não podem ser validados sozinhos).
+    pg.check(item('voo', 0) + ' [data-bag="b_bolsa"]')
+    sel = '[data-trok]:not(:checked)'
+    for _ in range(10):
+        loc = pg.locator(sel)
+        if not loc.count() or not loc.first.is_visible(): break
+        loc.first.click(); pg.wait_for_timeout(100)
 def sem_voo(pg): pg.click(item('voo', 0) + ' [data-rm]'); pg.click(item('voo', 0) + ' [data-rm]')
 def anexa(pg, k, i, nome): pg.set_input_files(item(k, i) + ' [data-arq]', [str(PR / nome)])
 def gerar(pg): pg.click('#ler'); pg.wait_for_selector('body.prev', timeout=180000); pg.wait_for_timeout(400)
@@ -46,8 +58,10 @@ with sync_playwright() as p:
 
     # 01 voo1
     novo(); anexa(pg, 'voo', 0, 'voo1.png'); gerar(pg); t = folha(pg)
-    caso('01', 'R$ 1.480 no total e R$ 740 por pessoa', 'R$ 1.480,00' in t and 'R$ 740,00 por pessoa' in t, t[-300:])
+    caso('01', 'R$ 1.480 no total; valor por pessoa oculto enquanto há pendência', 'R$ 1.480,00' in t and 'R$ 740,00 por pessoa' not in t, t[-300:])
     caso('01', 'Somente item pessoal, sem mala de 10 kg automática', '1 bolsa ou mochila' in t and '10 kg' not in t, t)
+    voltar(pg); bolsa(pg); gerar(pg)
+    caso('01', 'Trechos conferidos: R$ 740 por pessoa aparece', 'R$ 740,00 por pessoa' in folha(pg), folha(pg)[-300:])
     pg.screenshot(path=str(EVID / '01.png'), full_page=True)
 
     # 02 voo2
@@ -94,13 +108,13 @@ with sync_playwright() as p:
     voltar(pg); pg.fill(item('voo', 0) + ' [data-v="valor"]', '2.100,00')
     pg.click(item('voo', 0) + ' [data-rmf="0"]'); anexa(pg, 'voo', 0, 'voo1.png'); gerar(pg)
     caso('09', 'Preço manual divergente: exige confirmação e bloqueia', 'Confirme qual vale' in pend(pg) and bloqueado(pg) and 'R$ 2.100,00' in folha(pg), pend(pg))
-    voltar(pg); pg.click(item('voo', 0) + ' [data-okconf]'); gerar(pg)
+    voltar(pg); pg.click(item('voo', 0) + ' [data-okconf]'); bolsa(pg); gerar(pg)
     caso('09', 'Depois de confirmar, mantém o valor manual e libera', 'R$ 2.100,00' in folha(pg) and not bloqueado(pg), pend(pg))
 
     # 10 pacote voo3 + hotel1
     def pacote_base():
         novo(); pg.check('#pac'); anexa(pg, 'voo', 0, 'voo3.png'); pg.click('[data-add="hotel"]'); anexa(pg, 'hotel', 0, 'hotel1.png')
-    pacote_base(); gerar(pg); voltar(pg); pg.check(item('voo', 0) + ' [data-bag="b_bolsa"]'); gerar(pg); t = folha(pg)
+    pacote_base(); gerar(pg); voltar(pg); bolsa(pg); gerar(pg); t = folha(pg)
     caso('10', 'Pacote R$ 4.680 e R$ 2.340 por adulto', 'R$ 4.680,00' in t and 'R$ 2.340,00 por pessoa' in t, t[-300:])
     voltar(pg); pg.fill(item('hotel', 0) + ' [data-v="valor"]', ''); gerar(pg); t = folha(pg)
     caso('10', 'Sem o preço do hotel: total incompleto bloqueado', 'sem preço' in pend(pg) and bloqueado(pg) and 'R$ 1.480,00' not in t and 'R$ 4.680,00' not in t, pend(pg))
@@ -118,7 +132,7 @@ with sync_playwright() as p:
     caso('12', 'Soma os dois só quando confirmados como cumulativos (R$ 7.180)', 'R$ 7.180,00' in folha(pg), folha(pg)[-200:])
 
     # 13 nove passeios de R$ 120
-    pacote_base(); gerar(pg); voltar(pg); pg.check(item('voo', 0) + ' [data-bag="b_bolsa"]')
+    pacote_base(); gerar(pg); voltar(pg); bolsa(pg)
     for i in range(9):
         pg.click('[data-add="passeio"]'); pg.fill(item('passeio', i) + ' [data-f="nome"]', f'Passeio {i+1}'); pg.fill(item('passeio', i) + ' [data-f="det"]', 'Saída 9h\nInclui guia'); pg.fill(item('passeio', i) + ' [data-v="valor"]', '120,00')
     gerar(pg); t = folha(pg)

@@ -1,6 +1,8 @@
 // Testes do interpretador de texto (leitor.js), sem OCR e sem navegador.
 // Rodar: node testes/leitor.test.js
-require('../leitor.js');
+const _p=require('path'),_fs=require('fs');
+const _alvo=process.env.LEITOR||(_fs.existsSync(_p.join(__dirname,'../beta/leitor.js'))?_p.join(__dirname,'../beta/leitor.js'):_p.join(__dirname,'../leitor.js'));
+console.log('Testando',_alvo);require(_alvo);
 const L = globalThis.LeitorBinge;
 let ok = 0, falhas = 0;
 function caso(nome, fn) {
@@ -55,6 +57,23 @@ caso('Hotel no formato Entrada/Saída (4 noites, 2 adultos, não reembolsável)'
 // ---- Passeios e traslados ----
 caso('Passeio: data e duração saem do título', () => { const p = L.lerPasseio('City Tour Lisboa - 15/03/2027 - 4 horas\n4,6 (812 avaliações)\nR$ 240,00'); return (p.nome === 'City Tour Lisboa' && /Duração: 4 horas/.test(p.det) && !/City Tour Lisboa -/.test(p.det) && p.valor === '240,00') || p; });
 caso('Traslado privativo com preço', () => { const t = L.lerTraslado('Transfer Privativo\nAeroporto Internacional de Salvador (SSA) → Hotel Fasano\nData: 15/03/2027\nR$ 180,00'); return (t.tipo === 'Privativo' && t.valor === '180,00') || t; });
+
+// ---- Segunda auditoria (10/12/2026): números sem milhar, por pessoa, diária, voo colado ----
+for (const [txt, esp] of [['3463,20','3.463,20'],['3.463,20','3.463,20'],['3463.20','3.463,20'],['3,463.20','3.463,20']])
+  caso(`US$ ${txt} lido inteiro`, () => { const r = P(`Total US$ ${txt}`); return (r.moeda === 'USD' && r.original === esp) || r; });
+caso('Total R$ 4800,00 = 4.800,00 (não 480)', () => { const r = P('Total R$ 4800,00'); return r.valor === '4.800,00' || r; });
+caso('Total R$ 18008,64 sem milhar', () => { const r = P('Total R$ 18008,64'); return r.valor === '18.008,64' || r; });
+caso('"Valor por pessoa R$ 900,00": marcado por pessoa', () => { const r = P('Valor por pessoa R$ 900,00'); return (r.porPessoa && r.valor === '900,00') || r; });
+caso('"R$ 900,00 por pessoa": marcado por pessoa', () => { const r = P('R$ 900,00 por pessoa'); return (r.porPessoa && r.valor === '900,00') || r; });
+caso('"USD 900,00 por pessoa": moeda e por pessoa', () => { const r = P('USD 900,00 por pessoa'); return (r.porPessoa && r.moeda === 'USD' && r.original === '900,00') || r; });
+caso('"Diária R$ 300,00": marcado por noite', () => { const r = P('Diária R$ 300,00'); return (r.porNoite && r.valor === '300,00') || r; });
+const tab = 'voo saída chegada origem destino(s)\n';
+caso('AZ67526/07/2026 colado: separa AZ 675 em 26/07 e avisa', () => {
+  const v = L.montar([tab + 'AZ67526/07/2026 - 21:40 27/07/2026 - 13:55 São Paulo - Guarulhos Roma - Leonardo Da Vinci']).opts[0].voos[0];
+  return (v.num === 'AZ 675' && /26\/07/.test(v.dia) && !!v.nota && !!v.linha) || v; });
+caso('Partida 06/07 e chegada 27/07: duração improvável vira dúvida', () => {
+  const v = L.montar([tab + 'AZ 675 06/07/2026 - 21:40 27/07/2026 - 13:55 São Paulo - Guarulhos Roma - Leonardo Da Vinci']).opts[0].voos[0];
+  return (!!v.duvida && /improvável/.test(v.duvida)) || v; });
 
 console.log(`\n${ok} passaram, ${falhas} falharam`);
 process.exit(falhas ? 1 : 0);

@@ -1,0 +1,177 @@
+{
+ "ita_sem_milhar.pdf": {
+  "antes": {
+   "valores": [
+    "R$ 1.799,20",
+    "R$ 899,60"
+   ],
+   "voos": [
+    "AZ 675",
+    "AZ 348",
+    "AZ 355",
+    "AZ 674"
+   ],
+   "pdf_liberado": false
+  },
+  "depois": {
+   "valores": [
+    "R$ 18.008,64"
+   ],
+   "voos": [
+    "AZ 675",
+    "AZ 348",
+    "AZ 355",
+    "AZ 674"
+   ],
+   "pdf_liberado": false
+  }
+ },
+ "hotel_4800.pdf": {
+  "antes": {
+   "valores": [
+    "R$ 480,00",
+    "R$ 240,00"
+   ],
+   "voos": [],
+   "pdf_liberado": true
+  },
+  "depois": {
+   "valores": [
+    "R$ 4.800,00",
+    "R$ 2.400,00"
+   ],
+   "voos": [],
+   "pdf_liberado": true
+  }
+ },
+ "hotel_pp_antes.pdf": {
+  "antes": {
+   "valores": [
+    "R$ 900,00",
+    "R$ 450,00"
+   ],
+   "voos": [],
+   "pdf_liberado": true
+  },
+  "depois": {
+   "valores": [
+    "R$ 900,00"
+   ],
+   "voos": [],
+   "pdf_liberado": false
+  }
+ },
+ "hotel_pp_depois.pdf": {
+  "antes": {
+   "valores": [
+    "R$ 900,00",
+    "R$ 450,00"
+   ],
+   "voos": [],
+   "pdf_liberado": false
+  },
+  "depois": {
+   "valores": [
+    "R$ 900,00"
+   ],
+   "voos": [],
+   "pdf_liberado": false
+  }
+ },
+ "hotel_usd_pp.pdf": {
+  "antes": {
+   "valores": [
+    "R$ 4.500,00",
+    "R$ 2.250,00"
+   ],
+   "voos": [],
+   "pdf_liberado": true
+  },
+  "depois": {
+   "valores": [
+    "R$ 4.500,00"
+   ],
+   "voos": [],
+   "pdf_liberado": false
+  }
+ },
+ "hotel_diaria.pdf": {
+  "antes": {
+   "valores": [
+    "R$ 300,00",
+    "R$ 150,00"
+   ],
+   "voos": [],
+   "pdf_liberado": true
+  },
+  "depois": {
+   "valores": [
+    "R$ 300,00"
+   ],
+   "voos": [],
+   "pdf_liberado": false
+  }
+ },
+ "hotel2.png": {
+  "antes": {
+   "valores": [
+    "R$ 5.270.000,00",
+    "R$ 2.635.000,00"
+   ],
+   "voos": [],
+   "pdf_liberado": true
+  },
+  "depois": {
+   "valores": [
+    "R$ 5.270,00",
+    "R$ 2.635,00"
+   ],
+   "voos": [],
+   "pdf_liberado": true
+  }
+ },
+ "voos_colados.pdf": {
+  "antes": {
+   "valores": [
+    "R$ 9.000,00",
+    "R$ 4.500,00"
+   ],
+   "voos": [
+    "AZ 6752",
+    "AZ 3482"
+   ],
+   "pdf_liberado": false
+  },
+  "depois": {
+   "valores": [
+    "R$ 9.000,00"
+   ],
+   "voos": [
+    "AZ 675",
+    "AZ 348"
+   ],
+   "pdf_liberado": false
+  }
+ },
+ "voo_data_errada.pdf": {
+  "antes": {
+   "valores": [
+    "R$ 5.000,00",
+    "R$ 2.500,00"
+   ],
+   "voos": [
+    "AZ 675"
+   ],
+   "pdf_liberado": false
+  },
+  "depois": {
+   "valores": [
+    "R$ 5.000,00"
+   ],
+   "voos": [
+    "AZ 675"
+   ],
+   "pdf_liberado": false
+  }
+ }
+}
