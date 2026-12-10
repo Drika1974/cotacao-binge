@@ -1,0 +1,6 @@
+{
+  "name": "testes-gerador-binge",
+  "private": true,
+  "description": "Dependências só para os testes automáticos (bibliotecas de exportação servidas localmente)",
+  "dependencies": { "html2canvas": "1.4.1", "jspdf": "2.5.1" }
+}
