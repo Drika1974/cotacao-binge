@@ -49,8 +49,8 @@ function codigo(t){t=String(t||'').toUpperCase();if(porCod[t])return t;const f=t
 function ciaDoTexto(txt){const n=tira(txt);for(const [nome,re] of CIANOME)if(new RegExp(re).test(n))return nome;return ''}
 
 /* Formato 1: tabela de segmentos (cia · voo · saída · chegada · origem · destino) */
-function lerTabela(txt){const legs=[];
- const re=/\b([A-Z][A-Z0-9]|[0-9][A-Z])\s?(\d{2,4})\b[^\d\n]{0,6}(\d{1,2}\/\d{1,2}\/\d{2,4})\s*[-–—]?\s*(\d{1,2}[:h]\d{2})\s*(\d{1,2}\/\d{1,2}\/\d{2,4})\s*[-–—]?\s*(\d{1,2}[:h]\d{2})([^\n]*)/g;let m;
+function lerTabela(txt){const legs=[];txt=String(txt).replace(/([A-Z]{2})B(\d{4})(?=\D)/g,'$1 $2');
+ const re=/(?<![A-Z])([A-Z][A-Z0-9]|[0-9][A-Z])\s?(\d{2,4})\b[^\d\n]{0,6}(\d{1,2}\/\d{1,2}\/\d{2,4})\s*[-–—]?\s*(\d{1,2}[:h]\d{2})\s*(\d{1,2}\/\d{1,2}\/\d{2,4})\s*[-–—]?\s*(\d{1,2}[:h]\d{2})([^\n]*)/g;let m;
  while((m=re.exec(txt))){const resto=m[7].replace(/\s?\d{2,3}\s+[A-Za-z]\b.*$/,'');const ap=acharAeroportos(resto);
   let orig=rot(ap[0]),dest=rot(ap[1]);
   if(!dest){const pc=resto.replace(/[—|]/g,' ').split(/\s+[-–]\s+/).map(s=>s.trim()).filter(Boolean);orig=orig||pc[0]||'';dest=pc[pc.length-1]||''}
@@ -70,7 +70,25 @@ function lerCartao(txt){const L=txt.split('\n').map(s=>s.trim()).filter(Boolean)
  });
  return legs.filter(c=>c.hs&&c.o)}
 /* Hotel */
-function lerHotel(txt){const n=tira(txt);if(!/(check-?in|checkout|check-?out|estadia|hospedagem)/.test(n)||!/(noite|quarto|apartamento)/.test(n))return null;
+const titulo=t=>String(t).toLowerCase().replace(/(^|[\s,(/-])([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Vip|Spa|Bb|Ii|Iii)\b/g,w=>w.toUpperCase()).replace(/\b(De|Da|Do|Dos|Das|E|Em)\b/g,w=>w.toLowerCase());
+const REG=[[/all ?inclusive|tudo inclu/,'All Inclusive'],[/sem cafe|sem refei|so hospedagem|room only/,'Sem café da manhã'],[/pensao completa|full board/,'Pensão completa'],[/meia pensao|half board/,'Meia pensão'],[/cafe da manha|breakfast/,'Café da manhã']];
+function lerHotel(txt){const n=tira(txt);if(!/(check-?in|checkout|check-?out|estadia|hospedagem|entrada\s*:?\s*\d|di[aá]rias?)/.test(n)||!/(noite|quarto|apartamento|apto|diaria)/.test(n))return null;
+ const fmtB=/entrada\s*:?\s*\d{1,2}\/\d{1,2}\/\d{2,4}/.test(n);
+ if(fmtB){const L=txt.split('\n').map(s=>s.trim()).filter(Boolean),h={};
+  const iN=L.findIndex(l=>/(hotel|resort|pousada|\binn\b|suites|flat|lodge|palace|hostel|apart)/i.test(l)&&!/(apartamentos|regime|tipo)/i.test(l));
+  if(iN>=0){const nm=limpa(L[iN]);h.h_nome=nm===nm.toUpperCase()?titulo(nm):nm;const ad=L[iN+1]||'';if(ad&&!/(adulto|entrada|crian)/i.test(ad))h.h_end=limpa(ad)}
+  const e=n.match(/entrada\s*:?\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})/),sd=n.match(/sa[ií]da\s*:?\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+  const D=m=>new Date(+m[3]<100?2000+ +m[3]:+m[3],+m[2]-1,+m[1]);
+  if(e){h._in=D(e);h.h_in=p2(e[1])+'/'+p2(e[2])}if(sd){h._out=D(sd);h.h_out=p2(sd[1])+'/'+p2(sd[2])}
+  const di=n.match(/di[aá]rias?\)?\s*:?\s*(\d+)/);h.h_noites=di?di[1]:(h._in&&h._out?String(Math.round((h._out-h._in)/864e5)):'');
+  const ad=n.match(/adultos?\s*:?\s*(\d+)/),cr=n.match(/crian[cç]as?\s*:?\s*(\d+)/);const na=ad?+ad[1]:0,nc=cr?+cr[1]:0;
+  if(na)h.h_ocup=na+(na===1?' adulto':' adultos')+(nc?' e '+nc+(nc===1?' criança':' crianças'):'');h._ad=na;h._cr=nc;
+  const rr=REG.find(([re])=>re.test(n));if(rr)h.h_reg=rr[1];
+  const lq=L.find(l=>REG.some(([re])=>re.test(tira(l)))&&!/regime/i.test(l));
+  if(lq){const t=tira(lq);let cut=lq.length;REG.forEach(([re])=>{const m=t.match(re);if(m&&m.index<cut)cut=m.index});const q=limpa(lq.slice(0,cut)).replace(/[_]+/g,' ').replace(/^(?:[OoQ0□☐]\s+)+/,'');if(q.length>2)h.h_quarto=q===q.toUpperCase()?titulo(q):q}
+  if(/nao[ -]?reembols/.test(n))h.h_reemb='nao';else if(/reembols/.test(n))h.h_reemb='sim';
+  if(/cobrancas? no local|taxa (de turismo|municipal|local)|city tax/.test(n))h.h_nota='Pode haver taxa local cobrada no hotel.';
+  return h}
  const L=txt.split('\n').map(s=>s.trim()).filter(Boolean);const h={};
  const iNome=L.findIndex(l=>/(resort|hotel|pousada|\binn\b|suites|flat|lodge|palace|village|beach|club|eco|hostel|apart)/i.test(l)&&!/(ver |quarto|selecionad)/i.test(l));
  if(iNome>=0){let nm=L[iNome].replace(/^[^A-Za-zÀ-ú]+/,'');const rg=nm.match(/^(.*?(all inclusive|caf[eé] da manh[aã]|meia pens[aã]o|pens[aã]o completa))/i);
@@ -90,7 +108,7 @@ function lerHotel(txt){const n=tira(txt);if(!/(check-?in|checkout|check-?out|est
  if(/nao[ -]?reembols/.test(n))h.h_reemb='nao';else if(/reembols/.test(n))h.h_reemb='sim';
  if(/cobrancas? no local/.test(n))h.h_nota='Podem haver cobranças no local.';
  h._ad=ad?+ad[1]:0;h._cr=cr?+cr[1]:0;return h}
-function valores(txt){const m=[...String(txt).matchAll(/(?:R\$|BRL)\s*([\d.]+,\d{2})/g)].map(x=>x[1]);const t=String(txt).match(/total[^\n\d]{0,30}?([\d.]{1,9},\d{2})/i);return t?t[1]:(m.sort((a,b)=>parseFloat(b.replace(/\./g,'').replace(',','.'))-parseFloat(a.replace(/\./g,'').replace(',','.')))[0]||'')}
+function valores(txt){const m=[...String(txt).matchAll(/(?:R\$|BRL)\s*(\d{1,3}(?:\.\d{3})*(?:,\d{2})?)(?![\d,])/g)].map(x=>/,/.test(x[1])?x[1]:x[1]+',00');const t=String(txt).match(/total[^\n\d]{0,30}?([\d.]{1,9},\d{2})/i);return t?t[1]:(m.sort((a,b)=>parseFloat(b.replace(/\./g,'').replace(',','.'))-parseFloat(a.replace(/\./g,'').replace(',','.')))[0]||'')}
 
 /* Junta tudo */
 function montar(textos,dig){dig=dig||{};const grupos=[];let hotel=null,valorLido='';
@@ -151,20 +169,32 @@ function lerSeguro(txt){const L=linhas(txt),n=tira(txt),o={};
  const SEG=/assist ?card|affinity|\bgta|global travel|travel ace|universal assistance|coris|intermac|vital card|\bapril\b|allianz|porto seguro|mondial|europ assistance|tokio marine|sulamerica|mapfre|\baxa\b|next seguro|seguros? promo|world nomads|real seguro|amil|bradesco seguro/;
  const cab=l=>!/\d/.test(l)&&(tira(l).match(/\b(plano|dmh|covid|dias|preco|cobertura|valor|seguradora|produto)\b/g)||[]).length>=2;
  const lp=L.find(l=>SEG.test(tira(l))&&!UI.test(l)&&!cab(l))||L.find(l=>/(plano|seguro viagem|seguro|assist[eê]ncia|\bAC ?\d{2,3}\b)/i.test(l)&&!UI.test(l)&&!/(n[aã]o viaje|incluir|cobertura)/i.test(l)&&!cab(l));
- if(lp){let pl=semPreco(lp);const cut=pl.search(/\s*(USD|US\$|U\$|EUR|€)\s?[\d.]/i);if(cut>3)pl=pl.slice(0,cut);o.plano=pl.replace(/\b(Incluso|Inclu[ií]do)\b.*$/i,'').replace(/\s+\d+\s*dias.*$/i,'').trim()}
+ if(lp){let pl=semPreco(lp);if(pl===pl.toUpperCase())pl=titulo(pl);const cut=pl.search(/\s*(USD|US\$|U\$|EUR|€)\s?[\d.]/i);if(cut>3)pl=pl.slice(0,cut);o.plano=pl.replace(/\b(Incluso|Inclu[ií]do)\b.*$/i,'').replace(/\s+\d+\s*dias.*$/i,'').trim()}
  const lc=L.find(l=>/(m[eé]dic|dmh|hospitalar|assist[eê]ncia m|cobertura)/i.test(tira(l))&&/(usd|us\$|u\$|eur|€|r\$|\d{2,3}[.,]?\d{3}|mil)/i.test(l));
  if(lc)o.cob=semPreco(lc).replace(/\s*R\$\s*$/,'');
- else{const u=String(txt).match(/(USD|US\$|U\$|EUR|€)\s?([\d.]{2,9})/i);if(u)o.cob=u[1].toUpperCase().replace('U$','USD').replace('US$','USD')+' '+u[2]+(/(dmh|medic|hospital)/.test(n)?' em despesas médicas':'')}
+ else{const u=String(txt).match(/(USD|US\$|U\$|EUR|€)\s?([\d.]{2,9})/i);if(u){const mo=u[1].toUpperCase().replace('U$','USD').replace('US$','USD').replace('€','EUR');o.cob=(/(dmh|medic|hospital)/.test(n)?mo+' '+u[2]+' em despesas médicas':'Cobertura de '+mo+' '+u[2])}}
  o.per=periodo(txt);
  o.det=juntar(L.filter(l=>l!==lc&&l!==lp&&!cab(l)),/(bagagem|cancelamento|odontol|covid|morte|invalidez|regresso|translado medico|traslado medico|medicamentos|gestante|esporte|atraso)/,4);
  if(/covid/.test(n)&&/inclu/.test(n)&&!/covid/.test(tira(o.det)))o.det=(o.det?o.det+'\n':'')+'Cobertura para Covid-19 inclusa';
  o.valor=valores(txt);return o}
+function extrasAtiv(txt){const n=tira(txt),x=[];
+ const av=String(txt).match(/(\d[.,]\d)\s*\(?\s*([\d.]+)\s*avalia/i);if(av)x.push('Avaliação '+av[1].replace('.',',')+' de 5 ('+av[2]+' avaliações)');
+ const du=n.match(/dura[cç][aã]o\s*:?\s*([\d,.]+\s*(?:a\s*[\d,.]+\s*)?(?:horas?|h|minutos|min|dias?))/);if(du)x.push('Duração: '+du[1]);
+ if(/cancelamento (gratuito|gratis|gratuito)|cancele ate|cancelamento gratis/.test(n))x.push('Cancelamento gratuito (conforme regras do fornecedor)');
+ const gi=String(txt).match(/guia[^\n]{0,8}?(?:em\s*|:\s*|—\s*|-\s*)?((?:portugu[eê]s|ingl[eê]s|espanhol|franc[eê]s|italiano)(?:[, e]+(?:portugu[eê]s|ingl[eê]s|espanhol|franc[eê]s|italiano))*)/i);if(gi)x.push('Guia: '+gi[1]);
+ if(/(retirada|busca|traslado|transporte)[^\n]{0,25}(hotel|inclu)/.test(n))x.push('Busca no hotel incluída');
+ if(/grupo pequeno/.test(n))x.push('Grupo pequeno');if(/(tour|passeio|grupo) privad|particular/.test(n))x.push('Privativo');
+ if(/ingressos? inclu|entradas? inclu/.test(n))x.push('Ingressos incluídos');
+ return x}
 function lerPasseio(txt){const L=linhas(txt),o={};
  const KW=/(passeio|tour|excurs|ingresso|visita|parque|trilha|mergulho|lancha|catamar|buggy|escuna|jardineira|degusta|cruzeiro|show|museu|praia|ilha|cachoeira|safari|aqu[aá]rio|teleferico|bondinho)/;
  const ok=l=>l.length>=6&&l.length<=90&&/[A-Za-zÀ-ú]{3}/.test(l)&&!UI.test(l)&&!/(R\$|total|valor|pre[cç]o|^\d)/i.test(l)&&!/^(inclui|incluso|dura|sa[ií]da|hor[aá]rio|data|ponto)/i.test(tira(l));
- const ln=L.find(l=>KW.test(tira(l))&&ok(limpa(l)))||L.map(limpa).find(ok);if(ln)o.nome=semPreco(ln);
+ const iA=L.findIndex(l=>/(avalia|fornecedor|R\$|\d[.,]\d\s*(★|\(|\d))/i.test(l));
+ if(iA>0&&iA<=3){const tt=L.slice(0,iA).map((l,i)=>i?l.replace(/^[*•·|]+\s*/,'').trim():limpa(l)).join(' ').replace(/\s+-\s*-?/g,' - ').replace(/\s{2,}/g,' ').trim();if(tt.length>=8&&tt.length<=150&&!UI.test(tt)){o.nome=tt}}
+ const ln=o.nome?null:(L.find(l=>KW.test(tira(l))&&ok(limpa(l)))||L.map(limpa).find(ok));
+ if(ln){let nm=semPreco(ln);const nx=limpa(L[L.indexOf(ln)+1]||'');if(nx&&nx.length<=22&&/^[A-ZÀ-Ú0-9]/.test(nx)&&!/(avalia|fornecedor|\d[.,]\d|R\$)/i.test(nx))nm+=' '+nx;o.nome=nm}
  const d=datas(txt);if(d.length)o.data=fDia(d[0]);
- o.det=juntar(L.filter(l=>l!==ln),/(inclui|incluso|duracao|\d+\s*h(oras)?\b|saida|horario|ponto de encontro|idioma|almoco|guia|transporte|embarque|retorno)/,4);
+ const ex=extrasAtiv(txt);o.det=[...ex,...juntar(L.filter(l=>l!==ln&&!/(fornecedor|avalia|retirada|busca no|cancel|dura[cç]|guia)/i.test(l)),/(inclui|incluso|\d+\s*h(oras)?\b|saida|horario|ponto de encontro|almoco|embarque|retorno)/,4).split('\n').filter(l=>{const k=x=>tira(x).replace(/[^a-z0-9]/g,'').slice(0,10);return l&&!ex.some(e=>k(e)===k(l))})].slice(0,6).join('\n');
  o.valor=valores(txt);return o}
 function lerTraslado(txt){const L=linhas(txt),n=tira(txt),o={};
  const sep=l=>limpa(String(l).replace(/\s*(?:->|=>|>|→|\/|\||\bx\b|\bpara\b|–|—)\s*/g,' → ')).replace(/\s+-\s+(?=(hotel|aeroporto|porto|rodovi|terminal))/gi,' → ').replace(/^(traslado|transfer|translado)\s*(de\s+)?/i,'').replace(/\s+-\s+servi[cç]o.*$/i,'').replace(/\s+-\s+(privativo|compartilhado|regular).*$/i,'').replace(/(\s*→\s*)+/g,' → ').replace(/^→\s*|\s*→$/g,'').trim();
@@ -175,9 +205,10 @@ function lerTraslado(txt){const L=linhas(txt),n=tira(txt),o={};
  else if(iv)o.trecho=apN+' → Hotel → '+apN.replace(/^Aeroporto de /,'Aeroporto de ');
  else if(/\b(out|saida|partida)\b/.test(n)&&!/\b(in|chegada)\b/.test(n))o.trecho='Hotel → '+apN;
  else if(/aeroporto|airport|traslado|transfer/.test(n))o.trecho=apN+' → Hotel';
- o.tipo=/privativ|private/.test(n)?'Privativo':/compartilhad|shared/.test(n)?'Compartilhado':/regular/.test(n)?'Regular':'';
+ o.tipo=/privativ|private|particular/.test(n)?'Privativo':/compartilhad|shared/.test(n)?'Compartilhado':/regular/.test(n)?'Regular':'';
  const d=datas(txt);if(d.length)o.data=d.slice(0,2).map(fDia).join(' e ');
- o.det=juntar(L.filter(l=>l!==lt),/(veiculo|passageiros?\b|bagagens?|motorista|recepcao|placa|\bvan\b|carro|sedan|minivan|espera|ate \d+ (pessoas|pax)|capacidade|ar[- ]condicionado)/,3);
+ const ex=extrasAtiv(txt).filter(e=>!/^(Privativo|Busca no hotel)/.test(e));
+ o.det=[...ex,...juntar(L.filter(l=>l!==lt&&!/fornecedor|avalia/i.test(l)),/(veiculo|passageiros?\b|bagagens?|motorista|recepcao|placa|\bvan\b|carro|sedan|minivan|espera|ate \d+ (pessoas|pax)|capacidade|ar[- ]condicionado)/,3).split('\n').filter(Boolean)].slice(0,5).join('\n');
  o.valor=valores(txt);return o}
 g.LeitorBinge={montar,lerTabela,lerCartao,lerHotel,lerSeguro,lerPasseio,lerTraslado,valores};
 
