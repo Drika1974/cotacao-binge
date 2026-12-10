@@ -89,52 +89,50 @@ details.card>summary:before{content:"▸";transition:transform .15s}details[open
 </style>
 <div class="card step"><h2><i>1</i> Monte a cotação por produto</h2>
 <div class="pac" id="pacbox">
-<label class="chk" style="margin:0"><input type="checkbox" id="pac"> <b>Montar pacote:</b>&nbsp;somar os itens marcados e mostrar só o valor total</label>
-<div id="pacmais" hidden><div class="grid" style="margin-top:8px"><label>Parcelas sem juros do pacote<input id="pac_parc" inputmode="numeric"></label><label>Selo (opcional)<input id="pac_badge"></label></div>
+<label class="chk" style="margin:0"><input autocomplete="off" type="checkbox" id="pac"> <b>Montar pacote:</b>&nbsp;somar os itens marcados e mostrar só o valor total</label>
+<div id="pacmais" hidden><div class="grid" style="margin-top:8px"><label>Parcelas sem juros do pacote<input autocomplete="off" id="pac_parc" inputmode="numeric"></label><label>Selo (opcional)<input autocomplete="off" id="pac_badge"></label></div>
 <div class="msg">Total dos itens marcados: <span class="tot" id="pactot">R$ 0,00</span></div></div>
 </div>
 <p class="msg" style="margin:8px 0 0">Para colar um print de voo ou hotel: clique na caixa do item e aperte <b>Ctrl+V</b>. A caixa marcada em dourado é a que recebe o print. Em seguro, passeio e traslado, cada print vira um item.</p>
 <div id="itens"></div>
 </div>
 
-<div class="card step"><h2><i>2</i> Cliente e passageiros</h2>
-<div class="grid"><label>Nome do cliente<input id="cliente"></label></div>
+<div class="card step"><h2><i>2</i> Cliente e viagem</h2>
+<div class="grid"><label>Nome do cliente<input autocomplete="off" id="cliente"></label><label>Rota (preenche sozinha ao ler o voo)<input autocomplete="off" id="rota" data-man></label><label>Data da viagem<input autocomplete="off" id="data" data-man></label></div>
 <div class="sub3">Passageiros</div>
 <div class="grid pax3">
-<label>Adultos<input id="pax_a" type="number" min="0" inputmode="numeric"></label>
-<label>Crianças até 11 anos<input id="pax_c" type="number" min="0" inputmode="numeric"></label>
-<label>Crianças até 1 ano<input id="pax_b" type="number" min="0" inputmode="numeric"></label>
-</div><input type="hidden" id="pax">
+<label>Adultos<input autocomplete="off" id="pax_a" type="number" min="0" inputmode="numeric"></label>
+<label>Crianças até 11 anos<input autocomplete="off" id="pax_c" type="number" min="0" inputmode="numeric"></label>
+<label>Crianças até 1 ano<input autocomplete="off" id="pax_b" type="number" min="0" inputmode="numeric"></label>
+</div><input autocomplete="off" type="hidden" id="pax">
 <div class="sub3">Bagagem incluída no voo (por passageiro)</div>
 <div class="bagsel">
-<label class="bagc"><input type="checkbox" id="b_bolsa"><span class="ic" data-ico="bolsa"></span><span><b>Bolsa ou mochila</b><small>Item pessoal, embaixo do assento</small></span></label>
-<label class="bagc"><input type="checkbox" id="b_mao"><span class="ic" data-ico="mao"></span><span><b>Bagagem de mão</b><small>Até 10 kg, levada a bordo</small></span></label>
-<label class="bagc"><input type="checkbox" id="b_desp"><span class="ic" data-ico="desp"></span><span><b>Mala despachada</b><small>Até 23 kg, no check-in</small><select id="b_qd" aria-label="Quantidade de malas despachadas"><option value="1">1 mala</option><option value="2">2 malas</option><option value="3">3 malas</option></select></span></label>
+<label class="bagc"><input autocomplete="off" type="checkbox" id="b_bolsa"><span class="ic" data-ico="bolsa"></span><span><b>Bolsa ou mochila</b><small>Item pessoal, embaixo do assento</small></span></label>
+<label class="bagc"><input autocomplete="off" type="checkbox" id="b_mao"><span class="ic" data-ico="mao"></span><span><b>Bagagem de mão</b><small>Até 10 kg, levada a bordo</small></span></label>
+<label class="bagc"><input autocomplete="off" type="checkbox" id="b_desp"><span class="ic" data-ico="desp"></span><span><b>Mala despachada</b><small>Até 23 kg, no check-in</small><select autocomplete="off" id="b_qd" aria-label="Quantidade de malas despachadas"><option value="1">1 mala</option><option value="2">2 malas</option><option value="3">3 malas</option></select></span></label>
 </div>
-<label style="margin-top:10px">Observações para o cliente (opcional)<textarea id="obs"></textarea></label>
+<label style="margin-top:10px">Observações para o cliente (opcional)<textarea autocomplete="off" id="obs"></textarea></label>
 </div>
 
 <div class="card step"><h2><i>3</i> Contato e gerar</h2>
-<label>Contato no fim da cotação<select id="contato"><option value="agencia">Só a agência · contato@bingetravel.com.br · (19) 99788-6479</option><option value="thalyta">Thalyta Cavarsan · thalyta.cavarsan@bingetravel.com.br · (19) 99788-6479</option></select></label>
+<label>Contato no fim da cotação<select autocomplete="off" id="contato"><option value="agencia">Só a agência · contato@bingetravel.com.br · (19) 99788-6479</option><option value="thalyta">Thalyta Cavarsan · thalyta.cavarsan@bingetravel.com.br · (19) 99788-6479</option></select></label>
 <button class="gold big" id="ler" style="margin-top:12px">Gerar cotação</button><div class="msg" id="lermsg"></div>
 </div>
 
 <details class="card" id="detalhes"><summary>Ajustar o topo da folha</summary>
 <div class="grid" style="margin-top:10px">
-<label>Rota (linha dourada)<input id="rota" data-man></label>
-<label>Data (embarques)<input id="data" data-man></label>
-<label>3º campo do topo<input id="k3" data-man></label>
-<label>Valor do 3º campo<input id="v3" data-man></label>
-<label>Cotado em<input id="cotado"></label>
-<label>Nº de adultos p/ valor por pessoa<input id="nadt" type="number" min="0" placeholder="automático"></label>
-<label>Nota da bagagem<input id="b_nota"></label>
+<label>3º campo do topo<input autocomplete="off" id="k3" data-man></label>
+<label>Valor do 3º campo<input autocomplete="off" id="v3" data-man></label>
+<label>Cotado em<input autocomplete="off" id="cotado"></label>
+<label>Nº de adultos p/ valor por pessoa<input autocomplete="off" id="nadt" type="number" min="0" placeholder="automático"></label>
+<label>Nota da bagagem<input autocomplete="off" id="b_nota"></label>
 </div>
-<label class="chk"><input type="checkbox" id="seginc"> Seguro viagem já incluso (esconde o aviso de seguro)</label>
-<label class="chk"><input type="checkbox" id="exterior" data-man> Viagem internacional (aviso fala "no exterior")</label>
+<label class="chk"><input autocomplete="off" type="checkbox" id="seginc"> Seguro viagem já incluso (esconde o aviso de seguro)</label>
+<label class="chk"><input autocomplete="off" type="checkbox" id="exterior" data-man> Viagem internacional (aviso fala "no exterior")</label>
 </details>
 
 <details class="card hist" id="histbox"><summary>Histórico de cotações</summary>
-<input id="busca" placeholder="Buscar por cliente ou destino" style="margin-top:10px">
+<input autocomplete="off" id="busca" placeholder="Buscar por cliente ou destino" style="margin-top:10px">
 <ul id="hist" style="margin-top:8px"></ul><div class="msg" id="histmsg">Carregando…</div>
 </details>
 </section>
@@ -258,26 +256,26 @@ const C=['b_desp','b_mao','b_bolsa','seginc','exterior','pac'];
 
 /* ---- formulário dos itens ---- */
 function campo(k,c,o,idx,largo){const [n,l,op]=c;const st=largo?' style="grid-column:span 2"':'';
- if(op==='area')return `<label style="grid-column:1/-1">${l}<textarea data-f="${n}">${esc(o[n])}</textarea></label>`;
- if(Array.isArray(op))return `<label>${l}<select data-f="${n}">${op.map(x=>{const [v,t]=Array.isArray(x)?x:[x,x||'—'];return `<option value="${esc(v)}"${String(o[n])===String(v)?' selected':''}>${esc(t)}</option>`}).join('')}</select></label>`;
- return `<label${st}>${l}<input data-f="${n}" value="${esc(o[n])}"></label>`}
+ if(op==='area')return `<label style="grid-column:1/-1">${l}<textarea autocomplete="off" data-f="${n}">${esc(o[n])}</textarea></label>`;
+ if(Array.isArray(op))return `<label>${l}<select autocomplete="off" data-f="${n}">${op.map(x=>{const [v,t]=Array.isArray(x)?x:[x,x||'—'];return `<option value="${esc(v)}"${String(o[n])===String(v)?' selected':''}>${esc(t)}</option>`}).join('')}</select></label>`;
+ return `<label${st}>${l}<input autocomplete="off" data-f="${n}" value="${esc(o[n])}"></label>`}
 function renderItens(){const pac=$('pac').checked;
  $('itens').innerHTML=PRODS.map(p=>{const L=P[p.k];
   return `<div class="prod" data-p="${p.k}"><div class="ph"><span class="ic">${ICO[p.k]}</span><b>${p.nome}</b><button class="x" data-add="${p.k}">+ Adicionar ${p.um}</button></div>
   ${L.length?'':`<p class="vazio">Nenhum ${p.um} nesta cotação.</p>`}
   ${L.map((o,i)=>{const key=p.k+i,al=ativo&&ativo.k===p.k&&ativo.i===i;
    return `<div class="item${al?' alvo':''}${pac&&!o.inc?' fora':''}" data-k="${p.k}" data-i="${i}">
-   <div class="ih"><b>${p.rot} ${i+1}</b>${pac?`<label class="chk"><input type="checkbox" data-inc${o.inc?' checked':''}> Incluir no pacote</label>`:''}<button class="x" data-rm>Remover</button></div>
-   ${p.prints?`<div class="drop" data-drop><b>${al?'Aperte Ctrl+V para colar aqui':'Clique aqui e aperte Ctrl+V'}</b><br><span class="msg">ou arraste o print · <input type="file" accept="image/*" multiple data-arq style="max-width:230px;display:inline-block;padding:2px;font-size:13px"></span></div>
+   <div class="ih"><b>${p.rot} ${i+1}</b>${pac?`<label class="chk"><input autocomplete="off" type="checkbox" data-inc${o.inc?' checked':''}> Incluir no pacote</label>`:''}<button class="x" data-rm>Remover</button></div>
+   ${p.prints?`<div class="drop" data-drop><b>${al?'Aperte Ctrl+V para colar aqui':'Clique aqui e aperte Ctrl+V'}</b><br><span class="msg">ou arraste o print · <input autocomplete="off" type="file" accept="image/*" multiple data-arq style="max-width:230px;display:inline-block;padding:2px;font-size:13px"></span></div>
     <div class="thumbs">${o._f.map((f,j)=>`<span><img src="${f._u||(f._u=URL.createObjectURL(f))}" alt=""><button data-rmf="${j}" aria-label="Tirar print">×</button></span>`).join('')}</div>`:''}
    ${p.ler?`<div class="grid">${CAMPOS[p.k].map((c,ci)=>campo(p.k,c,o,i,ci===0)).join('')}</div>`:''}
-   <div class="grid"><label>Valor (R$)<input data-v="valor" value="${esc(o.valor)}" inputmode="decimal"></label>${pac?'':`<label>Parcelas sem juros<input data-v="parcelas" value="${esc(o.parcelas)}" inputmode="numeric"></label><label>Selo (opcional)<input data-v="badge" value="${esc(o.badge)}"></label>`}</div>
+   <div class="grid"><label>Valor (R$)<input autocomplete="off" data-v="valor" value="${esc(o.valor)}" inputmode="decimal"></label>${pac?'':`<label>Parcelas sem juros<input autocomplete="off" data-v="parcelas" value="${esc(o.parcelas)}" inputmode="numeric"></label><label>Selo (opcional)<input autocomplete="off" data-v="badge" value="${esc(o.badge)}"></label>`}</div>
    ${p.k==='voo'?vooEd(o,key):p.k==='hotel'?`${o.nome?`<div class="lido">Hotel lido: ${esc(o.nome)}</div>`:''}<details class="hed" data-ab="${key}"${abertos.has(key)?' open':''}><summary>Dados do hotel (preencha ou corrija)</summary><div class="grid">${CAMPOS.hotel.map(c=>campo(p.k,c,o,i)).join('')}</div></details>`:''}
    </div>`}).join('')}</div>`}).join('');
  somaPacote()}
 function vooEd(o,key){return `${o.voos.length?`<div class="lido">${o.voos.length} voo(s) lido(s): ${esc([...new Set(o.voos.map(v=>v.cia).filter(Boolean))].join(' + '))}</div>`:''}
  <details class="hed" data-ab="${key}"${abertos.has(key)?' open':''}><summary>Voos (preencha ou corrija)</summary>
- ${o.voos.map((v,j)=>`<div class="leg" data-l="${j}">${LEG.map(([n,l])=>n==='sentido'?`<label>${l}<select data-g="sentido"><option${v.sentido==='Ida'?' selected':''}>Ida</option><option${v.sentido==='Volta'?' selected':''}>Volta</option></select></label>`:`<label>${l}<input data-g="${n}" value="${esc(v[n])}"></label>`).join('')}<div class="row"><button class="x" data-delv="${j}">Remover voo</button></div></div>`).join('')}
+ ${o.voos.map((v,j)=>`<div class="leg" data-l="${j}">${LEG.map(([n,l])=>n==='sentido'?`<label>${l}<select autocomplete="off" data-g="sentido"><option${v.sentido==='Ida'?' selected':''}>Ida</option><option${v.sentido==='Volta'?' selected':''}>Volta</option></select></label>`:`<label>${l}<input autocomplete="off" data-g="${n}" value="${esc(v[n])}"></label>`).join('')}<div class="row"><button class="x" data-delv="${j}">Remover voo</button></div></div>`).join('')}
  <div class="row" style="margin-top:8px"><button class="x" data-addv="Ida">+ Voo de ida</button><button class="x" data-addv="Volta">+ Voo de volta</button></div></details>`}
 function marcar(k,i){ativo={k,i};document.querySelectorAll('.item').forEach(b=>{const on=b.dataset.k===k&&+b.dataset.i===i;b.classList.toggle('alvo',on);const t=b.querySelector('.drop b');if(t)t.textContent=on?'Aperte Ctrl+V para colar aqui':'Clique aqui e aperte Ctrl+V'})}
 const itemDe=el=>{const b=el.closest('.item');return b?{k:b.dataset.k,i:+b.dataset.i,o:P[b.dataset.k][+b.dataset.i]}:null};
@@ -338,7 +336,7 @@ function load(s){F.forEach(k=>{if(k in s)$(k).value=s[k]??''});C.forEach(k=>$(k)
    if(temV)P.voo.push({...novoItem('voo'),titulo:o.titulo||'',valor:o.valor||'',parcelas:o.parcelas||'',badge:o.badge||'',voos:o.voos.map(v=>({...novoVoo(),...v}))});
    if(h&&h.nome)P.hotel.push({...novoItem('hotel'),...h,valor:temV?'':(o.valor||''),parcelas:temV?'':(o.parcelas||'')})});
   if(!P.voo.length&&!P.hotel.length)P.voo.push(novoItem('voo'))}
- ativo=null;manual=new Set(['rota','data','k3','v3']);lerPax();compoePax();renderItens()}
+ ativo=null;manual=new Set();lerPax();compoePax();renderItens()}
 
 /* ---- folha ---- */
 function vooCard(v){return `<div class="vc"><div class="lab">${esc(v.dia)}</div><div class="ttl">${esc([v.cia,v.num].filter(Boolean).join(' '))}</div>
@@ -479,6 +477,8 @@ $('novo').onclick=()=>{blank();tela(1)};
  db.collection('cotacoes').orderBy('ts','desc').limit(200).onSnapshot(s=>{clearTimeout(t);lista=s.docs.map(d=>({id:d.id,...d.data()}));renderHist();resolveNomes()},()=>{clearTimeout(t);$('histmsg').textContent='Não consegui carregar o histórico.'})})();
 
 blank();
+window.addEventListener('pageshow',e=>{if(e.persisted){blank();tela(1)}});
+setTimeout(()=>{if(!curId&&!PRODS.some(p=>P[p.k].some(o=>o._f.length||o.valor))){F.forEach(k=>{if(!['b_qd','cotado','contato'].includes(k))$(k).value=''});$('cotado').value=hoje()}},300);
 }
 </script>
 </body></html>
