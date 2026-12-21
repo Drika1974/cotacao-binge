@@ -116,7 +116,7 @@ function lerCartao(txt){const L=txt.split('\n').map(s=>s.trim()).filter(Boolean)
  return legs.filter(c=>c.hs&&c.o)}
 /* Hotel */
 const titulo=t=>String(t).toLowerCase().replace(/(^|[\s,(/-])([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Vip|Spa|Bb|Ii|Iii)\b/g,w=>w.toUpperCase()).replace(/\b(De|Da|Do|Dos|Das|E|Em)\b/g,w=>w.toLowerCase());
-const REG=[[/all ?inclusive|tudo inclu/,'All Inclusive'],[/sem cafe|sem refei|so hospedagem|room only/,'Sem café da manhã'],[/pensao completa|full board/,'Pensão completa'],[/meia pensao|half board/,'Meia pensão'],[/cafe da manha|breakfast/,'Café da manhã']];
+const REG=[[/all ?inclusive|tudo inclu/,'All Inclusive'],[/sem cafe|sem refei|so hospedagem|somente quarto|apenas quarto|room only/,'Sem café da manhã'],[/pensao completa|full board/,'Pensão completa'],[/meia pensao|half board/,'Meia pensão'],[/cafe da manha|breakfast/,'Café da manhã']];
 function lerHotel(txt){const n=tira(txt);if(!/(check-?in|checkout|check-?out|estadia|hospedagem|entrada\s*:?\s*\d|di[aá]rias?)/.test(n)||!/(noite|quarto|apartamento|apto|diaria)/.test(n))return null;
  const fmtB=/entrada\s*:?\s*\d{1,2}\/\d{1,2}\/\d{2,4}/.test(n);
  if(fmtB){const L=txt.split('\n').map(s=>s.trim()).filter(Boolean),h={};
@@ -315,6 +315,57 @@ function lerTraslado(txt){const L=linhas(txt),n=tira(txt),o={};
  const ex=extrasAtiv(txt).filter(e=>!/^(Privativo|Busca no hotel)/.test(e));
  o.det=[...ex,...juntar(L.filter(l=>l!==lt&&!/fornecedor|avalia/i.test(l)),/(veiculo|passageiros?\b|bagagens?|motorista|recepcao|placa|\bvan\b|carro|sedan|minivan|espera|ate \d+ (pessoas|pax)|capacidade|ar[- ]condicionado)/,3).split('\n').filter(Boolean)].slice(0,5).join('\n');
  const pz=precos(txt);o.valor=pz.valor;o._preco=pz;return o}
-g.LeitorBinge={montar,lerTabela,lerCartao,lerHotel,lerSeguro,lerPasseio,lerTraslado,valores,precos,numero};
+
+/* Pacote fechado (ex.: print de "Voo + Hotel" com traslado e seguro e um só "Preço total da reserva").
+   Cada serviço vem sem preço próprio; o valor é do pacote inteiro. Devolve null quando o texto não é esse tipo de print. */
+function valorPacote(l){const m=String(l).match(/R\$\s*([\d][\d.,\s]*\d)/i);if(!m)return null;const t=m[1].replace(/\s+/g,'');
+ const c=t.match(/^(\d{1,3}(?:[.,]?\d{3})*)[.,](\d{2})$/);if(c)return +(c[1].replace(/\D/g,''))+(+c[2])/100;const v=numero(t);return isNaN(v)?null:v}
+const tiraIcone=l=>String(l).replace(/^[^A-Za-zÀ-ú0-9]*(?:[A-Za-zÀ-ú](?=\s))?\s*/,'').replace(/^[^A-Za-zÀ-ú0-9]+/,'').trim();
+function lerPacote(txt){const n=tira(txt);
+ if(!/(preco total da reserva|valor total do pacote|preco total do pacote|total do pacote)/.test(n))return null;
+ const L=linhas(txt),out={voos:[],hotel:null,traslados:[],seguros:[],adultos:0,avisos:[]};
+ const reLeg=/\b([A-Z0-9]{3})\s+(\d{1,2})[:h](\d{2})\s*[-–]\s*([A-Z0-9]{3})\s+(\d{1,2})[:h](\d{2})\s+(\d{1,2}\/\d{1,2}\/\d{2,4})\s*[-–]\s*(\d{1,2}\/\d{1,2}\/\d{2,4})/;
+ const legs=[];L.forEach(l=>{const m=l.match(reLeg);if(!m)return;const o=codigo(m[1]),d=codigo(m[4]);const sai=dt(m[7],m[2]+':'+m[3]),che=dt(m[8],m[5]+':'+m[6]);
+  const lg={linha:l,o,d,sai,che,duvida:''};const ms=[];if(!porCod[o])ms.push('aeroporto de saída "'+m[1]+'" não reconhecido');if(!porCod[d])ms.push('aeroporto de chegada "'+m[4]+'" não reconhecido');
+  if(sai&&che){const h=(che-sai)/36e5;if(!(h>0.3&&h<=30))ms.push('duração improvável ('+Math.round(h)+' h)')}else ms.push('data ou horário ilegível');lg.duvida=ms.join('; ');legs.push(lg)});
+ legs.sort((a,b)=>(a.sai||0)-(b.sai||0));
+ let corte=-1;if(legs.length>1&&legs[legs.length-1].d===legs[0].o){let bg=-1;for(let i=1;i<legs.length;i++){const gp=(legs[i].sai||0)-(legs[i-1].che||0);if(gp>bg){bg=gp;corte=i}}}legs.forEach((l,i)=>l.sentido=corte>0&&i>=corte?'Volta':'Ida');
+ {const i0=legs.filter(l=>l.sentido==='Ida'),v0=legs.filter(l=>l.sentido==='Volta'),a=porCod[legs.length&&legs[0].o],z=porCod[i0.length&&i0[i0.length-1].d];
+  out.rota=legs.length?(a?a[1]:legs[0].o)+' → '+(z?z[1]:i0[i0.length-1].d)+(v0.length?' · ida e volta':' · somente ida'):'';
+  out.data=i0[0]&&i0[0].sai?dataBR(i0[0].sai)+(v0[0]&&v0[0].sai?' a '+dataBR(v0[0].sai):''):'';
+  out.exterior=legs.some(l=>!BR.has(l.o)||!BR.has(l.d))}
+ out.voos=legs.map(l=>{const outro=l.che&&l.sai&&ddmm(l.che)!==ddmm(l.sai);const nm=c=>porCod[c]?rot(porCod[c]):c;
+  return {linha:l.linha,duvida:l.duvida,nota:'',sentido:l.sentido,dia:l.sai?diaSem(l.sai):'',cia:'',num:'',hs:l.sai?p2(l.sai.getHours())+'h'+p2(l.sai.getMinutes()):'',orig:nm(l.o),hc:l.che?p2(l.che.getHours())+'h'+p2(l.che.getMinutes()):'',dest:nm(l.d)+(outro?' · '+ddmm(l.che):''),conx:'',par:''}});
+ const reTras=/(traslado|transfer|translado)/i,reSeg=/(assist ?card|seguro|affinity|travel ace|universal assistance|coris|intermac|vital card|allianz|mondial|gta\b|plano \d)/i,reFim=/(data de entrada|encargos|taxa de embarque|pre[cç]o total|adulto\(?s?\)?)/i;
+ const bloco=i=>{const b=[L[i]];for(let j=i+1;j<L.length&&!reFim.test(L[j])&&!reTras.test(L[j])&&!reSeg.test(L[j])&&!reLeg.test(L[j]);j++)b.push(L[j]);const ad=L.slice(i,i+b.length+1).join(' ').match(/(\d+)\s*adulto/i);return {t:b.join(' '),ad:ad?+ad[1]:0}};
+ L.forEach((l,i)=>{if(reLeg.test(l)||reFim.test(l))return;
+  if(reTras.test(l)){const {t,ad}=bloco(i),tn=tira(t),tr={};
+   const ap=t.match(/(aeroporto(?:\s+internacional)?(?:\s+de)?\s+[A-Za-zÀ-ú .]+?\s*\(([A-Z]{3})\))/i);const apN=ap?ap[1].replace(/\s+/g,' ').replace(/^aeroporto/i,'Aeroporto'):'Aeroporto';
+   tr.trecho=/(hot\w*|resort)\s+(para|ao|→)\s+(o\s+)?aeroporto/.test(tn)?'Hotel → '+apN:apN+' → Hotel';
+   tr.tipo=/privad|privativ|private/.test(tn)?'Privativo':/compartilhad|shared|regular/.test(tn)?'Compartilhado':'';
+   const d=t.match(/(\d{1,2}\/\d{1,2}\/\d{4})(?:\s*[-–]\s*(\d{1,2}):(\d{2}))?/);if(d){const x=dt(d[1],(d[2]||'0')+':'+(d[3]||'00'));if(x)tr.data=diaSem(x)+(d[2]&&!(+d[2]===0&&+d[3]===0)?' às '+p2(d[2])+'h'+d[3]:'')}
+   const det=[];const cap=tn.match(/(\d)\s*[aá]\s*(\d{1,2})\s*passageiros/);if(cap)det.push('Veículo para '+cap[1]+' a '+cap[2]+' passageiros');const tr1=tn.match(/(\d+)\s*trechos?/);if(tr1)det.push(tr1[1]==='1'?'1 trecho (só ida)':tr1[1]+' trechos');
+   const hr=tn.match(/das\s*(\d{1,2})\s*am\s*ate\s*(as\s*)?(\d{1,2})\s*pm/);if(hr)det.push('Atendimento das '+(+hr[1])+'h às '+((+hr[3])+12)+'h');
+   if(ad)det.push(ad+(ad>1?' adultos':' adulto'));tr.det=det.join('\n');out.traslados.push(tr);if(ad>out.adultos)out.adultos=ad;return}
+  if(reSeg.test(l)){const {t,ad}=bloco(i),sg={};let pl=tiraIcone(t.split(/\d{1,2}\/\d{1,2}\/\d{4}/)[0]);const fx=pl.match(/[-–]\s*[O0]\s*a\s*(\d{2,3})(\s*anos)?\s*$/i);pl=pl.replace(/\s*[-–]\s*[O0]\s*a\s*\d{2,3}(\s*anos)?\s*$/i,'').trim();
+   if(pl===pl.toUpperCase())pl=titulo(pl);sg.plano=pl;sg.per=periodo(t);const det=[];const fx2=fx||t.match(/[O0]\s*a\s*(\d{2,3})\s*anos/i)||String(txt).match(/[O0]\s*a\s*(\d{2,3})\s*\n?\s*anos/i);if(fx2)det.push('Para viajantes de 0 a '+fx2[1]+' anos');if(ad)det.push(ad+(ad>1?' adultos':' adulto'));sg.det=det.join('\n');sg.cob='';out.seguros.push(sg);if(ad>out.adultos)out.adultos=ad;return}
+  const h=l.match(/^(.*?)\s+(\d{1,2}\/\d{1,2}\/\d{4})\s*[-–]\s*(\d{1,2}\/\d{1,2}\/\d{4})\s*(.*)$/);
+  if(h&&!out.hotel){const nome=tiraIcone(h[1]);if(nome.length<3)return;const a=dt(h[2],'0:00'),b=dt(h[3],'0:00');let reg='';for(const [re,v] of REG)if(re.test(tira(h[4]))){reg=v;break}
+   out.hotel={nome:titulo(nome),in:a?diaSem(a):h[2],out:b?diaSem(b):h[3],noites:a&&b?String(Math.round((b-a)/864e5)):'',reg:reg||limpa(h[4]),_in:a,_out:b}}});
+ const ent=String(txt).match(/data de entrada\s*(\d{1,2}\/\d{1,2}\/\d{4})\s*[-–]\s*data de sa[ií]da\s*(\d{1,2}\/\d{1,2}\/\d{4})/i);
+ if(ent&&out.hotel&&out.hotel._out){const s2=dt(ent[2],'0:00');if(s2&&ddmm(s2)!==ddmm(out.hotel._out))out.avisos.push('O print diz saída em '+ddmm(s2)+', mas o hotel aparece até '+ddmm(out.hotel._out)+'. Confira o check-out e as noites.')}
+ if(out.hotel){delete out.hotel._in;delete out.hotel._out}
+ const achar=re=>{const l=L.find(x=>re.test(tira(x)));return l?valorPacote(l):null};
+ const total=achar(/preco total da reserva|valor total do pacote|preco total do pacote|total do pacote/),base=achar(/data de entrada|valor do pacote|tarifa/),enc=achar(/^encargos|encargos/),tx=achar(/taxa de embarque|impostos?\b/);
+ const partes=[base,enc,tx].filter(v=>v!=null),soma=partes.length>1?Math.round(partes.reduce((a,b)=>a+b,0)*100)/100:null;
+ let val=total;const pz={valor:'',moeda:'BRL',original:'',candidatos:[],avisos:[],conflito:false,porPessoa:false,porNoite:false};
+ if(val!=null&&soma!=null&&Math.abs(val-soma)>0.02){pz.conflito=true;pz.avisos.push('O total do pacote lido (R$ '+brTxt(val)+') não bate com a soma das partes (R$ '+brTxt(soma)+'). Confira o "Preço total da reserva".')}
+ else if(val==null&&soma!=null){val=soma;pz.conflito=true;pz.avisos.push('Não consegui ler o "Preço total da reserva". A soma das partes dá R$ '+brTxt(soma)+'. Confira.')}
+ if(val!=null){pz.valor=brTxt(val);pz.original=pz.valor}
+ out.total=pz.valor;out.soma=soma;out.confere=!pz.conflito&&val!=null&&soma!=null;out._preco=pz;
+ out.partes={pacote:base,encargos:enc,taxas:tx};
+ const adm=n.match(/(\d+)\s*adulto/g);if(adm)adm.forEach(x=>{const k=+x.match(/\d+/)[0];if(k>out.adultos)out.adultos=k});
+ return (out.voos.length||out.hotel)?out:null}
+g.LeitorBinge={lerPacote,montar,lerTabela,lerCartao,lerHotel,lerSeguro,lerPasseio,lerTraslado,valores,precos,numero};
 
 })(typeof window!=='undefined'?window:globalThis);

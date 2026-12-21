@@ -311,6 +311,7 @@ function renderItens(){const pac=$('pac').checked;
      return `<div class="alerta">O preço do print (${esc(u)}) é <b>${pp?'por pessoa':'por diária'}</b>. Qual é o total?<div class="row" style="margin-top:6px">${n?`<button class="x" data-mult="${pp?'pp':'noite'}" data-n="${n}">Multiplicar por ${n} ${pp?(n>1?'pessoas':'pessoa'):(n>1?'noites':'noite')}${pp?' (mesma tarifa)':' (1 quarto, sem adicionais)'}</button>`:`<span class="msg">${cri?'Com crianças ou bebês a tarifa muda por idade: digite o total no campo Valor.':pp?'Informe os passageiros no passo 2':'Informe as noites nos dados do hotel'}${cri?'':' para calcular.'}</span>`}<button class="x" data-jatotal="${pp?'pp':'noite'}">O valor já é o total</button></div><span class="msg">Ou digite o total no campo Valor.</span></div>`})():''}
    <div class="grid"><label>Valor (R$)<input autocomplete="off" data-v="valor" value="${esc(o.valor)}" inputmode="decimal"${o.semCusto?' disabled':''}${!valido(o.valor)?' class="ruim"':''}></label>${pac?'':`<label>Parcelas<input autocomplete="off" data-v="parcelas" value="${esc(o.parcelas)}" inputmode="numeric"></label><label class="chk" style="align-self:end"><input type="checkbox" data-juros${o.juros?' checked':''}> Parcelado com juros</label><label>Selo (opcional)<input autocomplete="off" data-v="badge" value="${esc(o.badge)}"></label>`}</div>
    ${!valido(o.valor)?'<div class="alerta">Valor inválido. Use o formato 1.234,56.</div>':''}
+   ${o.pacTotal?'<div class="msg"><b>Este é o preço do pacote inteiro</b> (todos os serviços lidos no mesmo print). Os outros itens do pacote entram como incluídos.</div>':''}${o.pacDe?'<div class="msg">Incluído no preço do pacote, lido no print do voo.</div>':''}
    <label class="chk"><input type="checkbox" data-sc${o.semCusto?' checked':''}> Sem custo adicional (cortesia ou já incluído em outro item)</label>
    ${(o.conf||[]).length?`<div class="alerta">${o.conf.map(esc).join('<br>')}<br><button class="x" data-okconf>O valor está certo</button></div>`:''}
    ${(o.alertas||[]).length?`<div class="nota">${o.alertas.map(esc).join('<br>')}</div>`:''}
@@ -463,6 +464,7 @@ function render(){CRIT=pendencias().cr.length>0;const pac=$('pac').checked,V=vis
 
 /* ---- pendências: o que impede enviar ao cliente ---- */
 function pendencias(){const pac=$('pac').checked,V=vis(),cr=[],av=[];
+ if(!pac&&P.voo.some(o=>o.pacTotal&&o.valor))cr.push('O valor lido no voo é do pacote inteiro (voo, hotel, traslado e seguro). Deixe marcado "Montar pacote" ou digite o valor só do aéreo.');
  PRODS.forEach(p=>P[p.k].forEach((o,i)=>{const nome=(p.k==='voo'?'Voo':p.k==='hotel'?'Hotel':p.k==='seguro'?'Seguro':p.k==='passeio'?'Passeio':'Traslado')+(P[p.k].length>1?' '+(i+1):'');
   if(!V[p.k].includes(o))return;
   if(!o.semCusto&&cambioRuim(o))cr.push(nome+': câmbio "'+o.cambio+'" inválido. Digite só a taxa, por exemplo 6,20.');
@@ -544,6 +546,22 @@ function autoTopo(){const V=vis();const vo=V.voo[0],ho=V.hotel[0];
  const cias=[...new Set(V.voo.flatMap(o=>o.voos.map(v=>v.cia)).filter(Boolean))],regs=[...new Set(V.hotel.map(o=>o.reg).filter(Boolean))];
  if(V.voo.length&&!V.hotel.length){set('k3','Companhia');set('v3',cias.length===1?cias[0]:'')}else if(V.hotel.length){set('k3','Regime');set('v3',regs.length===1?regs[0]:'')}else{set('k3','');set('v3','')}
  if(!manual.has('exterior')&&PRODS.some(p=>P[p.k].some(o=>o._r&&o._r.exterior)))$('exterior').checked=true}
+function aplicaPacote(o,pk,av){const idx=P.voo.indexOf(o)+1,relido=o.voos.length>0;
+ if(!o._vooManual||!o.voos.length){o.voos=pk.voos.map(v=>({...novoVoo(),...v}));o.titulo=''}
+ if(relido&&!o._vooManual){o.b_bolsa=o.b_mao=o.b_desp=false;o.b_qd='1';av.push('Voo '+idx+': o print mudou. Confirme de novo a bagagem desta tarifa.')}
+ o.trOk=false;o.fonteImg=o._f.some(f=>!ehPDF(f))||!!o._ocrPDF;o.pacTotal=true;
+ aplicaPreco(o,pk._preco,'Pacote',av);
+ $('pac').checked=true;o._r={rota:(pk.rota||'Pacote')+(pk.hotel&&pk.hotel.noites?' · '+pk.hotel.noites+' noites':''),data:pk.data,exterior:pk.exterior};
+ const junta=(k,campos)=>{const it={...novoItem(k),...campos,semCusto:true,inc:true,pacDe:true};const vazio=P[k].findIndex(x=>!cheio[k](x)&&!x._f.length);if(vazio>=0)P[k][vazio]=it;else P[k].push(it)};
+ P.hotel=P.hotel.filter(x=>!x.pacDe);P.traslado=P.traslado.filter(x=>!x.pacDe);P.seguro=P.seguro.filter(x=>!x.pacDe);
+ if(pk.hotel)junta('hotel',pk.hotel);pk.traslados.forEach(t=>junta('traslado',t));pk.seguros.forEach(t=>junta('seguro',t));
+ if(pk.adultos&&!$('pax_a').value&&!$('pax_c').value&&!$('pax_b').value){$('pax_a').value=pk.adultos;compoePax()}
+ const tem=[pk.voos.length&&(pk.voos.length+(pk.voos.length>1?' trechos de voo':' trecho de voo')),pk.hotel&&'hotel '+pk.hotel.nome,pk.traslados.length&&(pk.traslados.length>1?pk.traslados.length+' traslados':'traslado'),pk.seguros.length&&'seguro '+pk.seguros[0].plano].filter(Boolean);
+ av.push('Pacote fechado: li '+tem.join(', ')+'. Cada serviço entra como incluso e o preço total ('+(pk.total?'R$ '+pk.total:'não lido')+') fica no voo. Confira tudo com o print.');
+ if(pk.confere)av.push('Total do pacote confere com a soma das partes (tarifa + encargos + taxas).');
+ if(!pk.voos.length)av.push('Voo '+idx+': não encontrei os voos do pacote. Preencha em "Voos (preencha ou corrija)".');
+ pk.avisos.forEach(a=>av.push(a));
+ if(pk.voos.length)av.push('Voo '+idx+': a bagagem não aparece em texto no print do pacote. Marque o que a tarifa inclui.')}
 function aplicaPreco(o,pz,nome,av){o._auto=o._auto||new Set();const antes=o.valor;
  if(o.valor&&!o._auto.has('valor')){if(pz&&pz.valor&&num(pz.valor)!==num(o.valor))o.conf=[...(o.conf||[]).filter(m=>!/^o novo print/.test(m)),'o novo print mostra R$ '+pz.valor+', mas o valor digitado é R$ '+o.valor+'. Confirme qual vale.'];return}
  o.valor=pz?pz.valor:'';o.moeda=pz?pz.moeda:'';o.vorig=pz?pz.original:'';o.base=pz&&pz.base!=null?pz.base:null;o.viaCambio=false;o.mult=1;
@@ -556,6 +574,7 @@ $('ler').onclick=async()=>{const fila=[];PRODS.forEach(p=>P[p.k].forEach(o=>{if(
  $('ler').disabled=true;const av=[];
  try{if(fila.length){const w=fila.some(x=>x.o._f.some(f=>!ehPDF(f)))?await motor():null;const total=fila.reduce((n,x)=>n+x.o._f.length,0);let n=0;
    for(const {k,o} of fila){const pd0=PRODS.find(p=>p.k===k);if(!o._f.some(f=>!ehPDF(f))){}const tx=[];for(const f of o._f){n++;lendo='Lendo o print '+n+' de '+total+'…';$('lermsg').textContent=lendo;let tt=ehPDF(f)?await textoPDF(f):'';if(ehPDF(f)&&tt.replace(/\s/g,'').length<30){const ow=await motor();tt='';for(const c of await paginasImg(f)){tt+=(await ow.recognize(c)).data.text+'\n'}o._ocrPDF=true;av.push((pd0.nome)+': o PDF não tem texto selecionável e foi lido como imagem. Confira os dados.')}else if(!ehPDF(f))tt=(await w.recognize(await preparar(f))).data.text;tx.push(tt)}
+    if(LeitorBinge.lerPacote&&k!=='passeio'){const pk=LeitorBinge.lerPacote(tx.join('\n'));if(pk){let v=o;if(k!=='voo'){v=P.voo.find(x=>!cheio.voo(x)&&!x._f.length);if(!v){v=novoItem('voo');P.voo.push(v)}v._f=o._f;P[k].splice(P[k].indexOf(o),1);av.push('O print colado em '+pd0.nome+' é de um pacote completo: os dados foram para o item de voo.')}aplicaPacote(v,pk,av);v._lidos=v._f.length;continue}}
     const pd=PRODS.find(p=>p.k===k);
     if(pd.ler){const idx=P[k].indexOf(o),fs=o._f.slice();
      tx.forEach((t,j)=>{const r=LeitorBinge[pd.ler](t);let alvo=o;if(j>0){alvo=novoItem(k);alvo._f=[fs[j]];alvo._lidos=1;P[k].splice(idx+j,0,alvo)}

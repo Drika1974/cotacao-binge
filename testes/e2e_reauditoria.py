@@ -113,6 +113,24 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_timeout(600); pg.click('#histbox summary'); pg.click('#hist li [data-ab]'); pg.wait_for_timeout(300)
     caso('P5-1', 'Reaberta pelo histórico, a pendência por pessoa continua bloqueando', 'por pessoa' in pend() and bloq(), pend())
 
+    # Pacote fechado (20/12/2026): voo + hotel + traslado + seguro com um só preço total
+    PK = REPO / 'testes' / 'exemplos' / 'pacote'
+    pg.goto(URL); pg.wait_for_timeout(500); pg.click('#novo'); pg.fill('#cliente', 'Cliente Teste')
+    anexa('voo', 0, PK / 'pacote_print.png'); gerar(); t = folha()
+    caso('P6-1', 'Print de pacote: voos, hotel, traslado e seguro entram na proposta', all(x in t for x in ['Miami (MIA)', 'Hotel Sol Mar Suites', 'Aeroporto de Miami (MIA) → Hotel', 'Plano 60 Inter']), t[:900])
+    caso('P6-1', 'Valor aparece como total do pacote, não como valor do aéreo', 'VALOR TOTAL DO PACOTE' in t.upper() and 'R$ 16.290,80' in t and 'VALOR DO AÉREO' not in t.upper(), t[-500:])
+    caso('P6-1', 'Seguro incluso: sem a caixa "Não viaje sem seguro"', 'Não viaje sem seguro' not in t, t[-500:])
+    caso('P6-1', 'Passageiros lidos do print (2 adultos) e bloqueado até bagagem e conferência', '2 adultos' in t and bloq(), pend())
+    voltar(); pg.check(item('voo', 0) + ' [data-bag="b_bolsa"]'); pg.locator('[data-trok]').first.click(); pg.fill('#pac_parc', '10'); gerar(); t = folha()
+    caso('P6-1', 'Depois de conferir: liberado, R$ 8.145,40 por pessoa e 10x', not bloq() and 'R$ 8.145,40 por pessoa' in t and 'em até 10x' in t, pend())
+    caso('P6-1', 'PDF de teste gerado', baixa('p6-pacote-fechado.pdf'))
+    voltar(); pg.uncheck('#pac'); gerar()
+    caso('P6-2', 'Desmarcar "Montar pacote" bloqueia (o valor é do pacote inteiro)', 'pacote inteiro' in pend() and bloq(), pend())
+    pg.goto(URL); pg.wait_for_timeout(500); pg.click('#novo'); pg.fill('#cliente', 'Cliente Teste'); anexa('voo', 0, PK / 'pacote_total_errado.pdf'); gerar()
+    caso('P6-3', 'Total que não bate com a soma das partes bloqueia', 'não bate' in pend() and bloq(), pend())
+    novo(); sem_voo(); pg.click('[data-add="hotel"]'); anexa('hotel', 0, PK / 'pacote_texto.pdf'); gerar(); t = folha()
+    caso('P6-4', 'Pacote colado no item de hotel também é montado como pacote', 'R$ 16.290,80' in t and 'GRU' in t and 'Hotel Sol Mar Suites' in t and t.count('Hotel Sol Mar Suites') == 1, t[:600])
+
     caso('--', 'Nenhum erro de JavaScript', not erros, erros[:3])
     b.close()
 srv.shutdown()

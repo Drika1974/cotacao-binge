@@ -66,3 +66,28 @@ with sync_playwright() as pw:
         pg.set_content(CSS + html); pg.pdf(path=str(R / f'{nome}.pdf'), format='A4', landscape=nome == 'ita_sem_milhar')
     b.close()
 print('exemplos da reauditoria gerados em', R)
+
+# ---- pacote fechado (voo + hotel + traslado + seguro com um só preço total), 20/12/2026: fictício ----
+K = D / 'pacote'
+K.mkdir(exist_ok=True)
+def pacote(total):
+    lin = lambda a, b='', c='': f'<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>'
+    return ('<style>body{font-family:Arial;font-size:20px;width:1600px;padding:20px}td{padding:10px 18px;vertical-align:top}'
+            'table{border-collapse:collapse;width:100%;border:1px solid #ccc}tr:nth-child(odd){background:#eceef2}.p{display:flex;justify-content:space-between;margin:34px 0;font-weight:bold}</style>'
+            '<h2>Voo + Hotel</h2><table>'
+            + lin('<b>✈ GRU 08:30 - MIA 16:10</b> 12/04/2027 - 12/04/2027<br><b>✈ MIA 22:15 - GRU 07:05</b> 19/04/2027 - 20/04/2027')
+            + lin('<b>⌂ Hotel Sol Mar Suites</b> 12/04/2027 - 19/04/2027 Café da manhã')
+            + lin('<b>Traslado Privado Aeroporto de Miami (MIA) para hotéis em Miami - 1 Trecho</b>', '1 á 4 Passageiros das 7am até as 10pm - 12/04/2027 - 16:10:00<br><i>2 adulto(s)</i>')
+            + lin('<b>SEGURO VIAGEM PLANO 60 INTER - 0 a 69 ANOS</b>', '12/04/2027 - 19/04/2027<br><i>2 adulto(s)</i>')
+            + '</table>'
+            '<div class="p"><span>Data de entrada 12/04/2027 - Data de saída 19/04/2027</span><span>R$ 15.000,00</span></div>'
+            '<div class="p"><span>Encargos</span><span>R$ 90,50</span></div>'
+            '<div class="p"><span>Taxa de embarque e/ou imposto</span><span>R$ 1.200,30</span></div>'
+            f'<div class="p"><span>Preço total da reserva</span><span>R$ {total}</span></div>')
+with sync_playwright() as pw:
+    b = pw.chromium.launch(); pg = b.new_page(viewport={'width': 1640, 'height': 900})
+    pg.set_content(pacote('16.290,80')); pg.screenshot(path=str(K / 'pacote_print.png'), full_page=True)
+    pg.set_content(pacote('16.290,80')); pg.pdf(path=str(K / 'pacote_texto.pdf'), format='A4', landscape=True)
+    pg.set_content(pacote('16.209,80')); pg.pdf(path=str(K / 'pacote_total_errado.pdf'), format='A4', landscape=True)
+    b.close()
+print('exemplos de pacote gerados em', K)

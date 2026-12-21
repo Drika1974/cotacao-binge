@@ -141,7 +141,7 @@
   "caso": "P4-1",
   "verificacao": "AZ67526/07 separado como AZ 675 em 26/07",
   "ok": true,
-  "obs": "COTAÇÃO DE PASSAGEM AÉREA\nCliente Teste\nSão Paulo → Nice · somente ida\nDATA\n26/07/2026\nPASSAGEIROS\n2 adultos\nCOMPANHIA\nITA Airways\nCOTADO EM\n10/12/2026\nVoos\nDOM, 26/07\nITA Airways AZ 675\n15h45\nSão Paulo (GRU)\ndireto\n06h40\nRoma (FCO) · 27/07\nConexão em Roma de 2h30\nSEG, 27/07\nITA Airways AZ 348\n09h10"
+  "obs": "COTAÇÃO DE PASSAGEM AÉREA\nCliente Teste\nSão Paulo → Nice · somente ida\nDATA\n26/07/2026\nPASSAGEIROS\n2 adultos\nCOMPANHIA\nITA Airways\nCOTADO EM\n20/12/2026\nVoos\nDOM, 26/07\nITA Airways AZ 675\n15h45\nSão Paulo (GRU)\ndireto\n06h40\nRoma (FCO) · 27/07\nConexão em Roma de 2h30\nSEG, 27/07\nITA Airways AZ 348\n09h10"
  },
  {
   "caso": "P4-1",
@@ -171,7 +171,7 @@
   "caso": "P4-3",
   "verificacao": "voo1: bolsa marcada pelo print",
   "ok": true,
-  "obs": "COTAÇÃO DE PASSAGEM AÉREA\nCliente Teste\nSão Paulo → Rio de Janeiro · somente ida\nDATA\n10/03/2027\nPASSAGEIROS\n2 adultos\nCOMPANHIA\nLATAM\nCOTADO EM\n10/12/2026\nVoos\nQUA, 10/03\nLATAM LA 3500\n08h00\nSão Paulo (GRU)\ndireto\n09h00\nRio de Janeiro (GIG)\nVALOR TOTAL\nR$ 1.480,00\n2 adultos\nBagagem\n1 bolsa ou mochi"
+  "obs": "COTAÇÃO DE PASSAGEM AÉREA\nCliente Teste\nSão Paulo → Rio de Janeiro · somente ida\nDATA\n10/03/2027\nPASSAGEIROS\n2 adultos\nCOMPANHIA\nLATAM\nCOTADO EM\n20/12/2026\nVoos\nQUA, 10/03\nLATAM LA 3500\n08h00\nSão Paulo (GRU)\ndireto\n09h00\nRio de Janeiro (GIG)\nVALOR TOTAL\nR$ 1.480,00\n2 adultos\nBagagem\n1 bolsa ou mochi"
  },
  {
   "caso": "P4-3",
@@ -190,6 +190,60 @@
   "verificacao": "Reaberta pelo histórico, a pendência por pessoa continua bloqueando",
   "ok": true,
   "obs": "Antes de enviar ao cliente, resolva:\nHotel: o preço do print é por pessoa. Calcule ou digite o total.\nNenhum serviço tem preço confirmado."
+ },
+ {
+  "caso": "P6-1",
+  "verificacao": "Print de pacote: voos, hotel, traslado e seguro entram na proposta",
+  "ok": true,
+  "obs": "ORÇAMENTO DE PACOTE DE VIAGEM\nCliente Teste\nSão Paulo → Miami · ida e volta · 7 noites\nDATA\n12/04/2027 a 19/04/2027\nPASSAGEIROS\n2 adultos\nREGIME\nCafé da manhã\nCOTADO EM\n20/12/2026\nVoos\nIDA\nSEG, 12/04\n08h30\nSão Paulo (GRU)\n16h10\nMiami (MIA)\nVOLTA\nSEG, 19/04\n22h15\nMiami (MIA)\n07h05\nSão Paulo (GRU) · 2"
+ },
+ {
+  "caso": "P6-1",
+  "verificacao": "Valor aparece como total do pacote, não como valor do aéreo",
+  "ok": true,
+  "obs": "CK-IN · CHECK-OUT\nSeg, 12/04\nSeg, 19/04\n7 noitesCafé da manhã\nSeguro viagem\nSeguro Viagem Plano 60 Inter\n12/04 a 19/04/2027\nPara viajantes de 0 a 69 anos\n2 adultos\nTraslado\nSEG, 12/04 ÀS 16H10\nAeroporto de Miami (MIA) → Hotel\nPrivativo\nVeículo para 1 a 4 passageiros\n1 trecho (só ida)\nAtendimento das"
+ },
+ {
+  "caso": "P6-1",
+  "verificacao": "Seguro incluso: sem a caixa \"Não viaje sem seguro\"",
+  "ok": true,
+  "obs": "CK-IN · CHECK-OUT\nSeg, 12/04\nSeg, 19/04\n7 noitesCafé da manhã\nSeguro viagem\nSeguro Viagem Plano 60 Inter\n12/04 a 19/04/2027\nPara viajantes de 0 a 69 anos\n2 adultos\nTraslado\nSEG, 12/04 ÀS 16H10\nAeroporto de Miami (MIA) → Hotel\nPrivativo\nVeículo para 1 a 4 passageiros\n1 trecho (só ida)\nAtendimento das"
+ },
+ {
+  "caso": "P6-1",
+  "verificacao": "Passageiros lidos do print (2 adultos) e bloqueado até bagagem e conferência",
+  "ok": true,
+  "obs": "Antes de enviar ao cliente, resolva:\nVoo: marque a bagagem que a tarifa inclui (pelo menos a bolsa ou mochila).\nVoo: os trechos foram lidos de uma imagem. Confira número, data e horário de cada voo com a oferta e marque \"Conferi\"."
+ },
+ {
+  "caso": "P6-1",
+  "verificacao": "Depois de conferir: liberado, R$ 8.145,40 por pessoa e 10x",
+  "ok": true,
+  "obs": "Sem pendências que impeçam o envio. Mesmo assim, confira com a oferta original."
+ },
+ {
+  "caso": "P6-1",
+  "verificacao": "PDF de teste gerado",
+  "ok": true,
+  "obs": ""
+ },
+ {
+  "caso": "P6-2",
+  "verificacao": "Desmarcar \"Montar pacote\" bloqueia (o valor é do pacote inteiro)",
+  "ok": true,
+  "obs": "Antes de enviar ao cliente, resolva:\nO valor lido no voo é do pacote inteiro (voo, hotel, traslado e seguro). Deixe marcado \"Montar pacote\" ou digite o valor só do aéreo."
+ },
+ {
+  "caso": "P6-3",
+  "verificacao": "Total que não bate com a soma das partes bloqueia",
+  "ok": true,
+  "obs": "Antes de enviar ao cliente, resolva:\nVoo: O total do pacote lido (R$ 16.209,80) não bate com a soma das partes (R$ 16.290,80). Confira o \"Preço total da reserva\".\nVoo: marque a bagagem que a tarifa inclui (pelo menos a bolsa ou mochila)."
+ },
+ {
+  "caso": "P6-4",
+  "verificacao": "Pacote colado no item de hotel também é montado como pacote",
+  "ok": true,
+  "obs": "ORÇAMENTO DE PACOTE DE VIAGEM\nCliente Teste\nSão Paulo → Miami · ida e volta · 7 noites\nDATA\n12/04/2027 a 19/04/2027\nPASSAGEIROS\n2 adultos\nREGIME\nCafé da manhã\nCOTADO EM\n20/12/2026\nVoos\nIDA\nSEG, 12/04\n08h30\nSão Paulo (GRU)\n16h10\nMiami (MIA)\nVOLTA\nSEG, 19/04\n22h15\nMiami (MIA)\n07h05\nSão Paulo (GRU) · 2"
  },
  {
   "caso": "--",
