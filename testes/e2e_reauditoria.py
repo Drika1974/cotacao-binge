@@ -223,6 +223,7 @@ with sync_playwright() as p:
     caso('P12-1', 'Carro entra como incluído e o total é o do pacote', 'R$ 16.290,80' in t and pg.locator('.item[data-k="carro"].pcinc').count() == 1, t[-300:])
     voltar(); pg.check(item('voo', 0) + ' [data-bag="b_bolsa"]'); pg.locator('[data-trok]').first.click(); gerar()
     caso('P12-1', 'PDF de teste gerado', baixa('p12-pacote-carro.pdf'))
+    caso('P13-1', 'Frase final: "Esta é uma cotação, não uma reserva…" logo antes do rodapé', pg.evaluate("(document.querySelector('#sheet .aviso')||{}).textContent||''") == 'Esta é uma cotação, não uma reserva. Valores e disponibilidade sujeitos a alteração até a confirmação da reserva.' and pg.evaluate("(document.querySelector('#sheet .aviso')||{}).nextElementSibling?.className||''") == 'ft', '')
     novo(); sem_voo(); pg.click('[data-add="carro"]'); pg.wait_for_timeout(100)
     caso('P12-2', 'Por produto: dá para adicionar um aluguel de carro avulso', pg.locator('.item[data-k="carro"]').count() == 1, '')
 
