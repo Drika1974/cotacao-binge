@@ -122,7 +122,7 @@ details.card>summary:before{content:"▸";transition:transform .15s}details[open
 </div>
 
 <div class="card step"><h2><i>2</i> Cliente e viagem</h2>
-<div class="grid"><label>Nome do cliente<input autocomplete="off" id="cliente"></label><label>Rota (preenche sozinha ao ler o voo)<input autocomplete="off" id="rota" data-man></label><label>Data da viagem<input autocomplete="off" id="data" data-man></label></div>
+<div class="grid"><label>Nome do cliente<input autocomplete="off" id="cliente"></label><label>Destino (preenche sozinho ao ler o voo)<input autocomplete="off" id="rota" data-man></label><label>Frase do destino (opcional, para inspirar)<input autocomplete="off" id="frase" data-man placeholder="ex.: Sol, axé e o sabor da Bahia"></label><label>Data da viagem<input autocomplete="off" id="data" data-man></label></div>
 <div class="sub3">Passageiros</div>
 <div class="grid pax3">
 <label>Adultos<input autocomplete="off" id="pax_a" type="number" min="0" inputmode="numeric"></label>
@@ -194,7 +194,7 @@ details.card>summary:before{content:"▸";transition:transform .15s}details[open
 #sheet .top img{height:42px}
 #sheet .kick{margin-top:18px;font-size:7.5pt;letter-spacing:.16em;text-transform:uppercase;color:var(--m)}
 #sheet h3{margin:4px 0 0;font-size:15pt;line-height:1.15;color:#1a2b2c}
-#sheet .rota{color:var(--g);font-weight:700;font-size:11.5pt;margin-top:3px}
+#sheet .rota{color:var(--g);font-weight:700;font-size:15pt;line-height:1.2;margin-top:4px}#sheet .frase{color:var(--m);font-style:italic;font-size:10pt;margin-top:2px}
 #sheet .meta{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:14px}
 #sheet .meta .k{color:var(--m);text-transform:uppercase;letter-spacing:.1em;font-size:6.5pt}#sheet .meta .v{font-weight:600;font-size:10pt;color:#1a2b2c}
 #sheet .in{padding:22px 26px 0}
@@ -296,7 +296,7 @@ const vazioP=()=>({voo:[],hotel:[],seguro:[],passeio:[],traslado:[]});
 let P=vazioP(),ativo=null,curId=null,abertos=new Set(),manual=new Set(),cumul={voo:false,hotel:false,seguro:false},leitura=[],dupDe='';
 const novoItem=k=>{const o={inc:true,valor:'',parcelas:'',cond:'',juros:false,badge:'',semCusto:false,moeda:'',vorig:'',cambio:'',viaCambio:false,mult:1,base:null,pp:false,ppOk:false,noite:false,noiteOk:false,conf:[],alertas:[]};if(k==='voo'){o.trOk=false;o.fonteImg=false}if(k==='voo'){o.b_bolsa=false;o.b_mao=false;o.b_desp=false;o.b_qd='1'}if(k==='voo'){o.titulo='';o.voos=[]}(CAMPOS[k]||[]).forEach(([c])=>o[c]='');o._f=[];o._lidos=0;return o};
 const novoVoo=s=>({par:'',sentido:s||'Ida',dia:'',cia:'',num:'',hs:'',orig:'',hc:'',dest:'',conx:''});
-const F=['validade','pax_a','pax_c','pax_b','cliente','rota','data','pax','nadt','k3','v3','cotado','b_nota','obs','pac_parc','pac_badge','contato','pac_cond'];
+const F=['frase','validade','pax_a','pax_c','pax_b','cliente','rota','data','pax','nadt','k3','v3','cotado','b_nota','obs','pac_parc','pac_badge','contato','pac_cond'];
 const C=['seginc','exterior','pac','dupok','pac_juros','pc'];
 
 /* ---- formulário dos itens ---- */
@@ -478,7 +478,7 @@ function vis(){const pac=$('pac').checked,r={};PRODS.forEach(p=>r[p.k]=P[p.k].fi
 function kicker(V){const tem=PRODS.filter(p=>V[p.k].length).map(p=>p.k);
  if($('pac').checked)return 'Orçamento de pacote de viagem';if(tem.length===1&&tem[0]==='voo')return 'Cotação de passagem aérea';if(tem.length===1&&tem[0]==='hotel')return 'Orçamento de hospedagem';if(tem.length===2&&tem.includes('voo')&&tem.includes('hotel'))return 'Orçamento de viagem · aéreo + hotel';return 'Orçamento de viagem'}
 function render(){CRIT=pendencias().cr.length>0;const pac=$('pac').checked,V=vis(),kick=kicker(V);
- let h=`<div class="top"><img src="${LOGO}" alt=""><div class="kick">${kick}</div><h3>${esc($('cliente').value||'Nome do cliente')}</h3><div class="rota">${esc($('rota').value)}</div>
+ let h=`<div class="top"><img src="${LOGO}" alt=""><div class="kick">${kick}</div><h3>${esc($('cliente').value||'Nome do cliente')}</h3><div class="rota">${esc($('rota').value)}</div>${$('frase').value.trim()?`<div class="frase">${esc($('frase').value.trim())}</div>`:''}
  <div class="meta"><div><div class="k">Data</div><div class="v">${esc($('data').value)}</div></div><div><div class="k">Passageiros</div><div class="v">${esc($('pax').value)}</div></div>
  ${$('v3').value?`<div><div class="k">${esc($('k3').value)}</div><div class="v">${esc($('v3').value)}</div></div>`:''}<div><div class="k">Cotado em</div><div class="v">${esc($('cotado').value)}</div></div></div></div><div class="in">`;
  const multi=k=>V[k].length>1,so1=k=>PRODS.every(p=>p.k===k||!V[p.k].length);
@@ -568,7 +568,7 @@ function marcas(){const cs=cortes();$('marks').innerHTML=cs.map((y,i)=>`<div sty
 {const r0=render;render=function(){r0.apply(this,arguments);if(document.body.classList.contains('prev'))requestAnimationFrame(marcas)}}
 
 /* ---- exportar ---- */
-const nomeArq=()=>{const V=vis(),t=kicker(V)==='Cotação de passagem aérea'?'Cotação Aérea':'Orçamento';const d=($('rota').value.split('→')[1]||'').split('·')[0].trim();return [t,$('cliente').value||'Cliente',d].filter(Boolean).join(' - ')};
+const nomeArq=()=>{const V=vis(),t=kicker(V)==='Cotação de passagem aérea'?'Cotação Aérea':'Orçamento';const d=(destinoDe($('rota').value)||'');return [t,$('cliente').value||'Cliente',d].filter(Boolean).join(' - ')};
 async function paginasCanvas(rasc){const S=3;semEncaixe();$('sheet').classList.toggle('rasc',!!rasc);let c;try{c=await html2canvas($('sheet'),{scale:S,backgroundColor:'#ffffff',useCORS:true})}finally{$('sheet').classList.remove('rasc');encaixa()}const cs=cortes();if(!cs.length)return [c];
  const ys=[0,...cs.map(y=>Math.round(y*S)),c.height],out=[];
  for(let i=0;i<ys.length-1;i++){const pad=i?24*S:0,foot=26*S,h=ys[i+1]-ys[i];const p=document.createElement('canvas');p.width=c.width;p.height=h+pad+foot;const x=p.getContext('2d');
@@ -596,9 +596,13 @@ async function motor(){if(ocrW)return ocrW;const u=f=>new URL(f,location.href).h
 function preparar(f){return new Promise((ok,er)=>{const im=new Image();im.onload=()=>{const k=Math.min(2,4000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);
   const d=x.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){const y=.299*a[i]+.587*a[i+1]+.114*a[i+2];a[i]=a[i+1]=a[i+2]=y}x.putImageData(d,0,0);ok(c)};im.onerror=er;im.src=f._u||(f._u=URL.createObjectURL(f))})}
 const hotelDe=r=>({nome:r.h_nome||'',est:'',end:r.h_end||'',quarto:r.h_quarto||'',ocup:r.h_ocup||'',in:r.h_in||'',out:r.h_out||'',noites:r.h_noites||'',reg:r.h_reg||'',reemb:r.h_reemb||'',ate:r.h_ate||'',nota:r.h_nota||''});
+const FRASES={"Salvador": "Sol, axé e o sabor da Bahia", "Porto Seguro": "Praias baianas e muito sol", "Ilhéus": "O litoral sul da Bahia te espera", "Maceió": "Águas azul-turquesa e piscinas naturais", "Recife": "Piscinas naturais e o calor de Pernambuco", "Fortaleza": "Praias, sol e alegria cearense", "Natal": "Dunas, sol e mar o ano inteiro", "João Pessoa": "Mar calmo e piscinas naturais", "Aracaju": "Praias tranquilas e boa comida nordestina", "Jericoacoara": "Pôr do sol inesquecível nas dunas", "Fernando de Noronha": "O paraíso brasileiro no meio do Atlântico", "São Luís": "Lençóis Maranhenses e muita cultura", "Rio de Janeiro": "A Cidade Maravilhosa te espera", "Florianópolis": "A Ilha da Magia e suas praias", "Navegantes": "Praias de Santa Catarina e Beto Carrero", "Foz do Iguaçu": "A força das Cataratas, de pertinho", "Manaus": "A Amazônia de perto", "Belém": "Sabores e cultura do Pará", "Campo Grande": "Rumo a Bonito e ao Pantanal", "Cuiabá": "Rumo ao Pantanal e à Chapada", "Porto Alegre": "Rumo à Serra Gaúcha", "Caxias do Sul": "Serra Gaúcha, vinhos e frio gostoso", "Curitiba": "Parques, cultura e boa gastronomia", "Brasília": "Arquitetura e céu de cartão-postal", "Belo Horizonte": "Minas, montanhas e o melhor pão de queijo", "São Paulo": "A cidade que nunca para", "Vitória": "Praias e moqueca capixaba", "Orlando": "A magia dos parques te espera", "Miami": "Sol, praia e compras na Flórida", "Fort Lauderdale": "Sol, praia e canais na Flórida", "Nova York": "A cidade que nunca dorme", "Las Vegas": "Luzes, shows e diversão sem fim", "Los Angeles": "Hollywood, praias e sol da Califórnia", "Chicago": "Arquitetura, arte e boa comida", "Toronto": "Moderna, multicultural e vibrante", "Montreal": "Charme francês na América do Norte", "Cancún": "Mar caribenho e dias de sol", "Punta Cana": "Caribe, coqueiros e mar azul", "Aruba": "Praias de areia branca e sol garantido", "Curaçao": "Cores, mergulho e mar cristalino", "Cidade do México": "História, cores e sabores do México", "Havana": "Cores, música e história cubana", "San José": "Natureza e aventura na Costa Rica", "Cidade do Panamá": "Canal, praias e compras", "Buenos Aires": "Tango, parrilla e charme portenho", "Santiago": "Cordilheira, vinhos e neve", "Bariloche": "Montanhas, lagos e chocolate", "Mendoza": "Vinhos e paisagens aos pés dos Andes", "Montevidéu": "Calma, charme e boa comida", "Lima": "A capital gastronômica da América do Sul", "Bogotá": "Cultura e cores da Colômbia", "Lisboa": "Encantos, história e pastel de nata", "Porto": "Vinho do Porto e charme às margens do Douro", "Madri": "Arte, tapas e vida noturna", "Barcelona": "Gaudí, praia e muito sabor", "Paris": "A Cidade Luz te espera", "Nice": "O azul da Côte d’Azur", "Roma": "História a cada esquina", "Milão": "Moda, design e o Duomo", "Veneza": "Canais, gôndolas e romance", "Florença": "O berço do Renascimento", "Nápoles": "Pizza, história e a Costa Amalfitana", "Londres": "Clássica, moderna e cheia de vida", "Amsterdã": "Canais, bicicletas e museus", "Frankfurt": "Porta de entrada para a Europa", "Munique": "Cerveja, castelos e os Alpes", "Zurique": "Lagos, montanhas e chocolate suíço", "Genebra": "Lago, Alpes e elegância suíça", "Atenas": "Onde a história começou", "Istambul": "Entre a Europa e a Ásia", "Dubai": "Luxo e deserto em um só destino", "Doha": "Modernidade no coração do Golfo"};
+/* Linha abaixo do nome do cliente: só o destino. Embaixo, uma frase para inspirar (editável). */
+const destinoDe=r=>{r=String(r||'');if(r.includes('→'))return (r.split('→').pop()||'').split('·')[0].trim();return r.split('·')[0].trim()};
+const fraseDe=d=>FRASES[d]||(d?'Rumo à próxima viagem':'');
 function autoTopo(){const V=vis();const vo=V.voo[0],ho=V.hotel[0];
  const set=(k,v)=>{if(!manual.has(k)&&v!=null)$(k).value=v};
- if(vo&&vo._r){set('rota',vo._r.rota);set('data',vo._r.data)}else if(ho&&ho._r&&!vo){set('rota','Hospedagem'+(ho.noites?' · '+ho.noites+' noites':''));set('data',ho._r.data)}
+ if(vo&&vo._r){const d=destinoDe(vo._r.rota);set('rota',d);set('frase',fraseDe(d));set('data',vo._r.data)}else if(ho&&ho._r&&!vo){set('rota','Hospedagem'+(ho.noites?' · '+ho.noites+' noites':''));set('data',ho._r.data)}
  const cias=[...new Set(V.voo.flatMap(o=>o.voos.map(v=>v.cia)).filter(Boolean))],regs=[...new Set(V.hotel.map(o=>o.reg).filter(Boolean))];
  if(V.voo.length&&!V.hotel.length){set('k3','Companhia');set('v3',cias.length===1?cias[0]:'')}else if(V.hotel.length){set('k3','Regime');set('v3',regs.length===1?regs[0]:'')}else{set('k3','');set('v3','')}
  if(!manual.has('exterior')&&PRODS.some(p=>P[p.k].some(o=>o._r&&o._r.exterior)))$('exterior').checked=true}
