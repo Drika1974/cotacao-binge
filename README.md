@@ -33,7 +33,7 @@ Página única (HTML + JavaScript) que monta orçamentos de viagem no modelo par
 - Preço por pessoa ou por diária fica pendente até a agente confirmar o total.
 - Voos lidos de imagem só liberam depois da conferência dos trechos.
 - Proposta sem serviço ou sem preço confirmado não sai.
-- Print de pacote fechado (voo + hotel + traslado + seguro com um só total) vira pacote com todos os serviços incluídos. Ver `docs/PACOTE-FECHADO.md`.
+- Duas formas de cotação: "Montar por produto" ou "Pacote completo da operadora" (um print com todos os serviços e um só total). Ver `docs/PACOTE-FECHADO.md`.
 
 ## Testes
 
@@ -46,7 +46,7 @@ cd testes && npm i && cd ..             # bibliotecas de exportação para o tes
 python3 testes/gerar_exemplos.py        # gera os exemplos fictícios
 python3 testes/e2e_auditoria.py         # 30 verificações no navegador (Playwright + Chromium)
 python3 testes/e2e_roteiro_chatgpt.py   # roteiro do ChatGPT, casos 01 a 15 (35 verificações)
-python3 testes/e2e_reauditoria.py       # segunda auditoria, páginas 2 a 4 e pacote fechado (50 verificações, gera PDFs de teste)
+python3 testes/e2e_reauditoria.py       # segunda auditoria, páginas 2 a 4 e pacote completo (63 verificações, gera PDFs de teste)
 python3 testes/e2e_celular.py           # prévia em 390 e 360 px e PDF igual ao do computador (36 verificações)
 (cd testes/chatgpt && node verificar.cjs ../../beta/leitor.js)   # kit do ChatGPT: 12 casos (no ramo correcoes-auditoria: ../../leitor.js)
 ```

@@ -228,16 +228,22 @@
   "obs": ""
  },
  {
-  "caso": "P6-2",
-  "verificacao": "Desmarcar \"Montar pacote\" bloqueia (o valor é do pacote inteiro)",
+  "caso": "P6-1",
+  "verificacao": "Print de pacote muda sozinho para \"Pacote completo da operadora\"",
   "ok": true,
-  "obs": "Antes de enviar ao cliente, resolva:\nO valor lido no voo é do pacote inteiro (voo, hotel, traslado e seguro). Deixe marcado \"Montar pacote\" ou digite o valor só do aéreo."
+  "obs": ""
+ },
+ {
+  "caso": "P6-2",
+  "verificacao": "Voltar para \"Montar por produto\" bloqueia (o valor é do pacote completo e os serviços ficam sem preço)",
+  "ok": true,
+  "obs": "Antes de enviar ao cliente, resolva:\nO valor do voo é o preço de um pacote completo (voo, hotel, traslado e seguro). Volte para \"Pacote completo da operadora\" ou digite o valor só do aéreo.\nHotel: sem preço. Digite o valor ou marque \"Sem custo adicional\".\nSeguro: sem preço. Digite o valor ou marque "
  },
  {
   "caso": "P6-3",
   "verificacao": "Total que não bate com a soma das partes bloqueia",
   "ok": true,
-  "obs": "Antes de enviar ao cliente, resolva:\nVoo: O total do pacote lido (R$ 16.209,80) não bate com a soma das partes (R$ 16.290,80). Confira o \"Preço total da reserva\".\nVoo: marque a bagagem que a tarifa inclui (pelo menos a bolsa ou mochila)."
+  "obs": "Antes de enviar ao cliente, resolva:\nPacote completo: O total do pacote lido (R$ 16.209,80) não bate com a soma das partes (R$ 16.290,80). Confira o \"Preço total da reserva\".\nVoo: marque a bagagem que a tarifa inclui (pelo menos a bolsa ou mochila)."
  },
  {
   "caso": "P6-4",
@@ -255,7 +261,7 @@
   "caso": "P7-1",
   "verificacao": "Com criança, bloqueia até conferir os passageiros do pacote",
   "ok": true,
-  "obs": "Antes de enviar ao cliente, resolva:\nPacote: pacote com 2 adultos, 1 criança. A tarifa de criança e bebê muda por idade. Confira no print se o preço total cobre todos os passageiros e as idades, e marque a conferência no item de voo."
+  "obs": "Antes de enviar ao cliente, resolva:\nPacote completo: pacote com 2 adultos, 1 criança. A tarifa de criança e bebê muda por idade. Confira no print se o preço total cobre todos os passageiros e as idades, e marque a conferência no quadro do pacote."
  },
  {
   "caso": "P7-1",
@@ -279,19 +285,91 @@
   "caso": "P7-1",
   "verificacao": "Mudou a composição (2 crianças): a conferência perde a validade e bloqueia",
   "ok": true,
-  "obs": "Antes de enviar ao cliente, resolva:\nPacote: o print mostra 2 adultos, 1 criança, mas a cotação tem 2 adultos, 2 crianças. Confira no print se o preço total cobre todos os passageiros e as idades, e marque a conferência no item de voo."
+  "obs": "Antes de enviar ao cliente, resolva:\nPacote completo: o print mostra 2 adultos, 1 criança, mas a cotação tem 2 adultos, 2 crianças. Confira no print se o preço total cobre todos os passageiros e as idades, e marque a conferência no quadro do pacote."
  },
  {
   "caso": "P7-2",
   "verificacao": "Print só com 2 adultos, cotação com criança: bloqueia e mostra a diferença",
   "ok": true,
-  "obs": "Antes de enviar ao cliente, resolva:\nPacote: o print mostra 2 adultos, mas a cotação tem 2 adultos, 1 criança. Confira no print se o preço total cobre todos os passageiros e as idades, e marque a conferência no item de voo."
+  "obs": "Antes de enviar ao cliente, resolva:\nPacote completo: o print mostra 2 adultos, mas a cotação tem 2 adultos, 1 criança. Confira no print se o preço total cobre todos os passageiros e as idades, e marque a conferência no quadro do pacote."
  },
  {
   "caso": "P7-3",
   "verificacao": "Só adultos e igual ao print: não pede conferência extra",
   "ok": true,
   "obs": "Sem pendências que impeçam o envio. Mesmo assim, confira com a oferta original."
+ },
+ {
+  "caso": "P8-1",
+  "verificacao": "Escolher \"Pacote completo\" mostra a caixa do pacote e esconde \"Montar pacote\"",
+  "ok": true,
+  "obs": ""
+ },
+ {
+  "caso": "P8-1",
+  "verificacao": "Print colado na caixa do pacote: serviços inclusos e total R$ 16.290,80",
+  "ok": true,
+  "obs": "ORÇAMENTO DE PACOTE DE VIAGEM\nCliente Teste\nSão Paulo → Miami · ida e volta · 7 noites\nDATA\n12/04/2027 a 19/04/2027\nPASSAGEIROS\n2 adultos\nREGIME\nCafé da manhã\nCOTADO EM\n20/12/2026\nVoos\nIDA\nSEG, 12/04\n08h30\nSão Paulo (GRU)\n16h10\nMiami (MIA)\nVOLTA\nSEG, 19/04\n22h15\nMiami (MIA)\n07h05\nSão Paulo (GRU) · 2"
+ },
+ {
+  "caso": "P8-1",
+  "verificacao": "Valor total aparece no campo do pacote",
+  "ok": true,
+  "obs": "16.290,80"
+ },
+ {
+  "caso": "P8-1",
+  "verificacao": "Corrigir o total no campo do pacote muda a proposta (R$ 16.000,00) e libera",
+  "ok": true,
+  "obs": "Sem pendências que impeçam o envio. Mesmo assim, confira com a oferta original."
+ },
+ {
+  "caso": "P8-2",
+  "verificacao": "Print que não é de pacote: avisa que não reconheceu o formato",
+  "ok": true,
+  "obs": "Confira:\nPacote completo: não reconheci o formato deste print. Confira os voos e o valor total do pacote, e adicione abaixo o hotel, o traslado ou o seguro que faltar (entram como incluídos).\nVoo 1: bagagem marcada pelo que o print diz (bolsa ou mochila). Confira com a tarifa.\nVoo 1: 1 trecho lido ("
+ },
+ {
+  "caso": "P8-2",
+  "verificacao": "Hotel adicionado à mão entra como incluído (sem pedir preço)",
+  "ok": true,
+  "obs": "Opção 1\nRemover\nAperte Ctrl+V para colar aqui\nou arraste o print ou o PDF da operadora · \nIncluído no pacote completo.\nDados do hotel (preencha ou corrija)\nHotel\nEstrelas\n—\n3\n4\n5\nEndereço\nQuarto\nOcupação do quarto\nCheck-in\nCheck-out\nNoites\nRegime (ex.: Café da manhã)\nTarifa\nNão informar\nReembolsável"
+ },
+ {
+  "caso": "P8-2",
+  "verificacao": "Sem passageiros no print: pede a conferência dos passageiros",
+  "ok": true,
+  "obs": "Antes de enviar ao cliente, resolva:\nPacote completo: o print não mostra quantos passageiros o preço total cobre. A cotação tem 2 adultos. Confira no print se o preço total cobre todos os passageiros e as idades, e marque a conferência no quadro do pacote."
+ },
+ {
+  "caso": "P8-2",
+  "verificacao": "Conferido: liberado, só o total na proposta e hotel sem preço",
+  "ok": true,
+  "obs": "Sem pendências que impeçam o envio. Mesmo assim, confira com a oferta original."
+ },
+ {
+  "caso": "P8-3",
+  "verificacao": "Pacote sem voo (hotel + traslado): sem seção de voos, total R$ 3.000,00, liberado",
+  "ok": true,
+  "obs": "Sem pendências que impeçam o envio. Mesmo assim, confira com a oferta original."
+ },
+ {
+  "caso": "P8-3",
+  "verificacao": "PDF de teste gerado",
+  "ok": true,
+  "obs": ""
+ },
+ {
+  "caso": "P8-4",
+  "verificacao": "Reaberto pelo histórico continua como pacote completo",
+  "ok": true,
+  "obs": "Sem pendências que impeçam o envio. Mesmo assim, confira com a oferta original."
+ },
+ {
+  "caso": "P8-5",
+  "verificacao": "Pacote completo vazio: bloqueia e pede o valor total",
+  "ok": true,
+  "obs": "Antes de enviar ao cliente, resolva:\nPacote completo: o print não mostra quantos passageiros o preço total cobre. A cotação tem 2 adultos. Confira no print se o preço total cobre todos os passageiros e as idades, e marque a conferência no quadro do pacote.\nPacote completo: digite o valor total do pa"
  },
  {
   "caso": "--",
