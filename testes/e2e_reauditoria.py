@@ -217,6 +217,15 @@ with sync_playwright() as p:
     voltar(); pg.fill('#frase', ''); pg.locator('#frase').dispatch_event('input'); gerar()
     caso('P11-2', 'Frase apagada: a proposta fica só com o destino', pg.locator('#sheet .frase').count() == 0 and pg.inner_text('#sheet .rota') != '', pg.inner_text('#sheet .top'))
 
+    # Pacote com aluguel de carro (21/12/2026)
+    novo(); modo_pc(); pg.set_input_files('#pcarq', [str(PK / 'pacote_carro.png')]); gerar(); t = folha()
+    caso('P12-1', 'Pacote com carro: mostra "Aluguel de carro" com modelo e locadora, sem traslado', 'Aluguel de carro' in t and 'Toyota Corolla ou similar' in t and 'Alamo' in t and 'Traslado' not in t, t[:900])
+    caso('P12-1', 'Carro entra como incluído e o total é o do pacote', 'R$ 16.290,80' in t and pg.locator('.item[data-k="carro"].pcinc').count() == 1, t[-300:])
+    voltar(); pg.check(item('voo', 0) + ' [data-bag="b_bolsa"]'); pg.locator('[data-trok]').first.click(); gerar()
+    caso('P12-1', 'PDF de teste gerado', baixa('p12-pacote-carro.pdf'))
+    novo(); sem_voo(); pg.click('[data-add="carro"]'); pg.wait_for_timeout(100)
+    caso('P12-2', 'Por produto: dá para adicionar um aluguel de carro avulso', pg.locator('.item[data-k="carro"]').count() == 1, '')
+
     caso('--', 'Nenhum erro de JavaScript', not erros, erros[:3])
     b.close()
 srv.shutdown()
