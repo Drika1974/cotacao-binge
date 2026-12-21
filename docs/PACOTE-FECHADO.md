@@ -2,6 +2,20 @@
 
 Novo na beta, depois da segunda auditoria. Pedido da Adriana: algumas operadoras cotam o pacote inteiro (voo, hotel, traslado e seguro) e mostram só o preço total.
 
+## Duas formas de montar a cotação (21/12/2026)
+
+No topo do passo 1 a agente escolhe:
+
+- **Montar por produto:** como antes. Cada serviço tem o seu preço, e dá para somar em pacote com "Montar pacote".
+- **Pacote completo da operadora:**
+  - uma caixa própria para colar o print do pacote, com o campo **Valor total do pacote**;
+  - todos os serviços entram como incluídos e nenhum pede preço separado;
+  - a conferência dos passageiros fica nessa mesma caixa.
+  - Se o gerador não reconhecer o formato do print, ele avisa. A agente confere os voos, digita o total e adiciona o hotel, o traslado ou o seguro à mão; eles também entram como incluídos.
+  - Funciona também para pacote sem voo (hotel + traslado, por exemplo).
+
+Se o print de pacote for colado em "Montar por produto", o gerador muda sozinho para "Pacote completo" e avisa. Voltar para "Montar por produto" bloqueia o envio até cada serviço ter o seu preço.
+
 ## Como funciona
 
 - O print do pacote pode ser colado no item de voo ou no de hotel. O gerador reconhece o pacote pela linha "Preço total da reserva" (ou "total do pacote").
@@ -23,7 +37,7 @@ Novo na beta, depois da segunda auditoria. Pedido da Adriana: algumas operadoras
 ## Testes
 
 - `testes/leitor.test.js`: 9 casos novos (49 no total).
-- `testes/e2e_reauditoria.py`: casos P6-1 a P6-4 (42 verificações no total).
+- `testes/e2e_reauditoria.py`: casos P6 a P8 (63 verificações no total). O P8 cobre a escolha "Pacote completo": print na caixa do pacote, correção do total, print não reconhecido, pacote sem voo, reabertura pelo histórico e pacote vazio.
 - Exemplos fictícios em `testes/exemplos/pacote/`; PDF de teste em `testes/evidencias/reauditoria/p6-pacote-fechado.pdf`.
 - O print real que deu origem à mudança não entrou no repositório.
 

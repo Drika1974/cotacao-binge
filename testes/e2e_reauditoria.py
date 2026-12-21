@@ -124,8 +124,9 @@ with sync_playwright() as p:
     voltar(); pg.check(item('voo', 0) + ' [data-bag="b_bolsa"]'); pg.locator('[data-trok]').first.click(); pg.fill('#pac_parc', '10'); gerar(); t = folha()
     caso('P6-1', 'Depois de conferir: liberado, R$ 8.145,40 por pessoa e 10x', not bloq() and 'R$ 8.145,40 por pessoa' in t and 'em até 10x' in t, pend())
     caso('P6-1', 'PDF de teste gerado', baixa('p6-pacote-fechado.pdf'))
-    voltar(); pg.uncheck('#pac'); gerar()
-    caso('P6-2', 'Desmarcar "Montar pacote" bloqueia (o valor é do pacote inteiro)', 'pacote inteiro' in pend() and bloq(), pend())
+    caso('P6-1', 'Print de pacote muda sozinho para "Pacote completo da operadora"', pg.evaluate("document.getElementById('pc').checked"), '')
+    voltar(); pg.check('#modo_prod'); pg.wait_for_timeout(200); gerar()
+    caso('P6-2', 'Voltar para "Montar por produto" bloqueia (o valor é do pacote completo e os serviços ficam sem preço)', 'Pacote completo da operadora' in pend() and 'sem preço' in pend() and bloq(), pend())
     pg.goto(URL); pg.wait_for_timeout(500); pg.click('#novo'); pg.fill('#cliente', 'Cliente Teste'); anexa('voo', 0, PK / 'pacote_total_errado.pdf'); gerar()
     caso('P6-3', 'Total que não bate com a soma das partes bloqueia', 'não bate' in pend() and bloq(), pend())
     novo(); sem_voo(); pg.click('[data-add="hotel"]'); anexa('hotel', 0, PK / 'pacote_texto.pdf'); gerar(); t = folha()
@@ -152,6 +153,43 @@ with sync_playwright() as p:
     caso('P7-2', 'Print só com 2 adultos, cotação com criança: bloqueia e mostra a diferença', 'mostra 2 adultos' in pend() and '1 criança' in pend() and bloq(), pend())
     novo(); anexa('voo', 0, PK / 'pacote_print.png'); gerar(); voltar(); confere_resto(); gerar()
     caso('P7-3', 'Só adultos e igual ao print: não pede conferência extra', 'cobre todos os passageiros' not in pend() and not bloq(), pend())
+
+    # Opção "Pacote completo da operadora" escolhida pela agente (21/12/2026)
+    def modo_pc(): pg.check('#pc'); pg.wait_for_timeout(200)
+    def total_pc(v): pg.fill('#pc_valor', v); pg.locator('#pc_valor').dispatch_event('change'); pg.wait_for_timeout(150)
+    def conf_pax():
+        if pg.locator('[data-pacpax]:not(:checked)').count(): pg.locator('[data-pacpax]').click(); pg.wait_for_timeout(150)
+    def novo_item(k, campos):
+        pg.click(f'[data-add="{k}"]'); i = pg.locator(f'.item[data-k="{k}"]').count() - 1
+        for c, v in campos.items():
+            sel = item(k, i) + f' [data-f="{c}"]'
+            if not pg.is_visible(sel) and pg.locator(item(k, i) + ' summary').count(): pg.locator(item(k, i) + ' summary').first.click(); pg.wait_for_timeout(100)
+            pg.fill(sel, v); pg.locator(sel).dispatch_event('change')
+        return i
+    novo(); modo_pc()
+    caso('P8-1', 'Escolher "Pacote completo" mostra a caixa do pacote e esconde "Montar pacote"', pg.is_visible('#pcdrop') and pg.is_visible('#pc_valor') and not pg.is_visible('#pac'), '')
+    pg.set_input_files('#pcarq', [str(PK / 'pacote_print.png')]); gerar(); t = folha()
+    caso('P8-1', 'Print colado na caixa do pacote: serviços inclusos e total R$ 16.290,80', all(x in t for x in ['Miami (MIA)', 'Hotel Sol Mar Suites', 'Plano 60 Inter', 'R$ 16.290,80']) and 'VALOR TOTAL DO PACOTE' in t.upper(), t[:600])
+    voltar()
+    caso('P8-1', 'Valor total aparece no campo do pacote', pg.input_value('#pc_valor') == '16.290,80', pg.input_value('#pc_valor'))
+    pg.check(item('voo', 0) + ' [data-bag="b_bolsa"]'); pg.locator('[data-trok]').first.click(); pg.fill('#pac_parc', '10'); total_pc('16.000,00'); gerar(); t = folha()
+    caso('P8-1', 'Corrigir o total no campo do pacote muda a proposta (R$ 16.000,00) e libera', 'R$ 16.000,00' in t and 'R$ 16.290,80' not in t and not bloq(), pend())
+    novo(); modo_pc(); pg.set_input_files('#pcarq', [str(KIT / 'voo1.png')]); gerar()
+    caso('P8-2', 'Print que não é de pacote: avisa que não reconheceu o formato', 'não reconheci o formato' in pg.inner_text('#avisos'), pg.inner_text('#avisos'))
+    voltar(); novo_item('hotel', {'nome': 'Hotel Sol Mar', 'in': 'Seg, 12/04', 'out': 'Seg, 19/04'})
+    caso('P8-2', 'Hotel adicionado à mão entra como incluído (sem pedir preço)', 'Incluído no pacote completo' in pg.inner_text(item('hotel', 0)), pg.inner_text(item('hotel', 0))[:300])
+    pg.check(item('voo', 0) + ' [data-bag="b_bolsa"]') if not pg.is_checked(item('voo', 0) + ' [data-bag="b_bolsa"]') else None
+    pg.locator('[data-trok]').first.click(); total_pc('5.000,00'); gerar()
+    caso('P8-2', 'Sem passageiros no print: pede a conferência dos passageiros', 'não mostra quantos passageiros' in pend() and bloq(), pend())
+    voltar(); conf_pax(); gerar(); t = folha()
+    caso('P8-2', 'Conferido: liberado, só o total na proposta e hotel sem preço', not bloq() and 'R$ 5.000,00' in t and 'VALOR DA HOSPEDAGEM' not in t.upper() and 'VALOR DO AÉREO' not in t.upper(), pend())
+    novo(); modo_pc(); novo_item('hotel', {'nome': 'Pousada Mar Azul'}); novo_item('traslado', {'trecho': 'Aeroporto → Pousada'}); total_pc('3.000,00'); conf_pax(); gerar(); t = folha()
+    caso('P8-3', 'Pacote sem voo (hotel + traslado): sem seção de voos, total R$ 3.000,00, liberado', 'Voos' not in t and 'Pousada Mar Azul' in t and 'R$ 3.000,00' in t and not bloq(), pend().replace(chr(10),' | '))
+    caso('P8-3', 'PDF de teste gerado', baixa('p8-pacote-sem-voo.pdf'))
+    pg.reload(); pg.wait_for_timeout(600); pg.click('#histbox summary'); pg.click('#hist li [data-ab]'); pg.wait_for_timeout(300); t = folha()
+    caso('P8-4', 'Reaberto pelo histórico continua como pacote completo', pg.evaluate("document.getElementById('pc').checked") and 'R$ 3.000,00' in t and not bloq(), pend())
+    novo(); modo_pc(); gerar()
+    caso('P8-5', 'Pacote completo vazio: bloqueia e pede o valor total', 'digite o valor total do pacote' in pend() and bloq(), pend())
 
     caso('--', 'Nenhum erro de JavaScript', not erros, erros[:3])
     b.close()
