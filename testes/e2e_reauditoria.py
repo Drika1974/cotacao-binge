@@ -227,6 +227,18 @@ with sync_playwright() as p:
     novo(); sem_voo(); pg.click('[data-add="carro"]'); pg.wait_for_timeout(100)
     caso('P12-2', 'Por produto: dá para adicionar um aluguel de carro avulso', pg.locator('.item[data-k="carro"]').count() == 1, '')
 
+    # Dados do cliente primeiro (21/12/2026)
+    pg.goto(URL); pg.wait_for_timeout(500); pg.click('#novo')
+    ordem = pg.evaluate("[...document.querySelectorAll('.card.step h2')].map(h=>h.textContent.trim())")
+    caso('P14-1', 'Primeiro passo é "Dados do cliente" (nome, telefone, data e passageiros)', ordem[0].endswith('Dados do cliente') and pg.evaluate("['cliente','tel','data','pax_a'].every(i=>document.getElementById(i).closest('.card.step')===document.querySelector('.card.step'))"), ordem)
+    pg.fill('#cliente', 'Cliente Teste'); pg.fill('#tel', '11999998888'); pg.locator('#tel').dispatch_event('change'); pg.fill('#data', '10/01/2027'); pg.locator('#data').dispatch_event('input'); pg.fill('#pax_a', '2')
+    caso('P14-1', 'Telefone formatado como (11) 99999-8888', pg.input_value('#tel') == '(11) 99999-8888', pg.input_value('#tel'))
+    pg.check('#pc'); pg.wait_for_timeout(150); pg.set_input_files('#pcarq', [str(PK / 'pacote_print.png')]); gerar(); t = folha()
+    caso('P14-2', 'Telefone não sai na proposta', '99999-8888' not in t, '')
+    caso('P14-2', 'Data digitada antes fica, e o gerador avisa que não bate com os voos lidos', pg.inner_text('#sheet .top').count('10/01/2027') == 1 and 'não bate com a dos voos lidos' in pg.inner_text('#avisos'), pg.inner_text('#avisos'))
+    pg.reload(); pg.wait_for_timeout(600); pg.click('#histbox summary'); pg.fill('#busca', '99998888'); pg.wait_for_timeout(200)
+    caso('P14-3', 'Histórico mostra o telefone e acha a cotação pelo número', pg.locator('#hist li').count() >= 1 and '(11) 99999-8888' in pg.inner_text('#hist'), pg.inner_text('#hist')[:200])
+
     caso('--', 'Nenhum erro de JavaScript', not erros, erros[:3])
     b.close()
 srv.shutdown()

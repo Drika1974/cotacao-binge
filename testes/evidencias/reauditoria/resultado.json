@@ -468,6 +468,36 @@
   "obs": ""
  },
  {
+  "caso": "P14-1",
+  "verificacao": "Primeiro passo é \"Dados do cliente\" (nome, telefone, data e passageiros)",
+  "ok": true,
+  "obs": "['1 Dados do cliente', '2 Monte a cotação', '3 Destino e observações', '4 Contato e gerar']"
+ },
+ {
+  "caso": "P14-1",
+  "verificacao": "Telefone formatado como (11) 99999-8888",
+  "ok": true,
+  "obs": "(11) 99999-8888"
+ },
+ {
+  "caso": "P14-2",
+  "verificacao": "Telefone não sai na proposta",
+  "ok": true,
+  "obs": ""
+ },
+ {
+  "caso": "P14-2",
+  "verificacao": "Data digitada antes fica, e o gerador avisa que não bate com os voos lidos",
+  "ok": true,
+  "obs": "Confira:\nForma de pagamento do pacote não informada (parcelas ou condições de pagamento).\nA data da viagem digitada (10/01/2027) não bate com a dos voos lidos (12/04/2027 a 19/04/2027). Confira.\nPacote fechado: li 2 trechos de voo, hotel Hotel Sol Mar Suites, traslado, seguro Seguro Viagem Plano 60 "
+ },
+ {
+  "caso": "P14-3",
+  "verificacao": "Histórico mostra o telefone e acha a cotação pelo número",
+  "ok": true,
+  "obs": "Cliente Teste Miami (11) 99999-8888\n21/12/2026, 09:52:26\nAbrir\nDuplicar\nExcluir"
+ },
+ {
   "caso": "--",
   "verificacao": "Nenhum erro de JavaScript",
   "ok": true,

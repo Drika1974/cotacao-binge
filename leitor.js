@@ -334,7 +334,8 @@ function lerCarro(txt){const L=linhas(txt),n=tira(txt),o={};
    Cada serviço vem sem preço próprio; o valor é do pacote inteiro. Devolve null quando o texto não é esse tipo de print. */
 function valorPacote(l){const m=String(l).match(/R\$\s*([\d][\d.,\s]*\d)/i);if(!m)return null;const t=m[1].replace(/\s+/g,'');
  const c=t.match(/^(\d{1,3}(?:[.,]?\d{3})*)[.,](\d{2})$/);if(c)return +(c[1].replace(/\D/g,''))+(+c[2])/100;const v=numero(t);return isNaN(v)?null:v}
-const tiraIcone=l=>String(l).replace(/^[^A-Za-zÀ-ú0-9]*(?:[A-Za-zÀ-ú](?=\s))?\s*/,'').replace(/^[^A-Za-zÀ-ú0-9]+/,'').trim();
+/* Ícone do print lido pelo OCR como um caractere solto no começo (É, T, 7, &, =, »). Artigos A, O e E ficam. */
+const tiraIcone=l=>String(l).replace(/^[^A-Za-zÀ-ú0-9]*/,'').replace(/^(?![AOE]\s)[A-Za-zÀ-ú0-9](?=\s+[A-Za-zÀ-ú])\s+/,'').replace(/^[^A-Za-zÀ-ú0-9]+/,'').trim();
 const FRASE_PAC=/(preco\s*tota\S?\s*da\s*reserva|valor\s*total\s*do\s*pacote|preco\s*total\s*do\s*pacote|total\s*do\s*pacote)/;
 function lerPacote(txt,op){op=op||{};const n=tira(txt);
  const L=linhas(txt),out={voos:[],hotel:null,traslados:[],seguros:[],carros:[],adultos:0,avisos:[]};
