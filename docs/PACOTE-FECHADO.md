@@ -17,6 +17,7 @@ Novo na beta, depois da segunda auditoria. Pedido da Adriana: algumas operadoras
   - marcar a bagagem, porque no print ela aparece só como ícone;
   - conferir os trechos lidos de imagem;
   - informar as parcelas.
+- Com criança ou bebê, ou quando os passageiros do print não batem com os da cotação, o envio fica bloqueado até a agente conferir se o total cobre todos (ver `docs/VALIDACAO-20-12-CORRECOES.md`).
 - Quando a data de saída do print não bate com o check-out do hotel, aparece um aviso para conferir as noites.
 
 ## Testes

@@ -40,14 +40,15 @@ Página única (HTML + JavaScript) que monta orçamentos de viagem no modelo par
 Os testes usam `beta/` quando a pasta existe (ramo `main`) e a raiz nos outros casos. A primeira linha mostra o arquivo testado. `LEITOR=...` e `BINGE_SITE=...` forçam outro caminho.
 
 ```bash
-node testes/leitor.test.js              # 49 casos do interpretador
+node testes/leitor.test.js              # 51 casos do interpretador
 node --test testes/chatgpt/voos.test.js # 5 testes do ramo ajuste/voos-mes-abreviado
 cd testes && npm i && cd ..             # bibliotecas de exportação para o teste
 python3 testes/gerar_exemplos.py        # gera os exemplos fictícios
 python3 testes/e2e_auditoria.py         # 30 verificações no navegador (Playwright + Chromium)
 python3 testes/e2e_roteiro_chatgpt.py   # roteiro do ChatGPT, casos 01 a 15 (35 verificações)
-python3 testes/e2e_reauditoria.py       # segunda auditoria, páginas 2 a 4 e pacote fechado (42 verificações, gera PDFs de teste)
+python3 testes/e2e_reauditoria.py       # segunda auditoria, páginas 2 a 4 e pacote fechado (50 verificações, gera PDFs de teste)
+python3 testes/e2e_celular.py           # prévia em 390 e 360 px e PDF igual ao do computador (36 verificações)
 (cd testes/chatgpt && node verificar.cjs ../../beta/leitor.js)   # kit do ChatGPT: 12 casos (no ramo correcoes-auditoria: ../../leitor.js)
 ```
 
-Relatórios: `docs/AUDITORIA-CORRECOES.md` (09/12) e `docs/REAUDITORIA-CORRECOES.md` (10/12).
+Relatórios: `docs/AUDITORIA-CORRECOES.md` (09/12), `docs/REAUDITORIA-CORRECOES.md` (10/12), `docs/PACOTE-FECHADO.md` e `docs/VALIDACAO-20-12-CORRECOES.md` (20/12).

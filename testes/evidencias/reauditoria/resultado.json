@@ -246,6 +246,54 @@
   "obs": "ORÇAMENTO DE PACOTE DE VIAGEM\nCliente Teste\nSão Paulo → Miami · ida e volta · 7 noites\nDATA\n12/04/2027 a 19/04/2027\nPASSAGEIROS\n2 adultos\nREGIME\nCafé da manhã\nCOTADO EM\n20/12/2026\nVoos\nIDA\nSEG, 12/04\n08h30\nSão Paulo (GRU)\n16h10\nMiami (MIA)\nVOLTA\nSEG, 19/04\n22h15\nMiami (MIA)\n07h05\nSão Paulo (GRU) · 2"
  },
  {
+  "caso": "P7-1",
+  "verificacao": "Print com criança: passageiros lidos (2 adultos e 1 criança)",
+  "ok": true,
+  "obs": "2 adultos e 1 criança"
+ },
+ {
+  "caso": "P7-1",
+  "verificacao": "Com criança, bloqueia até conferir os passageiros do pacote",
+  "ok": true,
+  "obs": "Antes de enviar ao cliente, resolva:\nPacote: pacote com 2 adultos, 1 criança. A tarifa de criança e bebê muda por idade. Confira no print se o preço total cobre todos os passageiros e as idades, e marque a conferência no item de voo."
+ },
+ {
+  "caso": "P7-1",
+  "verificacao": "Valor por pessoa não aparece (não dá para dividir com criança)",
+  "ok": true,
+  "obs": "2 adultos\nTraslado\nSEG, 12/04 ÀS 16H10\nAeroporto de Miami (MIA) → Hotel\nPrivativo\nVeículo para 1 a 4 passageiros\n1 trecho (só ida)\nAtendimento das 7h às 22h\n2 adultos\nVALOR TOTAL DO PACOTE\nR$ 16.290,80\nem até 10x sem juros no cartão de crédito\n2 adultos e 1 criança\nVamos reservar essa viagem?\nWHATSA"
+ },
+ {
+  "caso": "P7-1",
+  "verificacao": "Conferido: liberado",
+  "ok": true,
+  "obs": "Sem pendências que impeçam o envio. Mesmo assim, confira com a oferta original."
+ },
+ {
+  "caso": "P7-1",
+  "verificacao": "PDF de teste gerado",
+  "ok": true,
+  "obs": ""
+ },
+ {
+  "caso": "P7-1",
+  "verificacao": "Mudou a composição (2 crianças): a conferência perde a validade e bloqueia",
+  "ok": true,
+  "obs": "Antes de enviar ao cliente, resolva:\nPacote: o print mostra 2 adultos, 1 criança, mas a cotação tem 2 adultos, 2 crianças. Confira no print se o preço total cobre todos os passageiros e as idades, e marque a conferência no item de voo."
+ },
+ {
+  "caso": "P7-2",
+  "verificacao": "Print só com 2 adultos, cotação com criança: bloqueia e mostra a diferença",
+  "ok": true,
+  "obs": "Antes de enviar ao cliente, resolva:\nPacote: o print mostra 2 adultos, mas a cotação tem 2 adultos, 1 criança. Confira no print se o preço total cobre todos os passageiros e as idades, e marque a conferência no item de voo."
+ },
+ {
+  "caso": "P7-3",
+  "verificacao": "Só adultos e igual ao print: não pede conferência extra",
+  "ok": true,
+  "obs": "Sem pendências que impeçam o envio. Mesmo assim, confira com a oferta original."
+ },
+ {
   "caso": "--",
   "verificacao": "Nenhum erro de JavaScript",
   "ok": true,

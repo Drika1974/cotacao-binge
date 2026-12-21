@@ -364,7 +364,11 @@ function lerPacote(txt){const n=tira(txt);
  if(val!=null){pz.valor=brTxt(val);pz.original=pz.valor}
  out.total=pz.valor;out.soma=soma;out.confere=!pz.conflito&&val!=null&&soma!=null;out._preco=pz;
  out.partes={pacote:base,encargos:enc,taxas:tx};
- const adm=n.match(/(\d+)\s*adulto/g);if(adm)adm.forEach(x=>{const k=+x.match(/\d+/)[0];if(k>out.adultos)out.adultos=k});
+ const maior=re=>{let m=0;(n.match(re)||[]).forEach(x=>{const k=+x.match(/\d+/)[0];if(k>m)m=k});return m};
+ out.adultos=Math.max(out.adultos,maior(/(\d+)\s*(adulto|adt\b|adult)/g));
+ out.criancas=maior(/(\d+)\s*(crianca|chd\b|child|menor)/g);out.bebes=maior(/(\d+)\s*(bebe|inf\b|infant|colo)/g);
+ out.paxLido=out.adultos>0;
+ if(/(crianca|child|chd\b|bebe|infant|menor de|\binf\b)/.test(n)&&!out.criancas&&!out.bebes)out.criancasSemNumero=true;
  return (out.voos.length||out.hotel)?out:null}
 g.LeitorBinge={lerPacote,montar,lerTabela,lerCartao,lerHotel,lerSeguro,lerPasseio,lerTraslado,valores,precos,numero};
 

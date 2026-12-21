@@ -89,5 +89,6 @@ with sync_playwright() as pw:
     pg.set_content(pacote('16.290,80')); pg.screenshot(path=str(K / 'pacote_print.png'), full_page=True)
     pg.set_content(pacote('16.290,80')); pg.pdf(path=str(K / 'pacote_texto.pdf'), format='A4', landscape=True)
     pg.set_content(pacote('16.209,80')); pg.pdf(path=str(K / 'pacote_total_errado.pdf'), format='A4', landscape=True)
+    pg.set_content(pacote('16.290,80').replace('2 adulto(s)', '2 adulto(s), 1 criança(s)')); pg.screenshot(path=str(K / 'pacote_criancas.png'), full_page=True)
     b.close()
 print('exemplos de pacote gerados em', K)
