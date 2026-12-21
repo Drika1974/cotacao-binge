@@ -1,6 +1,30 @@
 # Pendências
 
-Atualizado em 10/12/2026, depois das correções da segunda auditoria (ver `docs/REAUDITORIA-CORRECOES.md`).
+Atualizado em 21/12/2026.
+
+**Versão de testes:** https://drika1974.github.io/cotacao-binge/beta/, na pasta `beta/` do ramo `main`. Ela tem todas as mudanças abaixo.
+**Versão em uso:** a raiz do site e o gerador dentro do Claude. Nenhuma das duas mudou desde `b9c63cb`, a versão anterior às auditorias.
+
+## Registro de alterações
+
+Toda alteração no gerador entra aqui na mesma entrega, com a data, o que mudou, onde está e o que falta validar.
+
+| Data | O que mudou | Onde está | O que falta validar |
+|---|---|---|---|
+| 09/12/2026 | Correções da primeira auditoria do ChatGPT: pendências que bloqueiam o envio, rascunho com marca d'água, câmbio, bagagem por voo e revisão de cotação duplicada. | Versão de testes | Validado pelo ChatGPT em 10/12 (103 verificações). Falta a publicação na versão em uso. |
+| 10/12/2026 | Correções da segunda auditoria: preços sem ponto de milhar, preço por pessoa e por diária, câmbio, voo colado à data, bagagem ao trocar o print e proposta vazia. | Versão de testes | Validado pelo ChatGPT em 20/12. Falta a publicação na versão em uso. |
+| 20/12/2026 | Leitura de pacote fechado: voo, hotel, traslado e seguro com um só preço total, todos como incluídos. | Versão de testes | Validado pelo ChatGPT em 20/12. Faltam prints de pacote de outras operadoras. |
+| 20/12/2026 | Prévia sem corte no celular, bloqueio de pacote com criança até a conferência dos passageiros e jsPDF 4.2.1. | Versão de testes | Nova validação do ChatGPT, celular físico e WhatsApp, pacote real com criança. |
+| 20/12/2026 | Selo "Versão de teste · 20/12" no topo da beta. | Versão de testes | Tirar o selo quando a beta for para a versão em uso. |
+| 21/12/2026 | Escolha no topo entre "Montar por produto" e "Pacote completo da operadora", com caixa própria para o print e o valor total do pacote. | Versão de testes | Validação do ChatGPT e uso real pela Adriana e pela Thalyta. |
+| 21/12/2026 | Caixa de juros renomeada para "Tem juros (deixe desmarcado: sem juros)", com a frase de como sai na proposta. | Versão de testes | Conferir no uso se ficou claro. |
+| 21/12/2026 | Campo livre "Condições de pagamento" no pacote e em cada item, que substitui a frase das parcelas na proposta. | Versão de testes | Conferir com as condições reais de cada operadora. |
+| 21/12/2026 | Pacote reconhecido mesmo sem a linha "Preço total da reserva" e traslado de chegada e saída lido como ida e volta. | Versão de testes | Refazer a cotação da Jéssica (Salvador) com o print inteiro e conferir se o total é lido. |
+| 21/12/2026 | Traço pontilhado entre os horários dos voos trocado por um aviãozinho dourado. | Versão de testes | Ver a aparência no PDF aberto no celular e no WhatsApp. |
+| 21/12/2026 | Abaixo do nome do cliente, só o destino e uma frase para inspirar (sugestão automática, editável). | Versão de testes | Revisar as frases sugeridas e incluir os destinos mais vendidos. |
+| 21/12/2026 | Novo produto "Aluguel de carro", lido também dentro do pacote (ex.: Las Vegas com carro e sem traslado). | Versão de testes | Testar com o print real do pacote de Las Vegas e com um print avulso de locadora. |
+| 21/12/2026 | Este registro de alterações e a regra de atualizá-lo em toda entrega (`CLAUDE.md`). | Só documentação | Nada a validar. |
+
 
 ## Esperando a Binge ou o ChatGPT
 
@@ -8,7 +32,7 @@ Atualizado em 10/12/2026, depois das correções da segunda auditoria (ver `docs
 - [ ] **Casos 16 e 17 do roteiro:** criança, bebê, tarifa individual, taxas locais e juros; duas contas autorizadas; celular real e WhatsApp.
 - [ ] **Validação da Binge** (página 5 da auditoria e seção 7 do relatório de correções):
   - regras de câmbio: quem define a taxa, se há spread e se o valor é arredondado;
-  - parcelamento por operadora;
+  - parcelamento por operadora (já existe o campo livre "Condições de pagamento"; falta confirmar se cobre todos os casos);
   - preço de crianças e bebês (hoje, com criança ou bebê, a agente digita o total quando o print é por pessoa);
   - texto padrão da validade;
   - aparência da proposta recebida no WhatsApp num celular de verdade.
@@ -21,7 +45,7 @@ Atualizado em 10/12/2026, depois das correções da segunda auditoria (ver `docs
 - [ ] **Nova validação do ChatGPT** (incluindo o pacote fechado) da versão beta (`/beta/`) antes de substituir a versão em uso.
 - [ ] **Celular físico e WhatsApp:** gerar, baixar e enviar o PDF num Android e num iPhone, e abrir no aparelho de quem recebe.
 - [ ] **Outras operadoras:** rodar os mesmos casos com prints reais da Oner, Azul Viagens e Trend (fora do repositório público).
-- [ ] **Publicar na versão em uso** (raiz do site e gerador dentro do Claude) só depois da aprovação.
+- [ ] **Publicar na versão em uso** (raiz do site e gerador dentro do Claude) só depois da aprovação, e tirar o selo "Versão de teste".
 
 ## Leitura dos prints
 
