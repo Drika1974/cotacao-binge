@@ -14,6 +14,8 @@ Atualizado em 10/12/2026, depois das correções da segunda auditoria (ver `docs
   - aparência da proposta recebida no WhatsApp num celular de verdade.
 - [x] **Segunda auditoria do ChatGPT** (10/12/2026): preços sem milhar, por pessoa, diária, câmbio, voo colado à data, bagagem ao trocar print e proposta vazia corrigidos e cobertos por `testes/e2e_reauditoria.py`.
 - [x] **Pacote fechado** (20/12/2026): print com voo, hotel, traslado e seguro e um só total. Ver `docs/PACOTE-FECHADO.md`.
+- [x] **Validação de 20/12:** prévia no celular, pacote com crianças e jsPDF 4.2.1. Ver `docs/VALIDACAO-20-12-CORRECOES.md`.
+- [ ] **Pacote real com criança:** rodar de novo quando houver um print real.
 - [ ] **Outros formatos de pacote:** testar com prints de pacote de outras operadoras.
 - [ ] **Nova validação do ChatGPT** (incluindo o pacote fechado) da versão beta (`/beta/`) antes de substituir a versão em uso.
 - [ ] **Celular físico e WhatsApp:** gerar, baixar e enviar o PDF num Android e num iPhone, e abrir no aparelho de quem recebe.

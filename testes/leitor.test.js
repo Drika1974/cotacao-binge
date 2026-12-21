@@ -90,6 +90,8 @@ caso('Pacote: seguro com plano e faixa de idade', () => (pk.seguros.length === 1
 caso('Pacote: "R$ 16.290. 80" lido como 16.290,80 e confere com a soma', () => (pk.total === '16.290,80' && pk.confere && pk.adultos === 2) || pk);
 caso('Pacote: total que não bate com a soma vira conflito', () => { const r = L.lerPacote(PAC.replace('16.290. 80', '16.209,80')); return (r._preco.conflito && /não bate/.test(r._preco.avisos[0])) || r._preco; });
 caso('Pacote: total ilegível usa a soma, mas pede conferência', () => { const r = L.lerPacote(PAC.replace('R$ 16.290. 80', 'R$ ---')); return (r.total === '16.290,80' && r._preco.conflito) || r._preco; });
+caso('Pacote com criança: conta 2 adultos e 1 criança', () => { const r = L.lerPacote(PAC.replace(/2 adulto\(s\)/g, '2 adulto(s), 1 criança(s)')); return (r.adultos === 2 && r.criancas === 1 && r.bebes === 0) || r; });
+caso('Pacote que cita criança sem número: marca para conferir', () => { const r = L.lerPacote(PAC.replace('Encargos', 'Tarifa de criança sob consulta\nEncargos')); return r.criancasSemNumero === true || r; });
 caso('Pacote: print comum de voo não é tratado como pacote', () => L.lerPacote('AZ 675 12/12/2026 - 15:45 13/12/2026 - 06:40 São Paulo - Guarulhos Roma\nTotal R$ 5.000,00') === null);
 
 console.log(`\n${ok} passaram, ${falhas} falharam`);

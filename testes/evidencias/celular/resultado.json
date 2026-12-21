@@ -1,0 +1,218 @@
+[
+ {
+  "caso": "C-voo-1280",
+  "verificacao": "No computador a folha fica no tamanho normal",
+  "ok": true,
+  "obs": "{'fonte_min_px': 8.7, 'vw': 1280, 'sw': 1280, 'frame': 418, 'escala': 1, 'fora': [], 'nfora': 0}"
+ },
+ {
+  "caso": "C-voo-1280",
+  "verificacao": "PDF liberado depois das conferências",
+  "ok": true,
+  "obs": "Sem pendências que impeçam o envio. Mesmo assim, confira com a oferta original."
+ },
+ {
+  "caso": "C-voo-1280",
+  "verificacao": "Depois de baixar, a prévia continua encaixada",
+  "ok": true,
+  "obs": "{'fonte_min_px': 8.7, 'vw': 1280, 'sw': 1280, 'frame': 418, 'escala': 1, 'fora': [], 'nfora': 0}"
+ },
+ {
+  "caso": "C-voo-1280",
+  "verificacao": "Nenhum erro de JavaScript",
+  "ok": true,
+  "obs": "[]"
+ },
+ {
+  "caso": "C-voo-390",
+  "verificacao": "Folha inteira na tela, sem corte à direita",
+  "ok": true,
+  "obs": "{'fonte_min_px': 7.7, 'vw': 390, 'sw': 390, 'frame': 374, 'escala': 0.8942, 'fora': [], 'nfora': 0}"
+ },
+ {
+  "caso": "C-voo-390",
+  "verificacao": "Reduzida o suficiente para caber e ainda legível (≥ 80%, menor letra ≥ 7 px)",
+  "ok": true,
+  "obs": "{'fonte_min_px': 7.7, 'vw': 390, 'sw': 390, 'frame': 374, 'escala': 0.8942, 'fora': [], 'nfora': 0}"
+ },
+ {
+  "caso": "C-voo-390",
+  "verificacao": "Horários dos voos visíveis",
+  "ok": true,
+  "obs": "{'t': '08h00', 'r': 135.30575561523438, 'vw': 390}"
+ },
+ {
+  "caso": "C-voo-390",
+  "verificacao": "PDF liberado depois das conferências",
+  "ok": true,
+  "obs": "Sem pendências que impeçam o envio. Mesmo assim, confira com a oferta original."
+ },
+ {
+  "caso": "C-voo-390",
+  "verificacao": "Depois de baixar, a prévia continua encaixada",
+  "ok": true,
+  "obs": "{'fonte_min_px': 7.7, 'vw': 390, 'sw': 390, 'frame': 374, 'escala': 0.8942, 'fora': [], 'nfora': 0}"
+ },
+ {
+  "caso": "C-voo-390",
+  "verificacao": "Nenhum erro de JavaScript",
+  "ok": true,
+  "obs": "[]"
+ },
+ {
+  "caso": "C-voo-360",
+  "verificacao": "Folha inteira na tela, sem corte à direita",
+  "ok": true,
+  "obs": "{'fonte_min_px': 7.1, 'vw': 360, 'sw': 360, 'frame': 344, 'escala': 0.8221, 'fora': [], 'nfora': 0}"
+ },
+ {
+  "caso": "C-voo-360",
+  "verificacao": "Reduzida o suficiente para caber e ainda legível (≥ 80%, menor letra ≥ 7 px)",
+  "ok": true,
+  "obs": "{'fonte_min_px': 7.1, 'vw': 360, 'sw': 360, 'frame': 344, 'escala': 0.8221, 'fora': [], 'nfora': 0}"
+ },
+ {
+  "caso": "C-voo-360",
+  "verificacao": "Horários dos voos visíveis",
+  "ok": true,
+  "obs": "{'t': '08h00', 'r': 125.12161636352539, 'vw': 360}"
+ },
+ {
+  "caso": "C-voo-360",
+  "verificacao": "PDF liberado depois das conferências",
+  "ok": true,
+  "obs": "Sem pendências que impeçam o envio. Mesmo assim, confira com a oferta original."
+ },
+ {
+  "caso": "C-voo-360",
+  "verificacao": "Depois de baixar, a prévia continua encaixada",
+  "ok": true,
+  "obs": "{'fonte_min_px': 7.1, 'vw': 360, 'sw': 360, 'frame': 344, 'escala': 0.8221, 'fora': [], 'nfora': 0}"
+ },
+ {
+  "caso": "C-voo-360",
+  "verificacao": "Nenhum erro de JavaScript",
+  "ok": true,
+  "obs": "[]"
+ },
+ {
+  "caso": "C-voo-390",
+  "verificacao": "PDF baixado no celular igual ao do computador (páginas e tamanho)",
+  "ok": true,
+  "obs": "([(311.8, 826.7)], [(311.8, 826.7)])"
+ },
+ {
+  "caso": "C-voo-360",
+  "verificacao": "PDF baixado no celular igual ao do computador (páginas e tamanho)",
+  "ok": true,
+  "obs": "([(311.8, 826.7)], [(311.8, 826.7)])"
+ },
+ {
+  "caso": "C-pacote-1280",
+  "verificacao": "No computador a folha fica no tamanho normal",
+  "ok": true,
+  "obs": "{'fonte_min_px': 8.7, 'vw': 1280, 'sw': 1280, 'frame': 418, 'escala': 1, 'fora': [], 'nfora': 0}"
+ },
+ {
+  "caso": "C-pacote-1280",
+  "verificacao": "PDF liberado depois das conferências",
+  "ok": true,
+  "obs": "Sem pendências que impeçam o envio. Mesmo assim, confira com a oferta original."
+ },
+ {
+  "caso": "C-pacote-1280",
+  "verificacao": "Depois de baixar, a prévia continua encaixada",
+  "ok": true,
+  "obs": "{'fonte_min_px': 8.7, 'vw': 1280, 'sw': 1280, 'frame': 418, 'escala': 1, 'fora': [], 'nfora': 0}"
+ },
+ {
+  "caso": "C-pacote-1280",
+  "verificacao": "Nenhum erro de JavaScript",
+  "ok": true,
+  "obs": "[]"
+ },
+ {
+  "caso": "C-pacote-390",
+  "verificacao": "Folha inteira na tela, sem corte à direita",
+  "ok": true,
+  "obs": "{'fonte_min_px': 7.7, 'vw': 390, 'sw': 390, 'frame': 374, 'escala': 0.8942, 'fora': [], 'nfora': 0}"
+ },
+ {
+  "caso": "C-pacote-390",
+  "verificacao": "Reduzida o suficiente para caber e ainda legível (≥ 80%, menor letra ≥ 7 px)",
+  "ok": true,
+  "obs": "{'fonte_min_px': 7.7, 'vw': 390, 'sw': 390, 'frame': 374, 'escala': 0.8942, 'fora': [], 'nfora': 0}"
+ },
+ {
+  "caso": "C-pacote-390",
+  "verificacao": "Horários dos voos visíveis",
+  "ok": true,
+  "obs": "{'t': '08h30', 'r': 135.30575561523438, 'vw': 390}"
+ },
+ {
+  "caso": "C-pacote-390",
+  "verificacao": "PDF liberado depois das conferências",
+  "ok": true,
+  "obs": "Sem pendências que impeçam o envio. Mesmo assim, confira com a oferta original."
+ },
+ {
+  "caso": "C-pacote-390",
+  "verificacao": "Depois de baixar, a prévia continua encaixada",
+  "ok": true,
+  "obs": "{'fonte_min_px': 7.7, 'vw': 390, 'sw': 390, 'frame': 374, 'escala': 0.8942, 'fora': [], 'nfora': 0}"
+ },
+ {
+  "caso": "C-pacote-390",
+  "verificacao": "Nenhum erro de JavaScript",
+  "ok": true,
+  "obs": "[]"
+ },
+ {
+  "caso": "C-pacote-360",
+  "verificacao": "Folha inteira na tela, sem corte à direita",
+  "ok": true,
+  "obs": "{'fonte_min_px': 7.1, 'vw': 360, 'sw': 360, 'frame': 344, 'escala': 0.8221, 'fora': [], 'nfora': 0}"
+ },
+ {
+  "caso": "C-pacote-360",
+  "verificacao": "Reduzida o suficiente para caber e ainda legível (≥ 80%, menor letra ≥ 7 px)",
+  "ok": true,
+  "obs": "{'fonte_min_px': 7.1, 'vw': 360, 'sw': 360, 'frame': 344, 'escala': 0.8221, 'fora': [], 'nfora': 0}"
+ },
+ {
+  "caso": "C-pacote-360",
+  "verificacao": "Horários dos voos visíveis",
+  "ok": true,
+  "obs": "{'t': '08h30', 'r': 125.12161636352539, 'vw': 360}"
+ },
+ {
+  "caso": "C-pacote-360",
+  "verificacao": "PDF liberado depois das conferências",
+  "ok": true,
+  "obs": "Sem pendências que impeçam o envio. Mesmo assim, confira com a oferta original."
+ },
+ {
+  "caso": "C-pacote-360",
+  "verificacao": "Depois de baixar, a prévia continua encaixada",
+  "ok": true,
+  "obs": "{'fonte_min_px': 7.1, 'vw': 360, 'sw': 360, 'frame': 344, 'escala': 0.8221, 'fora': [], 'nfora': 0}"
+ },
+ {
+  "caso": "C-pacote-360",
+  "verificacao": "Nenhum erro de JavaScript",
+  "ok": true,
+  "obs": "[]"
+ },
+ {
+  "caso": "C-pacote-390",
+  "verificacao": "PDF baixado no celular igual ao do computador (páginas e tamanho)",
+  "ok": true,
+  "obs": "([(311.8, 1319.2)], [(311.8, 1319.2)])"
+ },
+ {
+  "caso": "C-pacote-360",
+  "verificacao": "PDF baixado no celular igual ao do computador (páginas e tamanho)",
+  "ok": true,
+  "obs": "([(311.8, 1319.2)], [(311.8, 1319.2)])"
+ }
+]

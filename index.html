@@ -156,7 +156,7 @@ details.card>summary:before{content:"▸";transition:transform .15s}details[open
 #sheet.rasc:after{content:"RASCUNHO · NÃO ENVIAR";position:absolute;top:38%;left:-20px;right:-20px;text-align:center;transform:rotate(-24deg);font:800 34px Poppins,Arial;color:rgba(192,57,43,.28);letter-spacing:.08em;pointer-events:none}
 #sheet{position:relative}
 .frame{width:fit-content;max-width:100%;margin:0 auto;overflow:auto;border-radius:14px;border:1px solid var(--line);background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.12)}
-.sw{position:relative;width:416px}
+.sw{position:relative;width:416px;transform-origin:top left}@media(max-width:600px){body.prev .wrap{padding-left:8px;padding-right:8px}}
 .conf2{display:grid;grid-template-columns:auto;gap:18px;justify-content:center}
 #origem:empty{display:none}
 #origem{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;max-height:85vh;overflow:auto}
@@ -229,7 +229,7 @@ details.card>summary:before{content:"▸";transition:transform .15s}details[open
 </style>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="lib/jspdf.umd.min.js"></script><!-- jsPDF 4.2.1, servido junto com a página -->
 <script src="ocr/tesseract.min.js"></script>
 <script src="leitor.js"></script>
 <script>
@@ -322,6 +322,7 @@ function renderItens(){const pac=$('pac').checked;
 function bagEd(o){const ch=(k,t)=>`<label class="chip${o[k]?' on':''}"><input type="checkbox" data-bag="${k}"${o[k]?' checked':''}> ${t}</label>`;
  return `<div class="sub3">Bagagem desta tarifa (por passageiro) <span class="msg" style="font-weight:400">· marque só o que a tarifa inclui</span></div><div class="row">${ch('b_bolsa','Bolsa ou mochila')}${ch('b_mao','Bagagem de mão 10 kg')}${ch('b_desp','Mala despachada 23 kg')}<select data-bagq aria-label="Quantidade de malas despachadas" style="width:auto;margin:0">${[1,2,3].map(n=>`<option value="${n}"${String(o.b_qd)===String(n)?' selected':''}>${n} mala${n>1?'s':''}</option>`).join('')}</select></div>`}
 function vooEd(o,key){const duv=o.voos.some(v=>v.duvida||v.nota);return `${o.voos.length?`<div class="lido">${o.voos.length} voo(s) lido(s): ${esc([...new Set(o.voos.map(v=>v.cia).filter(Boolean))].join(' + '))}</div>`:''}
+ ${o.pacTotal&&(pacPaxPend(o)||o.pacPaxOk)?`<div class="alerta"${pacPaxPend(o)?'':' style="background:#eef7f0;border-color:#2e8b57"'}>${pacPaxPend(o)?'<b>Passageiros do pacote:</b> '+esc(pacPaxPend(o)):'Passageiros do pacote conferidos.'}<label class="chk"><input type="checkbox" data-pacpax${o.pacPaxOk===paxChave(paxForm())?' checked':''}> Conferi: o preço total do pacote cobre ${esc(paxTxt(paxForm()))}, com as idades informadas</label></div>`:''}
  ${o.voos.length&&(o.fonteImg||duv)?`<label class="chk"><input type="checkbox" data-trok${o.trOk?' checked':''}> Conferi número, data, horário e aeroportos de cada trecho com a oferta original</label>`:''}
  <details class="hed" data-ab="${key}"${abertos.has(key)?' open':''}><summary>Voos (preencha ou corrija)</summary>
  ${o.voos.map((v,j)=>`<div class="leg" data-l="${j}">${LEG.map(([n,l])=>n==='sentido'?`<label>${l}<select autocomplete="off" data-g="sentido"><option${v.sentido==='Ida'?' selected':''}>Ida</option><option${v.sentido==='Volta'?' selected':''}>Volta</option></select></label>`:`<label>${l}<input autocomplete="off" data-g="${n}" value="${esc(v[n])}"></label>`).join('')}${v.duvida||v.nota?`<div class="alerta" style="grid-column:1/-1">${esc(v.duvida||v.nota)}${v.linha?`<br><span class="msg">Linha lida: “${esc(v.linha)}”</span>`:''}</div>`:''}<div class="row"><button class="x" data-delv="${j}">Remover voo</button></div></div>`).join('')}
@@ -354,6 +355,7 @@ $('itens').addEventListener('change',e=>{if(e.target.dataset.cumul){cumul[e.targ
  else if(t.hasAttribute('data-sc')){it.o.semCusto=t.checked;renderItens()}
  else if(t.hasAttribute('data-juros')){it.o.juros=t.checked}
  else if(t.hasAttribute('data-trok')){it.o.trOk=t.checked;renderItens()}
+ else if(t.hasAttribute('data-pacpax')){it.o.pacPaxOk=t.checked?paxChave(paxForm()):'';renderItens()}
  else if(t.dataset.bag){it.o[t.dataset.bag]=t.checked;t.closest('.chip').classList.toggle('on',t.checked)}
  else if(t.hasAttribute('data-bagq')){it.o.b_qd=t.value;if(!it.o.b_desp){it.o.b_desp=true;renderItens()}}
  else if(t.dataset.v==='valor'){const n=num(t.value);if(n!=null){it.o.valor=brTxt(n);t.value=it.o.valor}somaPacote()}
@@ -394,7 +396,7 @@ function compoePax(){const a=+$('pax_a').value||0,c=+$('pax_c').value||0,b=+$('p
 function lerPax(){if($('pax_a').value||$('pax_c').value||$('pax_b').value||!$('pax').value)return;const v=$('pax').value;
  const a=v.match(/(\d+)\s*adult/),c=v.match(/(\d+)\s*crian/),b=v.match(/(\d+)\s*(beb|infant|colo)/i);
  if(a)$('pax_a').value=a[1];if(c)$('pax_c').value=c[1];if(b)$('pax_b').value=b[1];if(!a&&!c&&!b&&/^\d+$/.test(v.trim()))$('pax_a').value=v.trim()}
-['pax_a','pax_c','pax_b'].forEach(k=>$(k).addEventListener('input',()=>{compoePax();if(['voo','hotel','seguro','passeio','traslado'].some(t=>(P[t]||[]).some(tarifaPend)))renderItens()}));
+['pax_a','pax_c','pax_b'].forEach(k=>$(k).addEventListener('input',()=>{compoePax();if(['voo','hotel','seguro','passeio','traslado'].some(t=>(P[t]||[]).some(tarifaPend))||P.voo.some(o=>o.pacTotal))renderItens()}));
 function adultos(){const v=$('pax').value;if(/crian|beb[eê]/i.test(v))return 0;const m=v.match(/(\d+)\s*adult/);return m?+m[1]:0}
 document.querySelectorAll('[data-man]').forEach(el=>el.addEventListener('input',()=>manual.add(el.id)));
 
@@ -464,6 +466,7 @@ function render(){CRIT=pendencias().cr.length>0;const pac=$('pac').checked,V=vis
 
 /* ---- pendências: o que impede enviar ao cliente ---- */
 function pendencias(){const pac=$('pac').checked,V=vis(),cr=[],av=[];
+ P.voo.filter(o=>o.pacTotal&&(!pac||o.inc)).forEach(o=>{const m=pacPaxPend(o);if(m)cr.push('Pacote: '+m+' Confira no print se o preço total cobre todos os passageiros e as idades, e marque a conferência no item de voo.')});
  if(!pac&&P.voo.some(o=>o.pacTotal&&o.valor))cr.push('O valor lido no voo é do pacote inteiro (voo, hotel, traslado e seguro). Deixe marcado "Montar pacote" ou digite o valor só do aéreo.');
  PRODS.forEach(p=>P[p.k].forEach((o,i)=>{const nome=(p.k==='voo'?'Voo':p.k==='hotel'?'Hotel':p.k==='seguro'?'Seguro':p.k==='passeio'?'Passeio':'Traslado')+(P[p.k].length>1?' '+(i+1):'');
   if(!V[p.k].includes(o))return;
@@ -509,11 +512,19 @@ function cortes(){const sh=$('sheet'),top=sh.getBoundingClientRect().top;const b
  for(let j=0;j<bl.length;j++){const x=bl[j];
   if(x.b-ini>MAXH&&x.y>ini+40){let c=j;while(c>0&&bl[c-1].cola&&bl[c-1].y>ini+40)c--;const y=Math.max(ini+1,bl[c].y-8);cs.push(y);ini=y}}
  return cs}
-function marcas(){const cs=cortes();$('marks').innerHTML=cs.map((y,i)=>`<div style="top:${y}px"><span>página ${i+2}</span></div>`).join('')}
+/* Prévia no celular: a folha tem 416 px (a mesma largura do PDF). Em telas mais estreitas ela é reduzida por inteiro,
+   sem corte; na exportação a redução é tirada, para o PDF e o PNG saírem sempre iguais. */
+function encaixa(){const sw=$('sheet').parentElement,fr=sw.parentElement;if(!fr)return;sw.style.transform='';fr.style.width='';fr.style.height='';fr.style.overflow='';
+ const disp=(fr.parentElement.clientWidth||416)-2,e=Math.min(1,disp/416);if(e>=0.999)return;
+ sw.style.transform='scale('+e.toFixed(4)+')';fr.style.width=Math.floor(416*e)+2+'px';fr.style.height=Math.ceil(sw.offsetHeight*e)+2+'px';fr.style.overflow='hidden'}
+window.addEventListener('resize',()=>{if(document.body.classList.contains('prev'))encaixa()});
+function semEncaixe(){const sw=$('sheet').parentElement,fr=sw.parentElement;sw.style.transform='';fr.style.width='';fr.style.height='';fr.style.overflow=''}
+function marcas(){const cs=cortes();$('marks').innerHTML=cs.map((y,i)=>`<div style="top:${y}px"><span>página ${i+2}</span></div>`).join('');encaixa()}
+{const r0=render;render=function(){r0.apply(this,arguments);if(document.body.classList.contains('prev'))requestAnimationFrame(marcas)}}
 
 /* ---- exportar ---- */
 const nomeArq=()=>{const V=vis(),t=kicker(V)==='Cotação de passagem aérea'?'Cotação Aérea':'Orçamento';const d=($('rota').value.split('→')[1]||'').split('·')[0].trim();return [t,$('cliente').value||'Cliente',d].filter(Boolean).join(' - ')};
-async function paginasCanvas(rasc){const S=3;$('sheet').classList.toggle('rasc',!!rasc);let c;try{c=await html2canvas($('sheet'),{scale:S,backgroundColor:'#ffffff',useCORS:true})}finally{$('sheet').classList.remove('rasc')}const cs=cortes();if(!cs.length)return [c];
+async function paginasCanvas(rasc){const S=3;semEncaixe();$('sheet').classList.toggle('rasc',!!rasc);let c;try{c=await html2canvas($('sheet'),{scale:S,backgroundColor:'#ffffff',useCORS:true})}finally{$('sheet').classList.remove('rasc');encaixa()}const cs=cortes();if(!cs.length)return [c];
  const ys=[0,...cs.map(y=>Math.round(y*S)),c.height],out=[];
  for(let i=0;i<ys.length-1;i++){const pad=i?24*S:0,foot=26*S,h=ys[i+1]-ys[i];const p=document.createElement('canvas');p.width=c.width;p.height=h+pad+foot;const x=p.getContext('2d');
   x.fillStyle='#fff';x.fillRect(0,0,p.width,p.height);x.drawImage(c,0,ys[i],c.width,h,0,pad,c.width,h);
@@ -546,6 +557,17 @@ function autoTopo(){const V=vis();const vo=V.voo[0],ho=V.hotel[0];
  const cias=[...new Set(V.voo.flatMap(o=>o.voos.map(v=>v.cia)).filter(Boolean))],regs=[...new Set(V.hotel.map(o=>o.reg).filter(Boolean))];
  if(V.voo.length&&!V.hotel.length){set('k3','Companhia');set('v3',cias.length===1?cias[0]:'')}else if(V.hotel.length){set('k3','Regime');set('v3',regs.length===1?regs[0]:'')}else{set('k3','');set('v3','')}
  if(!manual.has('exterior')&&PRODS.some(p=>P[p.k].some(o=>o._r&&o._r.exterior)))$('exterior').checked=true}
+const paxForm=()=>({a:+$('pax_a').value||0,c:+$('pax_c').value||0,b:+$('pax_b').value||0});
+const paxChave=f=>f.a+'a'+f.c+'c'+f.b+'b';
+const paxTxt=f=>[f.a&&f.a+(f.a>1?' adultos':' adulto'),f.c&&f.c+(f.c>1?' crianças':' criança'),f.b&&f.b+(f.b>1?' bebês':' bebê')].filter(Boolean).join(', ')||'nenhum passageiro';
+/* Pacote fechado: o preço total só vale para a composição de passageiros cotada. Com crianças ou bebês, ou quando o print
+   não mostra ou não bate com os passageiros da cotação, a agente precisa conferir (e a conferência vale só para aquela composição). */
+function pacPaxPend(o){if(!o.pacTotal)return '';const f=paxForm(),p=o.pacPax||{a:0,c:0,b:0,lido:false};
+ const cri=f.c+f.b>0||p.c+p.b>0||p.semNum,dif=!p.lido||p.a!==f.a||p.c!==f.c||p.b!==f.b;
+ if(!cri&&!dif)return '';if(o.pacPaxOk===paxChave(f))return '';
+ if(!p.lido)return 'o print não mostra quantos passageiros o preço total cobre. A cotação tem '+paxTxt(f)+'.';
+ if(dif)return 'o print mostra '+paxTxt(p)+(p.semNum?' e cita crianças sem dizer quantas':'')+', mas a cotação tem '+paxTxt(f)+'.';
+ return 'pacote com '+paxTxt(f)+(p.semNum?' (o print cita crianças sem dizer quantas)':'')+'. A tarifa de criança e bebê muda por idade.'}
 function aplicaPacote(o,pk,av){const idx=P.voo.indexOf(o)+1,relido=o.voos.length>0;
  if(!o._vooManual||!o.voos.length){o.voos=pk.voos.map(v=>({...novoVoo(),...v}));o.titulo=''}
  if(relido&&!o._vooManual){o.b_bolsa=o.b_mao=o.b_desp=false;o.b_qd='1';av.push('Voo '+idx+': o print mudou. Confirme de novo a bagagem desta tarifa.')}
@@ -555,7 +577,8 @@ function aplicaPacote(o,pk,av){const idx=P.voo.indexOf(o)+1,relido=o.voos.length
  const junta=(k,campos)=>{const it={...novoItem(k),...campos,semCusto:true,inc:true,pacDe:true};const vazio=P[k].findIndex(x=>!cheio[k](x)&&!x._f.length);if(vazio>=0)P[k][vazio]=it;else P[k].push(it)};
  P.hotel=P.hotel.filter(x=>!x.pacDe);P.traslado=P.traslado.filter(x=>!x.pacDe);P.seguro=P.seguro.filter(x=>!x.pacDe);
  if(pk.hotel)junta('hotel',pk.hotel);pk.traslados.forEach(t=>junta('traslado',t));pk.seguros.forEach(t=>junta('seguro',t));
- if(pk.adultos&&!$('pax_a').value&&!$('pax_c').value&&!$('pax_b').value){$('pax_a').value=pk.adultos;compoePax()}
+ o.pacPax={a:pk.adultos||0,c:pk.criancas||0,b:pk.bebes||0,lido:!!pk.paxLido,semNum:!!pk.criancasSemNumero};o.pacPaxOk='';
+ if(pk.adultos&&!$('pax_a').value&&!$('pax_c').value&&!$('pax_b').value){$('pax_a').value=pk.adultos;if(pk.criancas)$('pax_c').value=pk.criancas;if(pk.bebes)$('pax_b').value=pk.bebes;compoePax()}
  const tem=[pk.voos.length&&(pk.voos.length+(pk.voos.length>1?' trechos de voo':' trecho de voo')),pk.hotel&&'hotel '+pk.hotel.nome,pk.traslados.length&&(pk.traslados.length>1?pk.traslados.length+' traslados':'traslado'),pk.seguros.length&&'seguro '+pk.seguros[0].plano].filter(Boolean);
  av.push('Pacote fechado: li '+tem.join(', ')+'. Cada serviço entra como incluso e o preço total ('+(pk.total?'R$ '+pk.total:'não lido')+') fica no voo. Confira tudo com o print.');
  if(pk.confere)av.push('Total do pacote confere com a soma das partes (tarifa + encargos + taxas).');
