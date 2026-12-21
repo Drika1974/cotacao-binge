@@ -208,7 +208,7 @@ details.card>summary:before{content:"▸";transition:transform .15s}details[open
 #sheet .ttl{font-weight:700;color:var(--t);font-size:11.5pt;margin-top:2px}
 #sheet .leg{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:6px}
 #sheet .leg .t{font-size:16pt;font-weight:700;color:#1a2b2c;line-height:1.1}#sheet .leg .a{font-size:9pt;color:var(--m)}
-#sheet .mid{flex:1;text-align:center;font-size:8pt;color:var(--m);position:relative}
+#sheet .mid{flex:1;text-align:center;font-size:8pt;color:var(--m);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}#sheet .mid .av{width:22px;height:22px;display:block}
 
 #sheet .mid span{background:var(--b);position:relative;padding:0 7px}
 #sheet .r{text-align:right}
@@ -459,7 +459,7 @@ function load(s){F.forEach(k=>{if(k in s)$(k).value=s[k]??''});C.forEach(k=>$(k)
 
 /* ---- folha ---- */
 function vooCard(v){return `<div class="vc"><div class="lab">${esc(v.dia)}</div><div class="ttl">${esc([v.cia,v.num].filter(Boolean).join(' '))}</div>
- <div class="leg"><div><div class="t">${esc(v.hs)}</div><div class="a">${esc(v.orig)}</div></div><div class="mid">${v.par?`<span>${esc(v.par)}</span>`:''}</div><div class="r"><div class="t">${esc(v.hc)}</div><div class="a">${esc(v.dest)}</div></div></div></div>${v.conx?`<div class="cx">${esc(v.conx)}</div>`:''}`}
+ <div class="leg"><div><div class="t">${esc(v.hs)}</div><div class="a">${esc(v.orig)}</div></div><div class="mid"><svg class="av" viewBox="0 0 24 24" aria-hidden="true"><path fill="#F5AE33" d="M21.5 12c0-.8-.7-1.4-1.5-1.4h-5.2L10 3H8l2.6 7.6H5.4L3.6 8H2l1.2 4L2 16h1.6l1.8-2.6h5.2L8 21h2l4.8-7.6H20c.8 0 1.5-.6 1.5-1.4z"/></svg>${v.par?`<span>${esc(v.par)}</span>`:''}</div><div class="r"><div class="t">${esc(v.hc)}</div><div class="a">${esc(v.dest)}</div></div></div></div>${v.conx?`<div class="cx">${esc(v.conx)}</div>`:''}`}
 const voosH=o=>['Ida','Volta'].map(s=>{const vs=o.voos.filter(v=>v.sentido===s);if(!vs.length)return '';return (o.voos.some(v=>v.sentido!==s)?`<div class="sub">${s}</div>`:'')+vs.map(vooCard).join('')}).join('');
 const ciaTit=o=>{if(o.titulo)return o.titulo;const c=[...new Set(o.voos.map(v=>v.cia).filter(Boolean))].join(' + '),via=[...new Set(o.voos.map(v=>(String(v.conx).match(/Conex[aã]o em (.+?) de /)||[])[1]).filter(Boolean))];return c+(via.length?', via '+via.join(' e '):'')};
 function invBox(valor,parc,badge,rotulo,juros,cond){cond=String(cond||'').trim();const n=num(valor),na=CRIT?0:(+$('nadt').value||adultos());
