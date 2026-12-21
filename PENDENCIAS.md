@@ -13,7 +13,9 @@ Atualizado em 10/12/2026, depois das correções da segunda auditoria (ver `docs
   - texto padrão da validade;
   - aparência da proposta recebida no WhatsApp num celular de verdade.
 - [x] **Segunda auditoria do ChatGPT** (10/12/2026): preços sem milhar, por pessoa, diária, câmbio, voo colado à data, bagagem ao trocar print e proposta vazia corrigidos e cobertos por `testes/e2e_reauditoria.py`.
-- [ ] **Nova validação do ChatGPT** da versão beta (`/beta/`) antes de substituir a versão em uso.
+- [x] **Pacote fechado** (20/12/2026): print com voo, hotel, traslado e seguro e um só total. Ver `docs/PACOTE-FECHADO.md`.
+- [ ] **Outros formatos de pacote:** testar com prints de pacote de outras operadoras.
+- [ ] **Nova validação do ChatGPT** (incluindo o pacote fechado) da versão beta (`/beta/`) antes de substituir a versão em uso.
 - [ ] **Celular físico e WhatsApp:** gerar, baixar e enviar o PDF num Android e num iPhone, e abrir no aparelho de quem recebe.
 - [ ] **Outras operadoras:** rodar os mesmos casos com prints reais da Oner, Azul Viagens e Trend (fora do repositório público).
 - [ ] **Publicar na versão em uso** (raiz do site e gerador dentro do Claude) só depois da aprovação.

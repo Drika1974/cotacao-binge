@@ -1,0 +1,32 @@
+# Pacote fechado (20/12/2026)
+
+Novo na beta, depois da segunda auditoria. Pedido da Adriana: algumas operadoras cotam o pacote inteiro (voo, hotel, traslado e seguro) e mostram só o preço total.
+
+## Como funciona
+
+- O print do pacote pode ser colado no item de voo ou no de hotel. O gerador reconhece o pacote pela linha "Preço total da reserva" (ou "total do pacote").
+- O que ele lê:
+  - os voos (linhas no formato `GRU 08:30 - MIA 16:10 12/04/2027 - 12/04/2027`);
+  - o hotel, com as noites e o regime ("Somente quarto" vira "Sem café da manhã");
+  - o traslado e o seguro;
+  - o número de adultos.
+- Cada serviço entra como **incluído**, e o preço total fica no item de voo. "Montar pacote" já vem marcado, e a proposta mostra só o valor total do pacote, o valor por pessoa e as parcelas.
+- O total é conferido com a soma das partes (tarifa + encargos + taxas). Se não bater, ou se não for lido, o envio fica bloqueado até a agente conferir.
+- Se a agente desmarcar "Montar pacote", o envio é bloqueado: o valor do voo é do pacote inteiro.
+- Continua exigido:
+  - marcar a bagagem, porque no print ela aparece só como ícone;
+  - conferir os trechos lidos de imagem;
+  - informar as parcelas.
+- Quando a data de saída do print não bate com o check-out do hotel, aparece um aviso para conferir as noites.
+
+## Testes
+
+- `testes/leitor.test.js`: 9 casos novos (49 no total).
+- `testes/e2e_reauditoria.py`: casos P6-1 a P6-4 (42 verificações no total).
+- Exemplos fictícios em `testes/exemplos/pacote/`; PDF de teste em `testes/evidencias/reauditoria/p6-pacote-fechado.pdf`.
+- O print real que deu origem à mudança não entrou no repositório.
+
+## Limites
+
+- Só o formato de pacote em que cada voo aparece como "origem hora - destino hora data - data". Outros formatos de pacote precisam de exemplo.
+- Não lê companhia aérea nem número do voo, porque esse print não traz.

@@ -33,19 +33,20 @@ Página única (HTML + JavaScript) que monta orçamentos de viagem no modelo par
 - Preço por pessoa ou por diária fica pendente até a agente confirmar o total.
 - Voos lidos de imagem só liberam depois da conferência dos trechos.
 - Proposta sem serviço ou sem preço confirmado não sai.
+- Print de pacote fechado (voo + hotel + traslado + seguro com um só total) vira pacote com todos os serviços incluídos. Ver `docs/PACOTE-FECHADO.md`.
 
 ## Testes
 
 Os testes usam `beta/` quando a pasta existe (ramo `main`) e a raiz nos outros casos. A primeira linha mostra o arquivo testado. `LEITOR=...` e `BINGE_SITE=...` forçam outro caminho.
 
 ```bash
-node testes/leitor.test.js              # 40 casos do interpretador
+node testes/leitor.test.js              # 49 casos do interpretador
 node --test testes/chatgpt/voos.test.js # 5 testes do ramo ajuste/voos-mes-abreviado
 cd testes && npm i && cd ..             # bibliotecas de exportação para o teste
 python3 testes/gerar_exemplos.py        # gera os exemplos fictícios
 python3 testes/e2e_auditoria.py         # 30 verificações no navegador (Playwright + Chromium)
 python3 testes/e2e_roteiro_chatgpt.py   # roteiro do ChatGPT, casos 01 a 15 (35 verificações)
-python3 testes/e2e_reauditoria.py       # segunda auditoria, páginas 2 a 4 (33 verificações, gera PDFs de teste)
+python3 testes/e2e_reauditoria.py       # segunda auditoria, páginas 2 a 4 e pacote fechado (42 verificações, gera PDFs de teste)
 (cd testes/chatgpt && node verificar.cjs ../../beta/leitor.js)   # kit do ChatGPT: 12 casos (no ramo correcoes-auditoria: ../../leitor.js)
 ```
 

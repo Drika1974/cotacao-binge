@@ -75,5 +75,22 @@ caso('Partida 06/07 e chegada 27/07: duração improvável vira dúvida', () => 
   const v = L.montar([tab + 'AZ 675 06/07/2026 - 21:40 27/07/2026 - 13:55 São Paulo - Guarulhos Roma - Leonardo Da Vinci']).opts[0].voos[0];
   return (!!v.duvida && /improvável/.test(v.duvida)) || v; });
 
+// ---- Pacote fechado (20/12/2026): voo + hotel + traslado + seguro com um só preço total (texto fictício, com ruído de OCR) ----
+const PAC = ['Voo + Hotel','»- GRU 08:30 - MIA 16:10 12/04/2027 - 12/04/2027 im','< MIA 22:15 - GRU 07:05 19/04/2027 - 20/04/2027',
+ 'É Hotel Sol Mar Suites 12/04/2027 - 19/04/2027 Café da manhã',
+ '= Traslado Privado Aeroporto de Miami (MIA) para hotéis em 1á4 Passageiros das 7am até as 10pm -','Miami - 1 Trecho 12/04/2027 - 16:10:00','2 adulto(s)',
+ 'T SEGURO VIAGEM PLANO 60 INTER - O a 69 12/04/2027 - 19/04/2027 SEGURO VIAGEM PLANO 60 INTER - O a 69','ANOS ANOS','2 adulto(s)',
+ 'Data de entrada 12/04/2027 - Data de saída 19/04/2027 R$ 15.000,00','Encargos R$ 90,50','Taxa de embarque e/ou imposto R$ 1.200,30','. ,','Preço total da reserva R$ 16.290. 80'].join('\n');
+const pk = L.lerPacote(PAC);
+caso('Pacote: reconhece o print de pacote fechado', () => !!pk || 'null');
+caso('Pacote: 2 trechos, ida GRU→MIA e volta chegando 20/04', () => (pk.voos.length === 2 && pk.voos[0].sentido === 'Ida' && /MIA/.test(pk.voos[0].dest) && pk.voos[1].sentido === 'Volta' && /20\/04/.test(pk.voos[1].dest)) || pk.voos);
+caso('Pacote: hotel, 7 noites, café da manhã (sem o ícone no nome)', () => (pk.hotel.nome === 'Hotel Sol Mar Suites' && pk.hotel.noites === '7' && pk.hotel.reg === 'Café da manhã') || pk.hotel);
+caso('Pacote: traslado privativo aeroporto → hotel', () => (pk.traslados.length === 1 && pk.traslados[0].tipo === 'Privativo' && /^Aeroporto de Miami \(MIA\) → Hotel$/.test(pk.traslados[0].trecho) && /16h10/.test(pk.traslados[0].data)) || pk.traslados);
+caso('Pacote: seguro com plano e faixa de idade', () => (pk.seguros.length === 1 && /Plano 60 Inter$/.test(pk.seguros[0].plano) && /0 a 69/.test(pk.seguros[0].det)) || pk.seguros);
+caso('Pacote: "R$ 16.290. 80" lido como 16.290,80 e confere com a soma', () => (pk.total === '16.290,80' && pk.confere && pk.adultos === 2) || pk);
+caso('Pacote: total que não bate com a soma vira conflito', () => { const r = L.lerPacote(PAC.replace('16.290. 80', '16.209,80')); return (r._preco.conflito && /não bate/.test(r._preco.avisos[0])) || r._preco; });
+caso('Pacote: total ilegível usa a soma, mas pede conferência', () => { const r = L.lerPacote(PAC.replace('R$ 16.290. 80', 'R$ ---')); return (r.total === '16.290,80' && r._preco.conflito) || r._preco; });
+caso('Pacote: print comum de voo não é tratado como pacote', () => L.lerPacote('AZ 675 12/12/2026 - 15:45 13/12/2026 - 06:40 São Paulo - Guarulhos Roma\nTotal R$ 5.000,00') === null);
+
 console.log(`\n${ok} passaram, ${falhas} falharam`);
 process.exit(falhas ? 1 : 0);
