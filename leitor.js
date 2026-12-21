@@ -321,8 +321,8 @@ function lerTraslado(txt){const L=linhas(txt),n=tira(txt),o={};
 function valorPacote(l){const m=String(l).match(/R\$\s*([\d][\d.,\s]*\d)/i);if(!m)return null;const t=m[1].replace(/\s+/g,'');
  const c=t.match(/^(\d{1,3}(?:[.,]?\d{3})*)[.,](\d{2})$/);if(c)return +(c[1].replace(/\D/g,''))+(+c[2])/100;const v=numero(t);return isNaN(v)?null:v}
 const tiraIcone=l=>String(l).replace(/^[^A-Za-zÀ-ú0-9]*(?:[A-Za-zÀ-ú](?=\s))?\s*/,'').replace(/^[^A-Za-zÀ-ú0-9]+/,'').trim();
-function lerPacote(txt){const n=tira(txt);
- if(!/(preco total da reserva|valor total do pacote|preco total do pacote|total do pacote)/.test(n))return null;
+const FRASE_PAC=/(preco\s*tota\S?\s*da\s*reserva|valor\s*total\s*do\s*pacote|preco\s*total\s*do\s*pacote|total\s*do\s*pacote)/;
+function lerPacote(txt,op){op=op||{};const n=tira(txt);
  const L=linhas(txt),out={voos:[],hotel:null,traslados:[],seguros:[],adultos:0,avisos:[]};
  const reLeg=/\b([A-Z0-9]{3})\s+(\d{1,2})[:h](\d{2})\s*[-–]\s*([A-Z0-9]{3})\s+(\d{1,2})[:h](\d{2})\s+(\d{1,2}\/\d{1,2}\/\d{2,4})\s*[-–]\s*(\d{1,2}\/\d{1,2}\/\d{2,4})/;
  const legs=[];L.forEach(l=>{const m=l.match(reLeg);if(!m)return;const o=codigo(m[1]),d=codigo(m[4]);const sai=dt(m[7],m[2]+':'+m[3]),che=dt(m[8],m[5]+':'+m[6]);
@@ -341,11 +341,14 @@ function lerPacote(txt){const n=tira(txt);
  L.forEach((l,i)=>{if(reLeg.test(l)||reFim.test(l))return;
   if(reTras.test(l)){const {t,ad}=bloco(i),tn=tira(t),tr={};
    const ap=t.match(/(aeroporto(?:\s+internacional)?(?:\s+de)?\s+[A-Za-zÀ-ú .]+?\s*\(([A-Z]{3})\))/i);const apN=ap?ap[1].replace(/\s+/g,' ').replace(/^aeroporto/i,'Aeroporto'):'Aeroporto';
-   tr.trecho=/(hot\w*|resort)\s+(para|ao|→)\s+(o\s+)?aeroporto/.test(tn)?'Hotel → '+apN:apN+' → Hotel';
+   let apX=apN;if(!ap){const cod=(t.match(/\b([A-Z]{3})\b/g)||[]).find(c=>porCod[c]);if(cod)apX='Aeroporto de '+porCod[cod][1]+' ('+cod+')'}
+   const iv=/(chegada e sa[ií]da|in\s*\/?\s*out|ida e volta|chegada\/sa[ií]da)/i.test(t);
+   tr.trecho=iv?apX+' → Hotel → '+apX.replace(/^Aeroporto de /,'Aeroporto de ')+' (chegada e saída)':/(hot\w*|resort)\s+(para|ao|→)\s+(o\s+)?aeroporto/.test(tn)?'Hotel → '+apX:apX+' → Hotel';
    tr.tipo=/privad|privativ|private/.test(tn)?'Privativo':/compartilhad|shared|regular/.test(tn)?'Compartilhado':'';
    const d=t.match(/(\d{1,2}\/\d{1,2}\/\d{4})(?:\s*[-–]\s*(\d{1,2}):(\d{2}))?/);if(d){const x=dt(d[1],(d[2]||'0')+':'+(d[3]||'00'));if(x)tr.data=diaSem(x)+(d[2]&&!(+d[2]===0&&+d[3]===0)?' às '+p2(d[2])+'h'+d[3]:'')}
    const det=[];const cap=tn.match(/(\d)\s*[aá]\s*(\d{1,2})\s*passageiros/);if(cap)det.push('Veículo para '+cap[1]+' a '+cap[2]+' passageiros');const tr1=tn.match(/(\d+)\s*trechos?/);if(tr1)det.push(tr1[1]==='1'?'1 trecho (só ida)':tr1[1]+' trechos');
    const hr=tn.match(/das\s*(\d{1,2})\s*am\s*ate\s*(as\s*)?(\d{1,2})\s*pm/);if(hr)det.push('Atendimento das '+(+hr[1])+'h às '+((+hr[3])+12)+'h');
+   if(/city ?tour/.test(tn))det.push('Inclui city tour');if(/concierge/.test(tn))det.push('Atendimento de concierge no destino');
    if(ad)det.push(ad+(ad>1?' adultos':' adulto'));tr.det=det.join('\n');out.traslados.push(tr);if(ad>out.adultos)out.adultos=ad;return}
   if(reSeg.test(l)){const {t,ad}=bloco(i),sg={};let pl=tiraIcone(t.split(/\d{1,2}\/\d{1,2}\/\d{4}/)[0]);const fx=pl.match(/[-–]\s*[O0]\s*a\s*(\d{2,3})(\s*anos)?\s*$/i);pl=pl.replace(/\s*[-–]\s*[O0]\s*a\s*\d{2,3}(\s*anos)?\s*$/i,'').trim();
    if(pl===pl.toUpperCase())pl=titulo(pl);sg.plano=pl;sg.per=periodo(t);const det=[];const fx2=fx||t.match(/[O0]\s*a\s*(\d{2,3})\s*anos/i)||String(txt).match(/[O0]\s*a\s*(\d{2,3})\s*\n?\s*anos/i);if(fx2)det.push('Para viajantes de 0 a '+fx2[1]+' anos');if(ad)det.push(ad+(ad>1?' adultos':' adulto'));sg.det=det.join('\n');sg.cob='';out.seguros.push(sg);if(ad>out.adultos)out.adultos=ad;return}
@@ -356,11 +359,12 @@ function lerPacote(txt){const n=tira(txt);
  if(ent&&out.hotel&&out.hotel._out){const s2=dt(ent[2],'0:00');if(s2&&ddmm(s2)!==ddmm(out.hotel._out))out.avisos.push('O print diz saída em '+ddmm(s2)+', mas o hotel aparece até '+ddmm(out.hotel._out)+'. Confira o check-out e as noites.')}
  if(out.hotel){delete out.hotel._in;delete out.hotel._out}
  const achar=re=>{const l=L.find(x=>re.test(tira(x)));return l?valorPacote(l):null};
- const total=achar(/preco total da reserva|valor total do pacote|preco total do pacote|total do pacote/),base=achar(/data de entrada|valor do pacote|tarifa/),enc=achar(/^encargos|encargos/),tx=achar(/taxa de embarque|impostos?\b/);
+ let total=achar(FRASE_PAC);if(total==null)total=achar(/^\W*(valor total|total geral|total a pagar|total)\b/);const base=achar(/data de entrada|valor do pacote|tarifa/),enc=achar(/^encargos|encargos/),tx=achar(/taxa de embarque|impostos?\b/);
  const partes=[base,enc,tx].filter(v=>v!=null),soma=partes.length>1?Math.round(partes.reduce((a,b)=>a+b,0)*100)/100:null;
  let val=total;const pz={valor:'',moeda:'BRL',original:'',candidatos:[],avisos:[],conflito:false,porPessoa:false,porNoite:false};
  if(val!=null&&soma!=null&&Math.abs(val-soma)>0.02){pz.conflito=true;pz.avisos.push('O total do pacote lido (R$ '+brTxt(val)+') não bate com a soma das partes (R$ '+brTxt(soma)+'). Confira o "Preço total da reserva".')}
  else if(val==null&&soma!=null){val=soma;pz.conflito=true;pz.avisos.push('Não consegui ler o "Preço total da reserva". A soma das partes dá R$ '+brTxt(soma)+'. Confira.')}
+ else if(val==null)out.avisos.push('Não encontrei o preço total no print. Digite em "Valor total do pacote".')
  if(val!=null){pz.valor=brTxt(val);pz.original=pz.valor}
  out.total=pz.valor;out.soma=soma;out.confere=!pz.conflito&&val!=null&&soma!=null;out._preco=pz;
  out.partes={pacote:base,encargos:enc,taxas:tx};
@@ -369,7 +373,10 @@ function lerPacote(txt){const n=tira(txt);
  out.criancas=maior(/(\d+)\s*(crianca|chd\b|child|menor)/g);out.bebes=maior(/(\d+)\s*(bebe|inf\b|infant|colo)/g);
  out.paxLido=out.adultos>0;
  if(/(crianca|child|chd\b|bebe|infant|menor de|\binf\b)/.test(n)&&!out.criancas&&!out.bebes)out.criancasSemNumero=true;
- return (out.voos.length||out.hotel)?out:null}
+ const temFrase=FRASE_PAC.test(n),estrutura=out.voos.length&&(out.hotel||out.traslados.length||out.seguros.length);
+ out.reconhecido=!!(temFrase||estrutura);
+ if(!out.reconhecido&&!op.forcar)return null;
+ return (out.voos.length||out.hotel||out.traslados.length||out.seguros.length||val!=null)?out:null}
 g.LeitorBinge={lerPacote,montar,lerTabela,lerCartao,lerHotel,lerSeguro,lerPasseio,lerTraslado,valores,precos,numero};
 
 })(typeof window!=='undefined'?window:globalThis);

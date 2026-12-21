@@ -202,6 +202,15 @@ with sync_playwright() as p:
     hotel('hotel_4800.pdf')
     caso('P9-3', 'Sem parcelas nem condições: avisa (sem bloquear)', 'forma de pagamento não informada' in pg.inner_text('#avisos') and not bloq(), pg.inner_text('#avisos'))
 
+    # Print de pacote sem a linha do total (caso real de 21/12, refeito com dados fictícios)
+    novo(); modo_pc(); pg.set_input_files('#pcarq', [str(PK / 'pacote_sem_total.png')]); gerar(); t = folha()
+    caso('P10-1', 'Lê voos, hotel e traslado mesmo sem a linha do total', all(x in t for x in ['Salvador (SSA)', 'Hotel Sol Mar', 'chegada e saída']) and 'não reconheci' not in pg.inner_text('#avisos'), t[:600])
+    caso('P10-1', 'Sem total: avisa e bloqueia até digitar o valor', 'Não encontrei o preço total' in pg.inner_text('#avisos') and 'digite o valor total do pacote' in pend() and bloq(), pend())
+    voltar(); pg.check(item('voo', 0) + ' [data-bag="b_bolsa"]'); pg.locator('[data-trok]').first.click(); total_pc('7.500,00'); gerar()
+    caso('P10-1', 'Com o total digitado: liberado, R$ 7.500,00', 'R$ 7.500,00' in folha() and not bloq(), pend())
+    novo(); anexa('voo', 0, PK / 'pacote_sem_total.png'); gerar()
+    caso('P10-2', 'Em "por produto", o mesmo print é reconhecido como pacote pela estrutura', pg.evaluate("document.getElementById('pc').checked") and 'Hotel Sol Mar' in folha(), pg.inner_text('#avisos'))
+
     caso('--', 'Nenhum erro de JavaScript', not erros, erros[:3])
     b.close()
 srv.shutdown()

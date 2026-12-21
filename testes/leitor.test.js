@@ -92,6 +92,16 @@ caso('Pacote: total que não bate com a soma vira conflito', () => { const r = L
 caso('Pacote: total ilegível usa a soma, mas pede conferência', () => { const r = L.lerPacote(PAC.replace('R$ 16.290. 80', 'R$ ---')); return (r.total === '16.290,80' && r._preco.conflito) || r._preco; });
 caso('Pacote com criança: conta 2 adultos e 1 criança', () => { const r = L.lerPacote(PAC.replace(/2 adulto\(s\)/g, '2 adulto(s), 1 criança(s)')); return (r.adultos === 2 && r.criancas === 1 && r.bebes === 0) || r; });
 caso('Pacote que cita criança sem número: marca para conferir', () => { const r = L.lerPacote(PAC.replace('Encargos', 'Tarifa de criança sob consulta\nEncargos')); return r.criancasSemNumero === true || r; });
+// Print de pacote sem a linha do total (cortado) e com traslado de chegada e saída (fictício, no formato do print de 21/12)
+const PAC2 = ['Voo + Hotel','»- VCP 23:50 - SSA 02:10 25/12/2026 - 26/12/2026 im','< SSA 17:10 - VCP 19:40 01/01/2027 - 01/01/2027',
+ 'É Hotel Sol Mar 25/12/2026 - 01/01/2027 Somente Quarto',
+ '= Traslado de Chegada e Saída para Hotéis em Salvador + City Traslado In out Hotéis em SSA + City Tour - 26/12/2026 -','02:10:00','2 adulto(s)'].join('\n');
+const pk2 = L.lerPacote(PAC2);
+caso('Pacote sem a linha do total: reconhecido pela estrutura (voos + hotel)', () => (pk2 && pk2.reconhecido && pk2.voos.length === 2 && pk2.hotel.noites === '7') || pk2);
+caso('Pacote sem total: pede para digitar o valor total', () => (pk2.total === '' && /Não encontrei o preço total/.test(pk2.avisos.join(' '))) || pk2);
+caso('Traslado de chegada e saída: aeroporto → hotel → aeroporto, com city tour', () => (/^Aeroporto de Salvador \(SSA\) → Hotel → .*chegada e saída/.test(pk2.traslados[0].trecho) && /city tour/.test(pk2.traslados[0].det)) || pk2.traslados);
+caso('Ida que chega no dia seguinte (25 → 26/12) e volta na virada do ano', () => (/26\/12/.test(pk2.voos[0].dest) && pk2.voos[1].sentido === 'Volta' && /01\/01/.test(pk2.voos[1].dia)) || pk2.voos);
+caso('Modo pacote completo força a leitura mesmo de print desconhecido', () => { const r = L.lerPacote('Hotel Sol Mar 10/03/2027 - 14/03/2027 Café da manhã\nTotal R$ 3.000,00', { forcar: true }); return (r && !r.reconhecido && r.hotel && r.total === '3.000,00') || r; });
 caso('Pacote: print comum de voo não é tratado como pacote', () => L.lerPacote('AZ 675 12/12/2026 - 15:45 13/12/2026 - 06:40 São Paulo - Guarulhos Roma\nTotal R$ 5.000,00') === null);
 
 console.log(`\n${ok} passaram, ${falhas} falharam`);
