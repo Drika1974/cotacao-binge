@@ -191,6 +191,17 @@ with sync_playwright() as p:
     novo(); modo_pc(); gerar()
     caso('P8-5', 'Pacote completo vazio: bloqueia e pede o valor total', 'digite o valor total do pacote' in pend() and bloq(), pend())
 
+    # Condições de pagamento livres, por operadora (21/12/2026)
+    novo(); modo_pc(); novo_item('hotel', {'nome': 'Pousada Mar Azul'}); total_pc('3.000,00'); conf_pax(); pg.fill('#pac_parc', '10')
+    pg.fill('#pac_cond', 'Entrada de 20% no PIX + 8x sem juros no cartão de crédito'); pg.locator('#pac_cond').dispatch_event('change')
+    caso('P9-1', 'Mostra a frase que vai na proposta', 'Entrada de 20% no PIX' in pg.inner_text('#pacjtxt'), pg.inner_text('#pacjtxt'))
+    gerar(); t = folha()
+    caso('P9-1', 'Pacote: condições digitadas aparecem no lugar das parcelas', 'Entrada de 20% no PIX + 8x sem juros no cartão de crédito' in t and 'em até 10x' not in t and not bloq(), t[-400:])
+    hotel('hotel_4800.pdf'); voltar(); pg.fill(item('hotel', 0) + ' [data-v="cond"]', '6x sem juros no cartão ou à vista no PIX'); pg.locator(item('hotel', 0) + ' [data-v="cond"]').dispatch_event('change'); gerar(); t = folha()
+    caso('P9-2', 'Por produto: condições do item aparecem na proposta', '6x sem juros no cartão ou à vista no PIX' in t and 'R$ 4.800,00' in t, t[-400:])
+    hotel('hotel_4800.pdf')
+    caso('P9-3', 'Sem parcelas nem condições: avisa (sem bloquear)', 'forma de pagamento não informada' in pg.inner_text('#avisos') and not bloq(), pg.inner_text('#avisos'))
+
     caso('--', 'Nenhum erro de JavaScript', not erros, erros[:3])
     b.close()
 srv.shutdown()
