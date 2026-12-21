@@ -47,6 +47,19 @@ Se o print de pacote for colado em "Montar por produto", o gerador muda sozinho 
   - 5 casos no leitor;
   - exemplo fictício `testes/exemplos/pacote/pacote_sem_total.png`.
 
+## Aluguel de carro (21/12/2026)
+
+- Novo produto **"Aluguel de carro"**, com estes campos:
+  - carro;
+  - locadora;
+  - retirada;
+  - devolução;
+  - o que inclui.
+- Dá para usar em "Montar por produto", com print avulso ou digitando.
+- No pacote completo, uma linha como "BMW 4 SERIES OR SIMILAR - ALAMO 28/12/2026 - 02/01/2027" vira o carro "BMW 4 Series ou similar", da locadora Alamo, com as datas de retirada e devolução. Ele entra como incluído, e o gerador não inventa traslado.
+- A volta de um pacote pode ter conexão longa, por isso a duração considerada improvável passou de 30 h para 48 h. Exemplo: Las Vegas → São Paulo em 31 h.
+- **Testes:** P12 no navegador e 4 casos no leitor. Exemplo fictício: `testes/exemplos/pacote/pacote_carro.png`.
+
 ## Testes
 
 - `testes/leitor.test.js`: 9 casos novos (49 no total).

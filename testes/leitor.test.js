@@ -102,6 +102,15 @@ caso('Pacote sem total: pede para digitar o valor total', () => (pk2.total === '
 caso('Traslado de chegada e saída: aeroporto → hotel → aeroporto, com city tour', () => (/^Aeroporto de Salvador \(SSA\) → Hotel → .*chegada e saída/.test(pk2.traslados[0].trecho) && /city tour/.test(pk2.traslados[0].det)) || pk2.traslados);
 caso('Ida que chega no dia seguinte (25 → 26/12) e volta na virada do ano', () => (/26\/12/.test(pk2.voos[0].dest) && pk2.voos[1].sentido === 'Volta' && /01\/01/.test(pk2.voos[1].dia)) || pk2.voos);
 caso('Modo pacote completo força a leitura mesmo de print desconhecido', () => { const r = L.lerPacote('Hotel Sol Mar 10/03/2027 - 14/03/2027 Café da manhã\nTotal R$ 3.000,00', { forcar: true }); return (r && !r.reconhecido && r.hotel && r.total === '3.000,00') || r; });
+// Pacote com aluguel de carro e sem traslado (fictício, no formato do print de 21/12)
+const PAC3 = ['»- GRU 21:30 - LAS 09:26 27/12/2026 - 28/12/2026 im','< LAS 23:50 - GRU 07:15 02/01/2027 - 04/01/2027','É Hotel Sol Mar 28/12/2026 - 03/01/2027 Somente Quarto',
+ 'T SEGURO VIAGEM PLANO 60 INTER - O a 69 ANOS 27/12/2026 - 02/01/2027','2 adulto(s)','& TOYOTA COROLLA OR SIMILAR - ALAMO 28/12/2026 - 02/01/2027',
+ 'Data de entrada 27/12/2026 - Data de saída 02/01/2027 R$ 15.000,00','Taxa de embarque e/ou imposto R$ 1.000,00','Preço total da reserva R$ 16.000,00'].join('\n');
+const pk3 = L.lerPacote(PAC3);
+caso('Pacote com carro: lê o aluguel de carro e não inventa traslado', () => (pk3.carros.length === 1 && pk3.traslados.length === 0 && pk3.carros[0].modelo === 'Toyota Corolla ou similar' && pk3.carros[0].locadora === 'Alamo' && /28\/12/.test(pk3.carros[0].retirada) && /02\/01/.test(pk3.carros[0].devolucao)) || pk3.carros);
+caso('Pacote com carro: o carro não vira hotel, e o hotel continua certo', () => (pk3.hotel.nome === 'Hotel Sol Mar' && pk3.hotel.noites === '6') || pk3.hotel);
+caso('Volta com 31 h (conexão longa) não vira dúvida', () => (!pk3.voos[1].duvida) || pk3.voos[1]);
+caso('Print avulso de carro: modelo, locadora, datas e valor', () => { const r = L.lerCarro('Locadora Localiza\nGrupo C - Fiat Argo ou similar\nRetirada 10/03/2027 Devolução 14/03/2027\nKm livre\nTotal R$ 980,00'); return (r.modelo === 'Grupo C - Fiat Argo ou similar' && r.locadora === 'Localiza' && r.valor === '980,00' && /Quilometragem livre/.test(r.det)) || r; });
 caso('Pacote: print comum de voo não é tratado como pacote', () => L.lerPacote('AZ 675 12/12/2026 - 15:45 13/12/2026 - 06:40 São Paulo - Guarulhos Roma\nTotal R$ 5.000,00') === null);
 
 console.log(`\n${ok} passaram, ${falhas} falharam`);

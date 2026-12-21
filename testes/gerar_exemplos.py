@@ -92,5 +92,9 @@ with sync_playwright() as pw:
     pg.set_content(pacote('16.290,80').replace('2 adulto(s)', '2 adulto(s), 1 criança(s)')); pg.screenshot(path=str(K / 'pacote_criancas.png'), full_page=True)
     sem_total = pacote('0').split('<div class="p"><span>Data de entrada')[0].replace('GRU 08:30 - MIA 16:10</b> 12/04/2027 - 12/04/2027', 'VCP 23:50 - SSA 02:10</b> 25/12/2026 - 26/12/2026').replace('MIA 22:15 - GRU 07:05</b> 19/04/2027 - 20/04/2027', 'SSA 17:10 - VCP 19:40</b> 01/01/2027 - 01/01/2027').replace('Hotel Sol Mar Suites</b> 12/04/2027 - 19/04/2027 Café da manhã', 'Hotel Sol Mar</b> 25/12/2026 - 01/01/2027 Somente Quarto').replace('Traslado Privado Aeroporto de Miami (MIA) para hotéis em Miami - 1 Trecho', 'Traslado de Chegada e Saída para Hotéis em Salvador + City Tour').replace('1 á 4 Passageiros das 7am até as 10pm - 12/04/2027 - 16:10:00', 'Traslado In out Hotéis em SSA + City Tour - 26/12/2026 - 02:10:00')
     pg.set_content(sem_total.split('<tr><td><b>SEGURO')[0] + '</table>'); pg.screenshot(path=str(K / 'pacote_sem_total.png'), full_page=True)
+    carro = pacote('16.290,80').replace(lin_tr := '<tr><td><b>Traslado Privado Aeroporto de Miami (MIA) para hotéis em Miami - 1 Trecho</b></td><td>1 á 4 Passageiros das 7am até as 10pm - 12/04/2027 - 16:10:00<br><i>2 adulto(s)</i></td><td></td></tr>', '') + ''
+    carro = carro.replace('</table>', '<tr><td><b>⛍ TOYOTA COROLLA OR SIMILAR - ALAMO</b> 12/04/2027 - 19/04/2027</td><td></td><td></td></tr></table>')
+    assert lin_tr not in carro
+    pg.set_content(carro); pg.screenshot(path=str(K / 'pacote_carro.png'), full_page=True)
     b.close()
 print('exemplos de pacote gerados em', K)
