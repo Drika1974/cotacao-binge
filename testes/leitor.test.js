@@ -111,6 +111,7 @@ caso('Pacote com carro: lê o aluguel de carro e não inventa traslado', () => (
 caso('Pacote com carro: o carro não vira hotel, e o hotel continua certo', () => (pk3.hotel.nome === 'Hotel Sol Mar' && pk3.hotel.noites === '6') || pk3.hotel);
 caso('Volta com 31 h (conexão longa) não vira dúvida', () => (!pk3.voos[1].duvida) || pk3.voos[1]);
 caso('Print avulso de carro: modelo, locadora, datas e valor', () => { const r = L.lerCarro('Locadora Localiza\nGrupo C - Fiat Argo ou similar\nRetirada 10/03/2027 Devolução 14/03/2027\nKm livre\nTotal R$ 980,00'); return (r.modelo === 'Grupo C - Fiat Argo ou similar' && r.locadora === 'Localiza' && r.valor === '980,00' && /Quilometragem livre/.test(r.det)) || r; });
+caso('Ícone lido como número ("7 SEGURO…") não entra no nome do plano', () => { const r = L.lerPacote(PAC3.replace('T SEGURO VIAGEM', '7 SEGURO VIAGEM')); return /^Seguro Viagem Plano 60 Inter$/.test(r.seguros[0].plano) || r.seguros[0]; });
 caso('Pacote: print comum de voo não é tratado como pacote', () => L.lerPacote('AZ 675 12/12/2026 - 15:45 13/12/2026 - 06:40 São Paulo - Guarulhos Roma\nTotal R$ 5.000,00') === null);
 
 console.log(`\n${ok} passaram, ${falhas} falharam`);
