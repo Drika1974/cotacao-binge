@@ -124,6 +124,7 @@ with sync_playwright() as p:
     voltar(); pg.check(item('voo', 0) + ' [data-bag="b_bolsa"]'); pg.locator('[data-trok]').first.click(); pg.fill('#pac_parc', '10'); gerar(); t = folha()
     caso('P6-1', 'Depois de conferir: liberado, R$ 8.145,40 por pessoa e 10x', not bloq() and 'R$ 8.145,40 por pessoa' in t and 'em até 10x' in t, pend())
     caso('P6-1', 'PDF de teste gerado', baixa('p6-pacote-fechado.pdf'))
+    caso('P11-1', 'Abaixo do nome: só o destino (Miami) e uma frase para inspirar', pg.inner_text('#sheet .rota') == 'Miami' and pg.inner_text('#sheet .frase') == 'Sol, praia e compras na Flórida', pg.inner_text('#sheet .top'))
     caso('P6-1', 'Print de pacote muda sozinho para "Pacote completo da operadora"', pg.evaluate("document.getElementById('pc').checked"), '')
     voltar(); pg.check('#modo_prod'); pg.wait_for_timeout(200); gerar()
     caso('P6-2', 'Voltar para "Montar por produto" bloqueia (o valor é do pacote completo e os serviços ficam sem preço)', 'Pacote completo da operadora' in pend() and 'sem preço' in pend() and bloq(), pend())
@@ -210,6 +211,11 @@ with sync_playwright() as p:
     caso('P10-1', 'Com o total digitado: liberado, R$ 7.500,00', 'R$ 7.500,00' in folha() and not bloq(), pend())
     novo(); anexa('voo', 0, PK / 'pacote_sem_total.png'); gerar()
     caso('P10-2', 'Em "por produto", o mesmo print é reconhecido como pacote pela estrutura', pg.evaluate("document.getElementById('pc').checked") and 'Hotel Sol Mar' in folha(), pg.inner_text('#avisos'))
+
+    voltar(); pg.fill('#frase', 'Sete noites de sol em Miami'); pg.locator('#frase').dispatch_event('input'); gerar()
+    caso('P11-2', 'Frase editada pela agente aparece na proposta', pg.inner_text('#sheet .frase') == 'Sete noites de sol em Miami', pg.inner_text('#sheet .top'))
+    voltar(); pg.fill('#frase', ''); pg.locator('#frase').dispatch_event('input'); gerar()
+    caso('P11-2', 'Frase apagada: a proposta fica só com o destino', pg.locator('#sheet .frase').count() == 0 and pg.inner_text('#sheet .rota') != '', pg.inner_text('#sheet .top'))
 
     caso('--', 'Nenhum erro de JavaScript', not erros, erros[:3])
     b.close()

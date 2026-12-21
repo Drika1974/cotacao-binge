@@ -149,7 +149,7 @@ with sync_playwright() as p:
     pg.fill('#cliente', 'Teste PDF'); pg.fill('#pax_a', '1')
     gerar(pg); t = folha(pg)
     caso('8. PDF com texto: 4 trechos lidos', all(x in t for x in ['AZ 675', 'AZ 348', 'AZ 355', 'AZ 674']), t[:600])
-    caso('8. PDF com texto: rota São Paulo → Nice ida e volta', 'São Paulo → Nice · ida e volta' in t, t[:300])
+    caso('8. PDF com texto: destino Nice abaixo do nome, com frase para inspirar', pg.inner_text('#sheet .rota') == 'Nice' and pg.inner_text('#sheet .frase') == 'O azul da Côte d’Azur', t[:300])
     caso('8. PDF com texto: preço em dólar vira pendência de câmbio', 'USD 3.463,20' in pend(pg), pend(pg))
 
     # 9. Histórico: falha de gravação não pode dizer "salva"

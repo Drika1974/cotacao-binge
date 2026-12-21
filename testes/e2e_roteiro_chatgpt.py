@@ -66,7 +66,7 @@ with sync_playwright() as p:
 
     # 02 voo2
     novo(); anexa(pg, 'voo', 0, 'voo2.png'); gerar(pg); t = folha(pg)
-    caso('02', 'Ida e volta no mesmo dia, GRU–GIG–GRU', 'ida e volta' in t and 'IDA' in t and 'VOLTA' in t and 'Rio de Janeiro (GIG)' in t, t[:500])
+    caso('02', 'Ida e volta no mesmo dia, GRU–GIG–GRU', pg.inner_text('#sheet .rota') == 'Rio de Janeiro' and 'IDA' in t and 'VOLTA' in t and 'Rio de Janeiro (GIG)' in t, t[:500])
     caso('02', 'Sem conexão fictícia', 'Conexão' not in t, t)
     caso('02', 'Total R$ 2.400', 'R$ 2.400,00' in t, t[-200:])
 
