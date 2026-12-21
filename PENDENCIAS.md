@@ -24,6 +24,7 @@ Toda alteração no gerador entra aqui na mesma entrega, com a data, o que mudou
 | 21/12/2026 | Abaixo do nome do cliente, só o destino e uma frase para inspirar (sugestão automática, editável). | Versão de testes | Revisar as frases sugeridas e incluir os destinos mais vendidos. |
 | 21/12/2026 | Novo produto "Aluguel de carro", lido também dentro do pacote (ex.: Las Vegas com carro e sem traslado). | Versão de testes | Testar com o print real do pacote de Las Vegas e com um print avulso de locadora. |
 | 21/12/2026 | Este registro de alterações e a regra de atualizá-lo em toda entrega (`CLAUDE.md`). | Só documentação | Nada a validar. |
+| 21/12/2026 | Frase fixa no fim da proposta: "Esta é uma cotação, não uma reserva. Valores e disponibilidade sujeitos a alteração até a confirmação da reserva." Junto, a correção da quebra de página na prévia do celular, que calculava as páginas com a folha reduzida. | Versão de testes | A Adriana aprovar o texto da frase; conferir no celular físico um PDF de 2 páginas. |
 
 
 ## Esperando a Binge ou o ChatGPT
